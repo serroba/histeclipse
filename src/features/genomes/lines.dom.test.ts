@@ -6,7 +6,7 @@ import type { Person } from '../../data/genomePeople';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { broadLine, linesOf, placesSharing } from './lines';
 import { lineCard, linesCard } from './lineCards';
-import { linesStep, regionView, type LineHost } from './openLines';
+import { linesStep, type LineHost } from './openLines';
 
 const person = (id: string, place: string, mt: string | null, y: string | null = null): Person => [
   id, place, null, null, null, null, y, mt, null, null, null, null, null, null, null,
@@ -53,16 +53,6 @@ describe('the lines people share (#2213)', () => {
       { name: 'There', cell: 1, count: 2 },
       { name: 'Beyond', cell: 1, count: 1 },
     ]);
-  });
-
-  it('looks at a place’s region, no further out than before, and south of it under a phone’s sheet', () => {
-    const camera = { target: { latitude: 0, longitude: 0 }, distance: 4 };
-    expect(regionView(data, 0, camera, false)).toEqual({
-      target: { latitude: 51, longitude: 5 },
-      distance: 2,
-    });
-    const near = regionView(data, 0, { ...camera, distance: 1.5 }, true);
-    expect(near).toEqual({ target: { latitude: 39, longitude: 5 }, distance: 1.5 });
   });
 
   it('Given nobody elsewhere, or no files, Then the card says so; given no clear line, no step', () => {

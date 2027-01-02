@@ -27,7 +27,7 @@
   display: none;
 }
 
-/* The cards (#2210, #2211). */
+/* What is told of them (#2210, #2211). */
 .genome-lead {
   margin: 0 0 8px;
   font-size: 15px;
@@ -58,7 +58,6 @@
   flex: none;
 }
 
-.genome-back,
 .genome-places button,
 .genome-people button {
   padding: 0;
@@ -73,10 +72,6 @@
 
 .genome-places button {
   flex: 1;
-  min-height: 44px;
-}
-
-.genome-back {
   min-height: 44px;
 }
 
@@ -106,7 +101,7 @@
   cursor: pointer;
 }
 
-/* A place's story (#2213): the way in, then a step to a card. */
+/* A place's story (#2213): the way in, then a step at a time. */
 .genome-story-offer {
   margin: 12px 0;
   padding: 12px;
@@ -128,11 +123,6 @@
 
 .genome-story-question {
   color: var(--ink-muted);
-}
-
-.genome-story-title {
-  margin: 8px 0;
-  font-size: 17px;
 }
 
 .genome-story-aside {

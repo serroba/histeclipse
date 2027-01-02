@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { AncientGenomes } from '../../data/ancientGenomes';
 import type { Person } from '../../data/genomePeople';
-import { placeCard, regionCard } from './card';
+import { placeCard, regionCard, waitingCard, wayBack } from './card';
 import type { GenomePlace } from './places';
 
 function person(
@@ -49,10 +49,10 @@ function shore(count: number): { data: AncientGenomes; place: GenomePlace } {
   };
 }
 
-/** The card's own part, in the page as the card puts it. */
+/** What it says in its own part, in the page as the corner puts it. */
 function open(guide: readonly HTMLElement[] | undefined): HTMLElement {
   const body = document.createElement('div');
-  body.className = 'marker-card-body';
+  body.className = 'heart-body';
   body.append(...(guide ?? []));
   document.body.replaceChildren(body);
   return body;
@@ -163,6 +163,26 @@ describe('a place’s card', () => {
     expect(body.textContent).toContain('2 distant relatives found');
   });
 
+  it('Given one person of a plain date, Then it says when this one person lived', () => {
+    const { data, place } = shore(1);
+    const body = open(placeCard(data, place, () => person('I0', {})).guide);
+    expect(body.querySelector('.genome-lead')?.textContent).toBe(
+      '1 person whose DNA has been read. This person lived sometime in 1800–1900 CE.',
+    );
+  });
+
+  it('Given the corner has gone on to something else, When a relative’s name is pressed, Then nothing moves', () => {
+    const { data, place } = shore(2);
+    const card = placeCard(data, place, (row) =>
+      person(`I${String(row)}`, row === 0 ? { kin: 'first-degree I1' } : {}),
+    );
+    const name = open(card.guide).querySelector<HTMLButtonElement>('.genome-people button');
+    name?.closest('.genome-people')?.remove();
+    const before = document.activeElement;
+    name?.click();
+    expect(document.activeElement).toBe(before);
+  });
+
   it('Given their file cannot be had, Then it says so, with the studies still linked', () => {
     const { data, place } = shore(2);
     const card = placeCard(data, place, () => undefined);
@@ -170,16 +190,19 @@ describe('a place’s card', () => {
     expect(card.links).toHaveLength(2);
   });
 
-  it('Given it is one of several places, Then the way back to them comes first', () => {
-    const { data, place } = shore(1);
+  it('Given it is one of several places, Then the way back to them is named as one', () => {
     const run = vi.fn();
-    const card = placeCard(data, place, () => person('I0', {}), {
-      label: '2 places in Chile',
-      run,
-    });
-    const first = open(card.guide).querySelector('button');
-    expect(first?.textContent).toBe('← 2 places in Chile');
-    first?.click();
+    const step = wayBack({ label: '2 places in Chile', run });
+    expect(step).toMatchObject({ label: 'Back to 2 places in Chile', back: true });
+    step.run();
     expect(run).toHaveBeenCalledOnce();
+  });
+
+  it('Given who they were is still being read, Then it says how many, and that they are being looked up', () => {
+    const card = waitingCard(1);
+    expect(card.title).toBe('1 person whose DNA has been read');
+    expect(open(card.guide).querySelector('[role="status"]')?.textContent).toBe(
+      'Looking up who they were…',
+    );
   });
 });

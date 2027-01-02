@@ -1,22 +1,16 @@
 /**
- * The cards of maternal and paternal lines (#2213): a place's lines to choose from, and who else
+ * What is told of maternal and paternal lines (#2213): a place's lines to choose from, and who else
  * near then has one, by place. Each says what sharing a line does not mean.
  */
 
 import { peopleCount } from '../../data/ancientGenomes';
 import { element } from '../../ui/dom';
 import type { MarkerCardContent } from '../../ui/markerCard';
-import { backButton, folded } from './card';
+import { folded, wayBack, type Back } from './card';
 import type { CountedLine, Line, LineKind, LinePlace } from './lines';
 
 /** Listed before the rest are folded. */
 const LISTED = 8;
-
-/** A way back to another card. */
-export interface Back {
-  readonly label: string;
-  readonly run: () => void;
-}
 
 const PASSED: Readonly<Record<LineKind, string>> = {
   maternal: 'Maternal lines, passed from mothers to their children',
@@ -75,7 +69,6 @@ export function linesCard(
   return {
     title: 'Maternal and paternal lines',
     guide: [
-      backButton(back),
       element('p', {}, 'Choose a line to see who else had it around this time.'),
       ...part('maternal'),
       ...part('paternal'),
@@ -83,6 +76,7 @@ export function linesCard(
     facts: [],
     links: [],
     note: NOTE,
+    related: [wayBack(back)],
   };
 }
 
@@ -91,7 +85,6 @@ export function lineWaitCard(line: Line, back: Back, failed: boolean): MarkerCar
   return {
     title: lineTitle(line),
     guide: [
-      backButton(back),
       element(
         'p',
         { role: 'status' },
@@ -102,6 +95,7 @@ export function lineWaitCard(line: Line, back: Back, failed: boolean): MarkerCar
     ],
     facts: [],
     links: [],
+    related: [wayBack(back)],
   };
 }
 
@@ -118,7 +112,6 @@ export function lineCard(
   return {
     title: lineTitle(line),
     guide: [
-      backButton(back),
       element('p', {}, meaning(line.kind)),
       element(
         'p',
@@ -132,5 +125,6 @@ export function lineCard(
     facts: [],
     links: [],
     note: NOTE,
+    related: [wayBack(back)],
   };
 }
