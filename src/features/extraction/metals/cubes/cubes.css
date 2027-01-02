@@ -122,8 +122,9 @@
   margin-right: 8px;
 }
 
-/* Names the globe's other layers add after it, which would lie over the cubes. */
-.cube-view:not([hidden]) ~ :not(.globe-panels, .cubes-way) {
+/* Names the globe's other layers add after it, which would lie over the cubes. What is told in the
+   corner is of the cubes. */
+.cube-view:not([hidden]) ~ :not(.globe-panels, .cubes-way, .thing-notes) {
   visibility: hidden;
 }
 

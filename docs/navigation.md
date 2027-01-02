@@ -638,16 +638,19 @@ A tap on a marker flies all the way to it, at a distance that suits its size, as
 returns from. Its story stands in the corner of the view, with no card over the scene. Zooming in to
 one by hand tells of it too, once the view has stayed with it for a moment; zooming out, or turning
 to somewhere else, lets it go. A step within its story, such as how it was dated, opens in the same
-corner, with the way back over its title. On a phone the corner takes the foot of the screen and the
-marker stays in sight above it. `markerTeller` (`src/ui/told/markers.ts`) does this for a layer: give
-it what is told of each marker and how near to go, and `keep` it told where the view is. Volcanoes,
-sediment cores, impact craters, caves, dams, Roman mines and the places of Ice and snow use it. The
-other markers still open a card.
+corner, with the way back over its title. Escape puts the story away, as its button does. On a phone
+the corner takes the foot of the screen and the marker stays in sight above it. `markerTeller`
+(`src/ui/told/markers.ts`) does this for a layer: give it what is told of each marker and how near
+to go, and `keep` it told where the view is. Volcanoes, sediment cores, impact craters, caves, dams,
+Roman mines and the places of Ice and snow use it. The other markers still open a card.
 
 Fossils do the same on the 540 Myr span, each cell with the land of its time round it. Its finds,
 where it lay then and the genera found most are in sight; its picture, records and source follow.
 **Enter the tree** from it leaves the corner to the tree. With a genus's tree raised over Earth, a
 tap alone tells of a cell. The full-screen fossil explorer keeps a reader of its own.
+
+The sources of Extraction's curves and of Metals are told in the same corner, beside the curve or the
+cube they are of.
 
 ## 9. Keyboard and focus
 

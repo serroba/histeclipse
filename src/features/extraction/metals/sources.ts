@@ -1,5 +1,5 @@
 /**
- * Where a metal's halo and lights come from (#2075), on a card: what its tonnes are tonnes of, what
+ * Where a metal's halo and lights come from (#2075), as it is told: what its tonnes are tonnes of, what
  * the record leaves out, whose the lights are, and links to each source.
  */
 

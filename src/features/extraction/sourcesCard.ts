@@ -1,5 +1,5 @@
 /**
- * Where the curve round the Earth comes from (#2184), on a card: what it counts, the record's
+ * Where the curve round the Earth comes from (#2184), as it is told: what it counts, the record's
  * sources and the paths', how the two meet, and links to each. World GDP's lists the papers behind
  * it too, as the Maddison Project asks of anyone who draws its figures.
  */

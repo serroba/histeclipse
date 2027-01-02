@@ -68,7 +68,7 @@ function drawing(model: CardModel): DrawnModel {
 }
 
 /** What is told first: what the thing is needs no label, anything else does. */
-function leading([label, text]: MarkerCardContent['facts'][number]): HTMLElement {
+export function leading([label, text]: MarkerCardContent['facts'][number]): HTMLElement {
   const named = label === 'What' ? [] : [element('strong', {}, `${label} `)];
   return element('p', {}, ...named, ...citedText(text));
 }

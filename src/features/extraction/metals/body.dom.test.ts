@@ -17,7 +17,9 @@ import type { MetalId } from '../../../data/metals';
 import type { MetalLights } from '../../../state/slices/extraction';
 import { mountMetals } from './body';
 import { testLand, testSquare } from './testLand';
+import { sourcesTold } from '../sourcesTold';
 
+vi.mock('../sourcesTold');
 vi.mock('../curvePicker', () => ({ curvePicker: vi.fn(() => vi.fn()) }));
 vi.mock('../../../data/minedLand', () => ({ loadMinedLand: vi.fn() }));
 vi.mock('../../../data/mineOutlines', () => ({ openMineOutlines: vi.fn() }));
@@ -51,6 +53,16 @@ function mounted(failing = '') {
   const refresh = vi.fn();
   const change = vi.fn();
   const cardShown = vi.fn<(card: MarkerCardContent) => void>();
+  const sourcesKept = vi.fn();
+  // What is told is `sourcesTold.dom.test.ts`'s; here, only whose sources they are.
+  vi.mocked(sourcesTold).mockImplementation((_by, _tell, card) => ({
+    show() {
+      const content = card();
+      if (content !== null) cardShown(content);
+    },
+    open: () => false,
+    keep: sourcesKept,
+  }));
   const notify = vi.fn();
   const zoomTo = vi.fn();
   const rowAdded = vi.fn();
@@ -75,7 +87,7 @@ function mounted(failing = '') {
     notify,
     refresh,
     camera: { zoomTo },
-    cards: { show: cardShown, open: () => cardShown.mock.calls.length > 0 },
+    cards: { tell: vi.fn() },
     overPage: { add: rowAdded },
     change,
   } as unknown as FeatureContext<'camera' | 'cards' | 'overPage'>;
@@ -93,6 +105,7 @@ function mounted(failing = '') {
     refresh,
     change,
     cardShown,
+    sourcesKept,
     zoomTo,
     rowAdded,
     choices: choices as unknown as CurveChoices<MetalId, MetalLights>,
@@ -181,9 +194,7 @@ describe('metals, the feature’s body (#2075)', () => {
     expect(after(1, down).metalsAs).toBe('globe');
     door.pick('gold');
     expect(after(2, down).metal).toBe('gold');
-    expect(door.busy()).toBe(false);
     choices.sources();
-    expect(door.busy()).toBe(true);
     expect(JSON.stringify(cardShown.mock.calls[0]?.[0].facts)).toContain(
       '8.96 tonnes a cubic metre',
     );
@@ -191,8 +202,8 @@ describe('metals, the feature’s body (#2075)', () => {
     expect(notify).toHaveBeenCalledWith('No cubes');
   });
 
-  it('picks a metal through the link, and shows its sources on a card', async () => {
-    const { choices, change, cardShown, shown } = await loaded(on);
+  it('picks a metal through the link, and tells of its sources', async () => {
+    const { choices, change, cardShown, sourcesKept, shown } = await loaded(on);
     choices.pick('gold');
     const changed = (change.mock.calls[0]?.[0] as (state: ViewState) => ViewState)(on);
     expect(changed.metal).toBe('gold');
@@ -203,6 +214,7 @@ describe('metals, the feature’s body (#2075)', () => {
     shown.show?.({ ...on, metal: 'cobalt' }, 0);
     choices.sources();
     const [cobalt] = cardShown.mock.calls[1] ?? [];
+    expect(sourcesKept).toHaveBeenLastCalledWith('cobalt countries');
     const said = JSON.stringify(cobalt?.facts);
     expect(said).toContain('Leaves out the Soviet Union before 1961.');
     expect(said).toContain('no mine in the list reports cobalt');
@@ -335,7 +347,7 @@ describe('metals, the feature’s body (#2075)', () => {
     expect(drawn.outlines.at(-1)).toBeNull();
   });
 
-  it('shows no card before the record has loaded', () => {
+  it('tells of no sources before the record has loaded', () => {
     const { choices, cardShown } = mounted();
     choices.sources();
     expect(cardShown).not.toHaveBeenCalled();

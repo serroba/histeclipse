@@ -26,6 +26,7 @@ import { haloLayer, type HaloInput } from '../haloLayer';
 import { kept } from '../kept';
 import { ExtractionSchema } from '../model';
 import { producerLights, type ProducerLightsInput } from '../producerLights';
+import { sourcesTold } from '../sourcesTold';
 import { standBack } from '../standBack';
 import { metalsHere } from '../views';
 import { squaresSeen } from './closeUp';
@@ -263,13 +264,13 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
   // The halo first: the countries' names keep clear of its own.
   const halo = context.globe.addLayer(haloLayer);
   const ground = groundLights(context, loads);
-  const sources = (): void => {
+  const sources = sourcesTold('metals', context.cards.tell, () => {
     const minerals = world.value();
-    if (minerals !== null) {
-      context.cards.show(metalSources(shown.metal, minerals, countries.value(), shown.side));
-    }
-  };
-  const picker = metalPicker(context, pick, sources, () => {
+    return minerals === null
+      ? null
+      : metalSources(shown.metal, minerals, countries.value(), shown.side);
+  });
+  const picker = metalPicker(context, pick, sources.show, () => {
     go(true);
   });
   const cubes = context.globe.addLayer(
@@ -279,12 +280,13 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
       notify: (message) => {
         context.notify(message);
       },
-      busy: () => context.cards.open(),
+      busy: sources.open,
     }),
   );
   function clear(): void {
     for (const layer of [halo, picker, cubes]) layer.update(null);
     ground.clear();
+    sources.keep(null);
   }
 
   return {
@@ -327,6 +329,7 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
     },
     of(next: Shown): void {
       shown = next;
+      sources.keep(`${next.metal} ${next.side}`);
     },
   };
 }
