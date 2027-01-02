@@ -8,9 +8,15 @@ import genomes from '../../../public/data/humans/genomes.json';
 import iceAge from '../../../public/data/humans/aadr-ice-age.json';
 import routes from '../../../public/data/humans/routes.json';
 import species from '../../../public/data/humans/species.json';
-import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import {
+  defaultViewState,
+  withLayer,
+  type GlobeCamera,
+  type ViewState,
+} from '../../state/viewState';
 import type { DeepChoice, DeepChipView, DeepNoteBlock } from '../../ui/deepChips';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Thing } from '../../ui/told/things';
 import type { Capability, FeatureContext } from '../feature';
 import { humansFeature } from '.';
 import { shadedKa } from './dispersal';
@@ -37,7 +43,6 @@ function fakeContext(
     readonly failing?: boolean;
     readonly missing?: string;
     readonly files?: Record<string, unknown>;
-    readonly cardOpen?: boolean;
   } = {},
 ) {
   const drawn: unknown[] = [];
@@ -47,7 +52,12 @@ function fakeContext(
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
-  const change = vi.fn();
+  let state = on;
+  const change = vi.fn((update: (now: ViewState) => ViewState) => {
+    state = update(state);
+  });
+  const told: (readonly [string, Thing | null])[] = [];
+  const setCamera = vi.fn();
   const openAnchor = vi.fn();
   const play = vi.fn();
   const files: Record<string, unknown> = {
@@ -76,9 +86,13 @@ function fakeContext(
     },
     notify,
     cards: {
-      show: (card: MarkerCardContent) => cards.push(card),
-      open: () => options.cardOpen ?? true,
+      tell(by: string, thing: Thing | null) {
+        told.push([by, thing]);
+        if (thing !== null && 'card' in thing) cards.push(thing.card);
+      },
     },
+    camera: { setCamera },
+    timeline: { playing: () => false },
     settledLand: { setSettled: (input: unknown) => settled.push(input) },
     change,
     anchors: { open: openAnchor },
@@ -91,6 +105,9 @@ function fakeContext(
     routed,
     settled,
     cards,
+    told,
+    setCamera,
+    state: () => state,
     refresh,
     notify,
     change,
@@ -211,7 +228,7 @@ describe('the humans as a feature', () => {
     expect(settled.at(-1)).toMatchObject({ scenario: 'a', ka: 60 });
   });
 
-  it('opens a find’s card, again with its picture', async () => {
+  it('tells of a find, again with its picture', async () => {
     const { context, cards, refresh } = fakeContext();
     const shown = await loaded(context, refresh);
     const id = claims.claims.find((each) => 'species' in each)?.id;
@@ -226,11 +243,11 @@ describe('the humans as a feature', () => {
     expect(cards).toHaveLength(2);
   });
 
-  it('Given Jebel Irhoud, Then its card says how it was dated, each method opening its card and leading back (#1485)', async () => {
+  it('Given Jebel Irhoud, Then its story says how it was dated, each method a step within it that leads back (#1485)', async () => {
     const { context, cards, refresh } = fakeContext();
     const shown = await loaded(context, refresh);
     shown.pick?.('jebel-irhoud');
-    const steps = cards[0]?.related ?? [];
+    const steps = (cards[0]?.related ?? []).filter(({ label }) => label.startsWith('How was'));
     expect(steps.slice(0, 3).map((step) => [step.label, step.explain])).toEqual([
       ['How was this dated? Uranium-series (U–Th)', 'This find'],
       ['How was this dated? Thermoluminescence', 'This find'],
@@ -243,18 +260,18 @@ describe('the humans as a feature', () => {
       'As the source puts it',
       claims.claims.find((each) => each.id === 'jebel-irhoud')?.dating,
     ]);
-    // Its picture arriving now leaves the method's card open.
+    // Its picture arriving now leaves the method's story open.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(cards.at(-1)?.title).toBe(method?.title);
     method?.related?.at(-1)?.run();
     expect(cards.at(-1)?.title).toBe('Jebel Irhoud');
-    // Back, with the picture that loaded while the method's card was open.
+    // Back, with the picture that loaded while the method was told of.
     expect(cards[0]?.image).toBeUndefined();
     expect(cards.at(-1)?.image).toBeDefined();
   });
 
   it('Given only what U–Th dated, Then La Pasiega shows and finds dated otherwise do not, said so, with every find again (#1485)', async () => {
-    const { context, drawn, refresh, change, cards } = fakeContext();
+    const { context, drawn, refresh, change, cards, state } = fakeContext();
     const shown = await loaded(context, refresh);
     const all = drawn.at(-1) as readonly { id: string }[];
     const uth: ViewState = { ...on, dated: 'u-th' };
@@ -278,19 +295,18 @@ describe('the humans as a feature', () => {
     every.run();
     const back = change.mock.calls.at(-1)?.[0] as (state: ViewState) => ViewState;
     expect(back(uth).dated).toBeNull();
-    // From a find's method's card, the same ask.
+    // From a find's method, the same ask.
     shown.pick?.('la-pasiega');
     cards
       .at(-1)
       ?.related?.find((step) => step.label.endsWith('(U–Th)'))
       ?.run();
     cards.at(-1)?.related?.[0]?.run();
-    const ask = change.mock.calls.at(-1)?.[0] as (state: ViewState) => ViewState;
-    expect(ask(on).dated).toBe('u-th');
+    expect(state().dated).toBe('u-th');
   });
 
   it('leads from a find to the dispersal models and to ancient DNA where it was found (#731)', async () => {
-    const { context, cards, refresh, change, openAnchor } = fakeContext();
+    const { context, cards, refresh, openAnchor, state } = fakeContext();
     const shown = await loaded(context, refresh);
     const find = claims.claims.find((each) => 'species' in each && each.place !== null);
     if (find === undefined) throw new Error('no placed find');
@@ -302,8 +318,9 @@ describe('the humans as a feature', () => {
       'Ancient DNA near here',
     ]);
     related[1]?.run();
-    const update = change.mock.calls[0]?.[0] as (state: ViewState) => ViewState;
-    expect(update(on).dispersal).toBe('a');
+    // Seen from above, with the find let go.
+    expect(state().dispersal).toBe('a');
+    expect(state().camera.distance).toBeGreaterThan(3);
     related[2]?.run();
     expect(openAnchor).toHaveBeenCalledWith(
       expect.objectContaining({ view: expect.stringContaining('explore=ancient-dna') as unknown }),
@@ -328,7 +345,7 @@ describe('the humans as a feature', () => {
     ).toEqual([expect.stringMatching(/^About /)]);
   });
 
-  it('lists the species marked, each opening its own card, as a find’s card does (#1034)', async () => {
+  it('lists the species marked, each told of, as from a find (#1034)', async () => {
     const { context, cards, refresh } = fakeContext();
     const shown = await loaded(context, refresh);
     const blocks = shown.deep?.(on, ICE)?.note ?? [];
@@ -345,17 +362,17 @@ describe('the humans as a feature', () => {
     await vi.waitFor(() => {
       expect(cards.at(-1)?.title).toBe('Modern humans (Homo sapiens)');
     });
-    // From a find, the step to its species opens the same card.
+    // From a find, the step to its species tells the same.
     shown.pick?.('jebel-irhoud');
     ownSteps(cards.at(-1))[0]?.run();
     expect(cards.at(-1)?.title).toBe('Modern humans (Homo sapiens)');
-    // An unknown species opens nothing.
+    // An unknown species tells nothing.
     const before = cards.length;
     shown.pick?.('species-martian');
     expect(cards).toHaveLength(before);
   });
 
-  it('draws the routes argued for, each opening its card, and lists them in the note (#177)', async () => {
+  it('draws the routes argued for, each told of, and lists them in the note (#177)', async () => {
     const { context, cards, refresh, routed } = fakeContext();
     const shown = await loaded(context, refresh);
     const chip = shown.deep?.(on, ICE);
@@ -471,7 +488,7 @@ describe('the humans as a feature', () => {
     expect(again(filtered).humanSpecies).toBe('all');
   });
 
-  it('lists interbreeding in the note, each episode and trait to its card, and on to its finds (#1047)', async () => {
+  it('lists interbreeding in the note, each episode and trait told of, and on to its finds (#1047)', async () => {
     const { context, cards, refresh } = fakeContext();
     const shown = await loaded(context, refresh);
     const view = shown.deep?.({ ...on, ma: 0.03 }, { ma: 0.03, scale: 'ice' });
@@ -513,8 +530,8 @@ describe('the humans as a feature', () => {
     });
   });
 
-  it('gives a site’s card its ancient DNA once it loads (#1047)', async () => {
-    const { context, cards, refresh } = fakeContext({ cardOpen: true });
+  it('gives a site’s story its ancient DNA once it loads (#1047)', async () => {
+    const { context, cards, refresh } = fakeContext();
     const shown = await loaded(context, refresh);
     shown.pick?.('vindija');
     await vi.waitFor(() => {
@@ -522,7 +539,7 @@ describe('the humans as a feature', () => {
     });
   });
 
-  it('marks the ice-age DNA of our species from each place’s oldest date, each to its card (#1059)', async () => {
+  it('marks the ice-age DNA of our species from each place’s oldest date, each told of (#1059)', async () => {
     const { context, cards, refresh, change, drawn } = fakeContext();
     const shown = await loaded(context, refresh);
     const at = (ka: number) => ({ ...on, ma: ka / 1000 });
@@ -540,6 +557,7 @@ describe('the humans as a feature', () => {
     expect(words(view)).toMatch(
       /Ancient DNA: \d+ finds with DNA read \(marked DNA\); \d+ people of our species at \d+ places/,
     );
+    expect(change).not.toHaveBeenCalled();
     shown.pick?.('dna-sunghir-russia');
     const card = cards.at(-1);
     expect(card?.title).toBe('Ancient DNA: Sunghir, Russia');
@@ -550,7 +568,6 @@ describe('the humans as a feature', () => {
     expect(dnaSites()).toEqual([]);
     shown.deep?.({ ...at(30), humanSpecies: 'sapiens' }, moment(30));
     expect(dnaSites().length).toBeGreaterThan(5);
-    expect(change).not.toHaveBeenCalled();
     const before = cards.length;
     shown.pick?.('dna-nowhere');
     expect(cards).toHaveLength(before);
@@ -603,17 +620,15 @@ describe('the humans as a feature', () => {
     });
   });
 
-  it('says so when the pictures cannot be loaded, and opens no card for a find let go', async () => {
+  it('says so when the pictures cannot be loaded, and tells of the find without one', async () => {
     const { context, cards, refresh, notify } = fakeContext({ missing: 'pictures.json' });
     const shown = await loaded(context, refresh);
-    const id = claims.claims[0]?.id;
-    if (id === undefined) throw new Error('no find');
-    shown.pick?.(id);
-    shown.unpick?.();
+    shown.pick?.('jebel-irhoud');
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledWith('Could not load the finds’ pictures: offline');
     });
-    expect(cards).toHaveLength(1);
+    expect(cards.at(-1)?.title).toBe('Jebel Irhoud');
+    expect(cards.at(-1)?.image).toBeUndefined();
   });
 
   it('says so when the dispersal model cannot be loaded', async () => {
@@ -623,7 +638,6 @@ describe('the humans as a feature', () => {
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledWith('Could not load the dispersal model: offline');
     });
-    expect(humansFeature.watches(on)).toEqual([]);
   });
 
   it('loads once though asked again while loading', async () => {
@@ -637,8 +651,8 @@ describe('the humans as a feature', () => {
     expect(cards).toHaveLength(0);
   });
 
-  it('opens the card of a find picked before the finds are here, as from search, once they are', async () => {
-    const { context, cards } = fakeContext({ cardOpen: false });
+  it('tells of a find picked before the finds are here, as from search, once they are', async () => {
+    const { context, cards } = fakeContext();
     const shown = humansFeature.mount(context, context);
     shown.pick?.('herto');
     expect(cards).toHaveLength(0);
@@ -647,8 +661,8 @@ describe('the humans as a feature', () => {
     });
   });
 
-  it('opens no card for a find picked early and not among the finds', async () => {
-    const { context, cards, refresh } = fakeContext({ cardOpen: false });
+  it('tells of none picked early and not among the finds', async () => {
+    const { context, cards, refresh } = fakeContext();
     const shown = humansFeature.mount(context, context);
     shown.pick?.('nowhere');
     await vi.waitFor(() => {
@@ -670,25 +684,117 @@ describe('the humans as a feature', () => {
     expect(Math.max(...lists)).toBeGreaterThan(0);
   });
 
-  it('opens no card for a find let go when its picture comes, and the next card has it', async () => {
+  it('tells of none that waited once something else was picked', async () => {
     const { context, cards, refresh } = fakeContext();
-    const shown = await loaded(context, refresh);
-    const id = claims.claims[0]?.id ?? '';
-    shown.pick?.(id);
+    const shown = humansFeature.mount(context, context);
+    shown.pick?.('herto');
     shown.unpick?.();
-    // The pictures are in: the next card has them at once.
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(cards).toHaveLength(1);
-    shown.pick?.(id);
-    expect(cards).toHaveLength(2);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    expect(cards).toHaveLength(0);
   });
 
-  it('opens no card again when the reader closed it before the picture came', async () => {
-    const { context, cards, refresh } = fakeContext({ cardOpen: false });
+  it('flies to a find in one step back, and lets it go with the layer', async () => {
+    const { context, told, refresh, setCamera, state } = fakeContext();
     const shown = await loaded(context, refresh);
-    shown.pick?.(claims.claims[0]?.id ?? '');
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(cards).toHaveLength(1);
+    shown.pick?.('jebel-irhoud');
+    const at = claims.claims.find((each) => each.id === 'jebel-irhoud')?.place;
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith({
+      target: expect.objectContaining({
+        latitude: at?.latitude,
+        longitude: at?.longitude,
+      }) as unknown,
+      distance: 1.1,
+    });
+    // Already marked then: neither the moment nor what is shown changes.
+    expect(state()).toMatchObject({ ma: on.ma, humanSpecies: 'all' });
+    expect(told.at(-1)).toMatchObject(['human', { key: 'human jebel-irhoud', stays: true }]);
+    shown.show?.(state(), 0);
+    expect(told.at(-1)?.[1]).not.toBeNull();
+    shown.deep?.({ ...state(), layers: base.layers }, ICE);
+    expect(told.at(-1)).toEqual(['human', null]);
+  });
+
+  it('goes to a find not marked now at its own date, or with what hid it shown again', async () => {
+    const { context, cards, refresh, state } = fakeContext();
+    const shown = await loaded(context, refresh);
+    shown.pick?.('ledi-geraru');
+    expect(cards.at(-1)?.title).toBe('Ledi-Geraru');
+    expect(state().ma).toBeGreaterThan(2.5);
+    // Drawn by then: it stays told of.
+    const before = cards.length;
+    shown.deep?.(state(), { ma: state().ma ?? 0, scale: 'ice' });
+    shown.pick?.('no-such-find');
+    expect(cards).toHaveLength(before);
+    // Hidden by what was asked for: shown again, at the same moment.
+    shown.deep?.({ ...on, humanSpecies: 'denisovan' }, ICE);
+    const from = state().ma;
+    shown.pick?.('jebel-irhoud');
+    expect(state()).toMatchObject({ ma: from, humanSpecies: 'all', dated: null });
+  });
+
+  it('flies to where the whole of a route is in view, and back to a find from another', async () => {
+    const { context, told, refresh, setCamera, state } = fakeContext();
+    const shown = await loaded(context, refresh);
+    const distance = () => (setCamera.mock.lastCall?.[0] as GlobeCamera).distance;
+    shown.pick?.('route-southern-route');
+    const southern = distance();
+    shown.pick?.('route-sahul-north');
+    expect(distance()).toBeLessThan(southern);
+    expect(distance()).toBeGreaterThan(1.1);
+    // No marker, and still told of as the view moves on its way.
+    shown.show?.(state(), 0);
+    expect(told.at(-1)).toMatchObject(['human', { key: 'human route-sahul-north' }]);
+  });
+
+  it('tells of a species over the view as it is, and from a find within its story, with the way back', async () => {
+    const { context, cards, told, refresh, setCamera } = fakeContext();
+    const shown = await loaded(context, refresh);
+    shown.pick?.('species-denisovan');
+    await vi.waitFor(() => {
+      expect(told.at(-1)).toMatchObject(['human-story', { key: 'human species-denisovan' }]);
+    });
+    expect(setCamera).not.toHaveBeenCalled();
+    // Again with its picture, once that is in.
+    await vi.waitFor(() => {
+      expect(cards.at(-1)?.image).toBeDefined();
+    });
+    shown.pick?.('denisova-cave');
+    ownSteps(cards.at(-1))[0]?.run();
+    expect(told.at(-1)?.[0]).toBe('human');
+    const back = cards.at(-1)?.related?.[0];
+    expect(back).toMatchObject({ back: true });
+    const before = cards.length;
+    back?.run();
+    expect(cards).toHaveLength(before + 1);
+    expect(back?.label).toBe(`Back to ${cards.at(-1)?.title ?? ''}`);
+    // With the layer off, neither is told of.
+    shown.deep?.({ ...on, layers: base.layers }, ICE);
+    expect(told.at(-1)).toEqual(['human', null]);
+  });
+
+  it('says how a claim with no place was dated, over the view as it is, and lets it go with the layer', async () => {
+    const { context, cards, told, refresh, setCamera } = fakeContext();
+    const shown = await loaded(context, refresh);
+    shown.pick?.('sahul-50');
+    const title = cards.at(-1)?.title;
+    const how = cards.at(-1)?.related?.find(({ label }) => label.startsWith('How was this'));
+    how?.run();
+    expect(cards.at(-1)?.title).toBe(how?.label);
+    cards
+      .at(-1)
+      ?.related?.find(({ label }) => label.startsWith('Back to'))
+      ?.run();
+    expect(cards.at(-1)?.title).toBe(title);
+    expect(setCamera).not.toHaveBeenCalled();
+    shown.deep?.({ ...on, layers: base.layers }, ICE);
+    expect(told.at(-1)).toEqual(['human-story', null]);
+  });
+
+  it('watches the view while its finds are drawn, to tell of one come near to', () => {
+    expect(humansFeature.watches(on)).not.toEqual(humansFeature.watches(base));
+    expect(humansFeature.watches(base)).toEqual([null]);
   });
 
   it('says so when the model has no such scenario', async () => {

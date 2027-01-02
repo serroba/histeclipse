@@ -1,4 +1,4 @@
-import { showLayerRail, collectProblems, expect, globeRendered, test } from './support';
+import { showLayerRail, collectProblems, expect, globeRendered, readMore, test } from './support';
 import { stubWikimedia } from './wikimedia';
 
 test.beforeEach(({ page }) => stubWikimedia(page));
@@ -116,7 +116,7 @@ test('find the impact by name while the texts are offline @acceptance @mobile', 
   await expect(page.getByRole('button', { name: 'Start with T. rex' })).toBeVisible();
 });
 
-test('an author’s name leads to the find they described, its card open @mobile', async ({
+test('an author’s name leads to the find they described, told of in the corner @mobile', async ({
   page,
 }) => {
   test.slow();
@@ -132,7 +132,10 @@ test('an author’s name leads to the find they described, its card open @mobile
   await herto.click();
   await expect(search).toBeHidden();
   await expect(page).toHaveURL(/layers=[^&]*humans/);
-  await expect(page.locator('dialog[open]')).toContainText('Tim White and colleagues');
+  // Told of in the corner, with nothing over the view.
+  await expect(page.getByTestId('thing').getByRole('heading')).toContainText('Herto');
+  await expect(await readMore(page)).toContainText('Tim White and colleagues');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
@@ -160,7 +163,10 @@ test('a co-author’s name finds the person, their papers and what they describe
   await paper.locator('.search-anchor').first().click();
   await expect(search).toBeHidden();
   await expect(page).toHaveURL(/layers=[^&]*humans/);
-  await expect(page.locator('dialog[open]')).toContainText('Tim White and colleagues');
+  // Told of in the corner, with nothing over the view.
+  await expect(page.getByTestId('thing').getByRole('heading')).toContainText('Herto');
+  await expect(await readMore(page)).toContainText('Tim White and colleagues');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   expect(asked).toHaveLength(1);
   expect(problems).toEqual([]);
 });
