@@ -163,6 +163,26 @@ describe('a place’s card', () => {
     expect(body.textContent).toContain('2 distant relatives found');
   });
 
+  it('Given one person of a plain date, Then it says when this one person lived', () => {
+    const { data, place } = shore(1);
+    const body = open(placeCard(data, place, () => person('I0', {})).guide);
+    expect(body.querySelector('.genome-lead')?.textContent).toBe(
+      '1 person whose DNA has been read. This person lived sometime in 1800–1900 CE.',
+    );
+  });
+
+  it('Given the corner has gone on to something else, When a relative’s name is pressed, Then nothing moves', () => {
+    const { data, place } = shore(2);
+    const card = placeCard(data, place, (row) =>
+      person(`I${String(row)}`, row === 0 ? { kin: 'first-degree I1' } : {}),
+    );
+    const name = open(card.guide).querySelector<HTMLButtonElement>('.genome-people button');
+    name?.closest('.genome-people')?.remove();
+    const before = document.activeElement;
+    name?.click();
+    expect(document.activeElement).toBe(before);
+  });
+
   it('Given their file cannot be had, Then it says so, with the studies still linked', () => {
     const { data, place } = shore(2);
     const card = placeCard(data, place, () => undefined);

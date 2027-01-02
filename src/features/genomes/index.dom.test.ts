@@ -311,6 +311,36 @@ describe('the ancient genomes as a feature', () => {
     expect(cards.at(-1)?.links.at(-1)?.label).toBe('Allen Ancient DNA Resource');
   });
 
+  it('Given a region told of, When it is tapped again, Then the view and the years stay as they are', async () => {
+    const { shown, see, drawn, view, corner } = fakeContext();
+    see(bronzeAge);
+    await nextTurn();
+    see(bronzeAge);
+    const cell = String((drawn[0] as readonly { cell: number }[])[0]?.cell);
+    shown.pick?.(cell);
+    see(view());
+    await nextTurn();
+    const there = view();
+    const title = corner()?.title;
+    shown.pick?.(cell);
+    await nextTurn();
+    expect(view()).toEqual(there);
+    expect(corner()?.title).toBe(title);
+  });
+
+  it('Given a region’s people are on their way, When a story is asked for instead, Then the story stays told of when they come', async () => {
+    const { shown, see, drawn, cards, corner } = fakeContext();
+    see(bronzeAge);
+    await nextTurn();
+    see(bronzeAge);
+    shown.pick?.(String((drawn[0] as readonly { cell: number }[])[0]?.cell));
+    expect(read(corner()).textContent).toBe('Looking up who they were…');
+    shown.pick?.('story:gurgy');
+    await nextTurn();
+    expect(stepOf(cards)).toBe('Seven generations at Gurgy · 1 of 8');
+    expect(corner()).toBe(cards.at(-1));
+  });
+
   it('tells of no region before the genomes load', () => {
     const { shown, cards } = fakeContext();
     shown.pick?.('1');
