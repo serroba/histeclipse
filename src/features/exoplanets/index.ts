@@ -1,6 +1,7 @@
 import { loadFigureDepths } from '../../data/figureDepths';
 import { loadStarNames, namedStars } from '../../data/starNames';
 import { loadNearbyStars } from '../../data/nearbyStars';
+import { keepAsking } from '../../ui/closeStep';
 import { element } from '../../ui/dom';
 import { mountTermTips } from '../../ui/terms';
 import type { PartContext, MountedPart } from '../part';
@@ -95,6 +96,7 @@ export function mountExoplanets({
       landing = arrival(stage);
       stage.append(tips);
       stage.showModal();
+      keepAsking(stage);
       const visit = ++generation;
       host.textContent = 'Loading planetary systems…';
       void Promise.all([

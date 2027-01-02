@@ -21,3 +21,25 @@ export function closeStep(close: () => void): () => void {
     watcher.destroy();
   };
 }
+
+/**
+ * For a scene that fills the screen, called once it is open: every Escape is asked of it as
+ * `cancel`, however many it refused before. It goes back a level, or flies out. The browser on its
+ * own would close it with a cut after a few.
+ */
+export function keepAsking(scene: HTMLDialogElement): void {
+  if (!('CloseWatcher' in window && 'closedBy' in scene)) return;
+  scene.closedBy = 'none';
+  let undo = closeStep(ask);
+  function ask() {
+    undo = closeStep(ask);
+    if (scene.dispatchEvent(new Event('cancel', { cancelable: true }))) scene.close();
+  }
+  function closed() {
+    // The event comes late: the scene may be open again.
+    if (scene.open) return;
+    undo();
+    scene.removeEventListener('close', closed);
+  }
+  scene.addEventListener('close', closed);
+}

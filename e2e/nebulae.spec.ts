@@ -200,6 +200,30 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
   expect(problems).toEqual([]);
 });
 
+/**
+ * Escape goes back a level at a time, then flies out. Nothing is tapped in between: a browser lets
+ * a dialog refuse Escape only a few times, and then closes it with the nebula still whole.
+ */
+async function escapeFromStarLives(page: Page) {
+  const viewer = page.locator('dialog.nebulae');
+  const lives = viewer.getByRole('button', { name: 'Star lives', exact: true });
+  await viewer.locator('.neb-watch').click();
+  await lives.click();
+  await expect(lives).toBeHidden();
+  await viewer.evaluate((dialog: HTMLDialogElement) => {
+    dialog.addEventListener('close', () => {
+      document.body.dataset['leftOpen'] = dialog.style.getPropertyValue('--neb-open');
+    });
+  });
+  await page.keyboard.press('Escape');
+  await expect(lives).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(viewer.locator('.neb-watch')).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  await expect(page.locator('body')).toHaveAttribute('data-left-open', '0');
+}
+
 test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ page }) => {
   test.slow();
   await page.goto(mapUrl);
@@ -291,6 +315,7 @@ test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ pa
   await click('Reset');
   await expect(active).toHaveCount(0);
   await expect(viewer.locator('canvas')).toBeVisible();
+  await escapeFromStarLives(page);
 });
 
 test('Orbit HH 47 and enter the remnant from its Hubble film @mobile @acceptance', async ({

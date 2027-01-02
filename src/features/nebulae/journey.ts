@@ -5,6 +5,8 @@
  * way, and in again comes back. Let go part way and it settles at the nearer end.
  */
 
+import { keepAsking } from '../../ui/closeStep';
+
 /** Where the way is drawn: the Galaxy and the stage, for any progress. */
 export interface Way {
   /** Show the way at `t`, 0 to 1; at 1 the stage is simply open. */
@@ -24,6 +26,7 @@ export interface Approach {
 }
 
 export interface Journey {
+  /** The dialog is open: fly in once `ready`. */
   arrive(ready: Promise<void>): void;
   leave(): void;
 }
@@ -223,7 +226,9 @@ export function journey(
   dialog.addEventListener('cancel', (event) => {
     if (event.defaultPrevented) return;
     event.preventDefault();
+    // Still at the place it is entered from, while it loads: there is nothing to fly out of.
     if (t > 0) fly(0, DEPART);
+    else close();
   });
   dialog.addEventListener(
     'close',
@@ -236,6 +241,7 @@ export function journey(
   );
   return {
     arrive(ready) {
+      keepAsking(dialog);
       if (still()) return;
       show(0);
       dialog.classList.add('neb-flying');
