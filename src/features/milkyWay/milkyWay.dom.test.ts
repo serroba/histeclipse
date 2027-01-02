@@ -799,6 +799,26 @@ describe('a constellation in 3D', () => {
     shown.show?.(off, JD);
   });
 
+  it('flies out of a figure where the view is the sky again, unless another is wanted', async () => {
+    const { shown, context } = mounted();
+    vi.mocked(context.fetchJson).mockImplementation(serve);
+    shown.show?.(globe('Ori'), JD);
+    await explored('Orion');
+    // The browser's Back: the sky is there already, under it.
+    shown.show?.({ ...globe(null), mode: 'sky' }, JD);
+    expect(document.querySelector('.figure-explorer')).not.toBeNull();
+    await vi.waitFor(() => {
+      expect(document.querySelector('.figure-explorer')).toBeNull();
+    });
+    shown.show?.(globe('Ori'), JD);
+    await explored('Orion');
+    shown.show?.({ ...globe(null), mode: 'sky' }, JD);
+    shown.show?.(globe('Lyr'), JD);
+    expect(document.querySelector('.figure-explorer')).toBeNull();
+    await explored('Lyra');
+    shown.show?.(off, JD);
+  });
+
   it('when quickly changing figures opens only the last one', async () => {
     const { shown, context } = mounted();
     vi.mocked(context.fetchJson).mockImplementation(serve);

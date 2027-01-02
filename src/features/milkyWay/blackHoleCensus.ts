@@ -45,7 +45,9 @@ export function blackHoleCensus(
     const holes = load.value();
     dots.update(last && { ...last, holes });
     const hole = holes?.find(({ key }) => key === visited?.key);
-    door.update(hole && visited ? { hole, jd: visited.jd } : null);
+    door.update(
+      hole && visited ? { hole, jd: visited.jd, there: () => last?.selected === hole.key } : null,
+    );
     list().refill();
   }
   const load = loadOnce<readonly BlackHole[]>({

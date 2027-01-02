@@ -173,6 +173,7 @@ function navigation(
   controls: ReturnType<typeof figureControls>,
   route: ReturnType<typeof figureTravel>,
   go: Journey,
+  close: () => void,
 ) {
   function visit(item: Landmark) {
     if (visiting()) return;
@@ -193,15 +194,25 @@ function navigation(
       });
     go.visit(destinationFor(item.star.hip));
   }
+  let arrive = go.sky;
   function back() {
     controls.stop();
     if (controls.slider.valueAsNumber > 0)
       controls.travel(0, () => {
-        route.back(go.sky);
+        route.back(arrive);
       });
-    else route.back(go.sky);
+    else route.back(arrive);
   }
-  return { visit, back };
+  /** Back where the view is the sky already: all that is left there is to close. */
+  function leave() {
+    // Nothing tapped on its way out may stop it there: the view has gone already.
+    field.closest('dialog')?.setAttribute('inert', '');
+    arrive = () => {
+      route.fade(close);
+    };
+    back();
+  }
+  return { visit, back, leave };
 }
 function show(
   dialog: HTMLDialogElement,
@@ -230,6 +241,11 @@ function show(
   draw();
   route.enter();
   return observer;
+}
+/** How wide the view is, or that it is from Earth. */
+function distanceText(value: number, across: number) {
+  if (value === 0) return 'From Earth';
+  return value === UNIVERSE ? 'Ø ' + (2 * HORIZON).toFixed(1) + ' billion ly' : spanText(across);
 }
 function directions(value: number, orion: boolean, grouped: boolean) {
   return value === 0
@@ -284,6 +300,14 @@ function figureDialog(
   );
 }
 
+/** The figure as it stands over the view. */
+export interface FigureExplorer {
+  /** Close it at once. */
+  readonly close: () => void;
+  /** Fly out of it and close: the view under it is the sky already. */
+  readonly leave: () => void;
+}
+
 /** The original figure stays mounted beneath a star visit, including its orientation, zoom and selection. */
 export function exploreFigure(
   figure: FigureInSpace,
@@ -291,7 +315,7 @@ export function exploreFigure(
   jdTT: JulianDay,
   names: StarNames | null,
   go: Journey,
-): () => void {
+): FigureExplorer {
   const orion = state.culture === 'modern' && state.constellation === 'Ori';
   const stars = destinations(figure, names, orion);
   const horizon = observerAt(state, jdTT);
@@ -312,7 +336,7 @@ export function exploreFigure(
     back();
   });
   const route = figureTravel(dialog, field, horizon, state.look, draw);
-  const { visit, back } = navigation(field, controls, route, go);
+  const { visit, back, leave } = navigation(field, controls, route, go, dispose);
   const selected = selection(info, visit, draw);
   const focus = () => {
     controls.travel(controls.slider.valueAsNumber > HOME ? 180 : 90);
@@ -340,12 +364,7 @@ export function exploreFigure(
     const frame = plot.draw(value, selected.current(), controls.spin, route.move());
     if (!frame) return;
     beyond.draw(frame);
-    const text =
-      value === 0
-        ? 'From Earth'
-        : value === UNIVERSE
-          ? 'Ø ' + (2 * HORIZON).toFixed(1) + ' billion ly'
-          : spanText(frame.across);
+    const text = distanceText(value, frame.across);
     readout.textContent = text;
     controls.describe(
       text.replace('Ø', 'Observable universe · Diameter').replace(' ly', ' light-years'),
@@ -354,6 +373,7 @@ export function exploreFigure(
   }
   const observer = show(dialog, field, route, back, draw);
   function dispose() {
+    if (!dialog.isConnected) return;
     controls.stop();
     route.dispose();
     sources.dispose();
@@ -363,5 +383,5 @@ export function exploreFigure(
     dialog.close();
     dialog.remove();
   }
-  return dispose;
+  return { close: dispose, leave };
 }

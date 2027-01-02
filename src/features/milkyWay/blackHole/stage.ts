@@ -176,8 +176,27 @@ function firstView(space: HoleSpace): View {
   );
 }
 
-/** Open it; the function given back closes it at once, with no way out flown. */
-export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
+/** The close-up as it stands over the Galaxy. */
+export interface OpenHole {
+  /** Close it at once, with no way out flown. */
+  readonly close: () => void;
+  /** Fly back out of it, as its own button and Escape do, and close. */
+  readonly leave: () => void;
+}
+
+function waysOut(dialog: HTMLDialogElement, trip: ReturnType<typeof journey>): OpenHole {
+  return {
+    close: () => {
+      if (dialog.open) dialog.close();
+    },
+    leave: () => {
+      trip.leave();
+    },
+  };
+}
+
+/** Open it over the Galaxy, flying in from its ring. */
+export function openHole({ hole, jd, passage, closed }: HoleVisit): OpenHole {
   const space = holeSpace(hole);
   const name = `${hole.name}, close up`;
   const dialog = element('dialog', { class: 'hole-stage', 'aria-label': name });
@@ -253,7 +272,5 @@ export function openHole({ hole, jd, passage, closed }: HoleVisit): () => void {
     field.textContent = 'The close-up needs WebGL, which did not start here.';
   }
   trip.arrive(Promise.resolve());
-  return () => {
-    if (dialog.open) dialog.close();
-  };
+  return waysOut(dialog, trip);
 }

@@ -109,6 +109,30 @@ test('go in to a black hole from the Galaxy, down to its bent light, and back ou
   expect(problems).toEqual([]);
 });
 
+test('the browser’s Back zooms out of a black hole to its ring in the Galaxy @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  await page.goto('./?t=2026-12-26T12:00&galactic=v404-cygni');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Go in to V404 Cygni', exact: true }).click();
+  const stage = page.getByRole('dialog', { name: 'V404 Cygni, close up' });
+  await expect(stage.locator('canvas')).toBeVisible({ timeout: 30_000 });
+  await expect(stage).not.toHaveClass(/neb-passage/);
+  // How much of it is left to see when it goes.
+  await stage.evaluate((dialog: HTMLDialogElement) => {
+    dialog.addEventListener('close', () => {
+      document.body.dataset['left'] = dialog.style.getPropertyValue('--neb-open');
+    });
+  });
+  await page.goBack();
+  await expect(stage).toHaveCount(0);
+  await expect(page.locator('body')).toHaveAttribute('data-left', '0');
+  await expect(page).not.toHaveURL(/hole=/);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'galactic:v404-cygni');
+  expect(problems).toEqual([]);
+});
+
 test('follow the gas in A0620−00 and return to V616 Monocerotis @mobile', async ({ page }) => {
   test.slow();
   const problems = collectProblems(page);
