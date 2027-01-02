@@ -23,7 +23,7 @@ Pick one, choose **Zoom to it**, then **Zoom in to its black hole**, or keep zoo
 - **Phoenix A's jets and bubbles.** 10 to 20 kiloparsecs long in radio waves ([Akahori et al. 2020](https://doi.org/10.1093/pasj/psaa039)), where X-rays show hollows ([McDonald et al. 2019](https://doi.org/10.3847/1538-4357/ab464c)).
 - **Phoenix A's dust.** X-rays from its centre are dimmed by gas and dust ([Ueda et al. 2013](https://doi.org/10.1088/0004-637X/778/1/33)). Where the dust lies is not known. How much gas falls in is from [Reefe et al. 2025](https://doi.org/10.3847/1538-4357/aded90). Whether it makes a thin disc is not settled.
 - **Holmberg 15A's stars.** Its pull equals that of the stars inside 3.8 kiloparsecs ([Mehrgan et al. 2019](https://doi.org/10.3847/1538-4357/ab5856)).
-- **Motion.** Everything that goes round does so at the speed gravity gives it there. The corner says how much time a second stands for: it slows as the view closes in. Less motion, when the device asks for it, keeps all of it still.
+- **Motion.** Clouds, stars and gas go round at the speed gravity gives them there. The corner says how much time a second stands for: it slows as the view closes in. In views wider than some 40 times the horizon's radius, the disc's streaks go slower than that, or they would flicker. Less motion, when the device asks for it, keeps all of it still.
 
 **Drawn for looks:** how each is tilted, each cloud and star, the streaks in the discs, the shape of the dust, and how the jets look and move.
 
