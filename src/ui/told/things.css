@@ -46,6 +46,17 @@
   }
 }
 
+/* From a step within its story, the way back to the story, over the step's name. */
+.sky-notes .thing-back {
+  display: block;
+  min-height: 30px;
+  text-align: start;
+}
+
+.thing-back::before {
+  content: '‹ ' / '';
+}
+
 /* How old a find is, under its name. */
 .thing-age {
   display: block;

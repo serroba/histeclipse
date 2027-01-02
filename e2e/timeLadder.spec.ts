@@ -50,10 +50,11 @@ test('the moment marked moves with the time shown: a core in 1980 is within reac
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
-  await test.step('Given a core’s lead-210 card in 1980', async () => {
+  const card = page.getByTestId('thing');
+  await test.step('Given how a core was dated by lead-210, in 1980', async () => {
     await page.goto('./?t=1980-06-01T12:00&cam=63.5,10.1,2.2&layers=cores');
     await globeRendered(page);
+    await expect(page.locator('[data-pick="core:572"]')).toBeVisible();
     await page.locator('[data-pick="core:572"]').click({ force: true });
     await card
       .getByRole('button', { name: 'How was this dated? Lead-210 and caesium-137' })

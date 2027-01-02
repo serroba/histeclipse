@@ -4,6 +4,7 @@
  */
 
 import { element } from '../dom';
+import type { RelatedStep } from '../markerCard';
 import type { Thing } from './things';
 
 interface Named {
@@ -18,9 +19,18 @@ interface Named {
   readonly playOn: (() => void) | undefined;
 }
 
+/** From a step within its story, the way back to where it was opened. */
+function wayBack(step: RelatedStep | undefined): HTMLElement[] {
+  if (step === undefined) return [];
+  const back = element('button', { type: 'button', class: 'heart-link thing-back' }, step.label);
+  back.addEventListener('click', step.run);
+  return [back];
+}
+
 export function thingName({ corner, thing, title, put, open, playOn }: Named): HTMLElement {
   const stays = thing.stays === true;
-  const age = 'card' in thing ? thing.card.fossilAge : undefined;
+  const card = 'card' in thing ? thing.card : undefined;
+  const age = card?.fossilAge;
   const away = element('button', { type: 'button', class: 'thing-put' });
   const say = (): void => {
     const shown = corner.hasAttribute('data-open');
@@ -52,6 +62,7 @@ export function thingName({ corner, thing, title, put, open, playOn }: Named): H
     element(
       'div',
       {},
+      ...wayBack(card?.related?.find(({ back }) => back)),
       element('h3', { tabindex: '-1' }, title),
       ...(age === undefined ? [] : [element('small', { class: 'thing-age' }, age)]),
     ),

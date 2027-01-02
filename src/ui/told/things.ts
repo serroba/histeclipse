@@ -14,6 +14,10 @@ interface Told {
   readonly key: string;
   /** The camera is on it: put away, its name stays, to open it again. Else it goes. */
   readonly stays?: boolean;
+  /** The reader came upon it, and did not ask for it: the corner stays folded if they had folded it. */
+  readonly quiet?: boolean;
+  /** How many of its card's facts are in sight, before the rest is opened: one, if not said. */
+  readonly inSight?: number;
   /** It was put away for good. */
   readonly away?: () => void;
 }

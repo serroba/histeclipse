@@ -632,6 +632,17 @@ Each journey must work by keyboard and touch (#732).
   scrollable. Lowering a card keeps the map interactive and preserves the selected evidence.
   Tapping the grip returns to the previous reading height. Close or Resume restores the timeline.
 
+### Markers on Earth
+
+A tap on a marker flies all the way to it, at a distance that suits its size, as one step that Back
+returns from. Its story stands in the corner of the view, with no card over the scene. Zooming in to
+one by hand tells of it too, once the view has stayed with it for a moment; zooming out, or turning
+to somewhere else, lets it go. A step within its story, such as how it was dated, opens in the same
+corner, with the way back over its title. On a phone the corner takes the foot of the screen and the
+marker stays in sight above it. `markerTeller` (`src/ui/told/markers.ts`) does this for a layer: give
+it what is told of each marker and how near to go, and `keep` it told where the view is. Volcanoes
+and sediment cores use it. The other markers still open a card.
+
 ## 9. Keyboard and focus
 
 - Header order: Explore, Search, Layers, View, Full view; then the sheet that is open; then Time.

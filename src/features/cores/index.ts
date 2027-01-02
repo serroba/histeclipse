@@ -1,26 +1,31 @@
 /**
  * Sediment cores on the feature contract (#380, #1502): in historical time, the cores whose mud
  * holds the year shown ([Foucher et al.](foucher2021) 2021, doi:10.1594/PANGAEA.931493), one to tap at each,
- * ringed in a year whose caesium-137 they mark; each core's card, its drawing, and how it was
- * dated (#1485); and, with one dating method picked, all of them or none.
+ * ringed in a year whose caesium-137 they mark. A tap flies to one, and it is told of in the corner
+ * of the view: its drawing, and how it was dated (#1485). With one dating method picked, all of
+ * them or none.
  */
 
 import { loadCoreProfiles, profileOf, type CoreProfiles } from '../../data/coreProfiles';
-import { coresAt, coresText, loadCores, type Cores } from '../../data/cores';
+import { coresAt, coresText, loadCores, type CoreMark, type Cores } from '../../data/cores';
 import type { MethodId } from '../../sources/datingMethods';
-import { loadOnce } from '../../state/loadOnce';
-import { readOnce } from '../../util/readOnce';
+import { loadOnce, type LoadOnce } from '../../state/loadOnce';
+import type { ViewState } from '../../state/viewState';
 import { yearsAgo } from '../../sources/timeLadder';
 import { withDating } from '../../ui/datingSteps';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import { markerTeller, type Spot } from '../../ui/told/markers';
+import { movesOverEarth, overEarth } from '../../ui/told/onEarth';
 import { datedByText, everyAgain, showOnly } from '../datedOnly';
-import { feature, travelPace } from '../feature';
+import { feature, travelPace, type FeatureCore } from '../feature';
 import { coreCard, coreDating, withProfile } from './card';
 import { coreLayer } from './coreLayer';
 import { coreModel } from './coreModel';
 
 /** How every core here was dated. */
 const CORE_METHOD: MethodId = 'pb210-cs137';
+/** How near a tap takes the camera, Earth radii from its centre: its lake or shore, and round it. */
+const NEAR = 1.05;
 
 /** With a method picked (#1485): whether the cores show, and the line saying why. */
 export function coresDated(method: MethodId | null): { show: boolean; said: string | null } {
@@ -51,27 +56,51 @@ function coreContent(
   return withDating(card, { ...coreDating(data, core), only, now: () => yearsAgo(year) }, show);
 }
 
+function coresLoad(context: FeatureCore): LoadOnce<Cores> {
+  return loadOnce({
+    fetch: () => loadCores(`${context.base}data/cores.json`, context.fetchJson),
+    what: 'the sediment cores',
+    context,
+  });
+}
+
+/**
+ * The measured profiles, loaded when the first core is told of. Without them it is told of all the
+ * same, and nothing is said.
+ */
+function profilesLoad(context: FeatureCore, loaded: () => void): LoadOnce<CoreProfiles> {
+  return loadOnce({
+    fetch: () => loadCoreProfiles(`${context.base}data/core-profiles.json`, context.fetchJson),
+    what: 'the cores’ measured profiles',
+    context: { notify: () => undefined, refresh: loaded },
+  });
+}
+
+const shown = (state: ViewState): boolean => state.layers.has('cores') && state.ma === null;
+
 export const coresFeature = feature({
   id: 'cores',
-  needs: ['cards', 'timeline'],
+  needs: ['cards', 'camera', 'timeline'],
   picks: 'core',
-  // On or off with its layer, in historical time; one dating method's alone (#1485).
-  watches: (state) => [state.layers, state.ma, state.dated],
+  // On or off with its layer, in historical time; one dating method's alone (#1485). While on,
+  // where the view is: a core come near to is told of.
+  watches: (state) => [
+    state.layers,
+    state.ma,
+    state.dated,
+    shown(state) ? movesOverEarth(state) : null,
+  ],
   mount(context) {
     const marksOnGlobe = context.globe.addLayer(coreLayer);
-    const load = loadOnce<Cores>({
-      fetch: () => loadCores(`${context.base}data/cores.json`, context.fetchJson),
-      what: 'the sediment cores',
-      context,
-    });
+    const load = coresLoad(context);
     const only = showOnly(context);
-    // The measured profiles, read the first time a core is tapped.
-    const profiles = readOnce(() =>
-      loadCoreProfiles(`${context.base}data/core-profiles.json`, context.fetchJson),
-    );
+    const profiles = profilesLoad(context, () => {
+      teller.again();
+    });
     let loadOn = false;
     let said: string | null = null;
     let dated: MethodId | null = null;
+    let spots: readonly Spot[] = [];
     // The year shown, for the time ladder.
     let shownYear = 0;
     // What was last drawn, so the moments of one year cost nothing.
@@ -80,56 +109,66 @@ export const coresFeature = feature({
       context.refresh();
     });
 
+    const teller = markerTeller('core', context, {
+      card(id) {
+        const cores = load.value();
+        if (cores === null) return null;
+        profiles.want();
+        const seeOnly = (method: MethodId | null): void => {
+          only(method);
+          teller.rise();
+        };
+        return coreContent(cores, Number(id), seeOnly, teller.show, shownYear, profiles.value());
+      },
+      near: () => NEAR,
+      // What it is, and the year its mud marks.
+      inSight: 2,
+    });
+
+    function mark(marks: readonly CoreMark[] | null): void {
+      spots = (marks ?? []).map(({ index, point }) => ({ id: String(index), point }));
+      marksOnGlobe.update(marks);
+    }
+
+    function draw(state: ViewState, on: boolean): void {
+      const travelling = context.timeline.travelling();
+      const year = state.time.date.year;
+      shownYear = year;
+      const key = `${String(on)}:${String(travelling)}:${load.status()}:${String(year)}:${String(dated)}`;
+      if (key === drawnFor) return;
+      if (!on) {
+        drawnFor = key;
+        said = null;
+        mark(null);
+        return;
+      }
+      const cores = load.value();
+      if (cores === null) {
+        load.want();
+        said =
+          load.status() === 'failed'
+            ? 'Could not load the sediment cores.'
+            : 'Loading the sediment cores…';
+        return;
+      }
+      if (!pace.due(travelling)) return;
+      drawnFor = key;
+      const filter = coresDated(dated);
+      const marks = filter.show ? coresAt(cores, year) : [];
+      mark(marks);
+      said = [filter.show ? coresText(marks, year) : null, filter.said]
+        .filter((line) => line !== null)
+        .join(' ');
+    }
+
     return {
       show(state) {
-        const on = state.layers.has('cores') && state.ma === null;
-        loadOn = on;
+        loadOn = shown(state);
         dated = state.dated;
-        const travelling = context.timeline.travelling();
-        const year = state.time.date.year;
-        shownYear = year;
-        const key = `${String(on)}:${String(travelling)}:${load.status()}:${String(year)}:${String(dated)}`;
-        if (key === drawnFor) return;
-        if (!on) {
-          drawnFor = key;
-          said = null;
-          marksOnGlobe.update(null);
-          return;
-        }
-        const cores = load.value();
-        if (cores === null) {
-          load.want();
-          said =
-            load.status() === 'failed'
-              ? 'Could not load the sediment cores.'
-              : 'Loading the sediment cores…';
-          return;
-        }
-        if (!pace.due(travelling)) return;
-        drawnFor = key;
-        const filter = coresDated(dated);
-        const marks = filter.show ? coresAt(cores, year) : [];
-        marksOnGlobe.update(marks);
-        said = [filter.show ? coresText(marks, year) : null, filter.said]
-          .filter((line) => line !== null)
-          .join(' ');
+        draw(state, loadOn);
+        teller.keep(overEarth(state), spots, context.timeline.travelling());
       },
-      pick(id) {
-        const cores = load.value();
-        if (cores === null) return;
-        const show = (content: MarkerCardContent): void => {
-          context.cards.show(content);
-        };
-        const year = shownYear;
-        const open = (found: CoreProfiles | null): void => {
-          const card = coreContent(cores, Number(id), only, show, year, found);
-          if (card !== null) show(card);
-        };
-        // Without the profiles, the card still opens, as it was before them.
-        profiles().then(open, () => {
-          open(null);
-        });
-      },
+      pick: teller.go,
       said: () => said,
       action: () => everyAgain('Show every core again', dated, only),
       load: () => load.report(loadOn),

@@ -35,15 +35,14 @@ describe('a sediment core’s card (#1502)', () => {
     const card = coreCard(data, core());
     expect(card.title).toBe('Lake Butrint');
     expect(card.facts).toEqual([
-      ['Where', 'A lake or reservoir'],
-      ['Cored', '2012'],
-      ['Place', 'As the study gives it'],
+      ['What', 'A core of mud from a lake or reservoir, taken in 2012.'],
       ['1963: the peak of the bomb tests', '15.5 cm down'],
       ['1986: Chernobyl', '10.25 cm down'],
       ['Fallout also found', '2011 (Fukushima)'],
       ['Local releases found', 'Sellafield (UK)'],
       ['Lead-210 age model', 'CRS (constant rate of supply); SIT'],
       ['Mud laid down', '0.22 cm a year on average, by lead-210'],
+      ['Place', 'As the study gives it'],
       ['Study', 'Morellon et al 2016 (2016)'],
     ]);
     expect(card.links.map((link) => link.href)).toEqual([
@@ -71,7 +70,7 @@ describe('a sediment core’s card (#1502)', () => {
     });
     const card = coreCard(data, bare);
     expect(card.facts).toEqual([
-      ['Where', 'Not given'],
+      ['What', 'A core of mud.'],
       ['Cored', 'Not given'],
       ['Place', 'Estimated by the compilers from the study’s map or names'],
       ['Study', 'Not given'],

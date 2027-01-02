@@ -186,6 +186,20 @@ export function eruptionText(eruption: Eruption): string {
   return `${date}${plus}, ${vei}${dated}${confirmed}`;
 }
 
+/** "Stratovolcano, Indonesia, 2,850 m high.": what it is, as the GVP puts it; empty if it does not. */
+function whatItIs({ kind, country, elevationM }: Volcano): string {
+  const height = elevationM === null ? '' : `${Math.abs(elevationM).toLocaleString('en')} m`;
+  const parts = [
+    // Its words for a shape, which say nothing of a volcano on their own.
+    /^(Complex|Compound|Shield)$/.test(kind) ? `${kind} volcano` : kind,
+    country,
+    ...(height === ''
+      ? []
+      : [(elevationM ?? 0) < 0 ? `${height} below sea level` : `${height} high`]),
+  ].filter((part) => part !== '');
+  return parts.length === 0 ? '' : `${parts.join(', ')}.`;
+}
+
 /** A volcano's card: what the GVP says of it and of its eruptions near the year shown. */
 export function volcanoCard(
   mark: VolcanoMark,
@@ -200,19 +214,16 @@ export function volcanoCard(
   const { volcano } = mark;
   const about = details?.volcanoes[String(volcano.number)];
   const photo = about?.photo ?? null;
+  const what = whatItIs(volcano);
   return {
     title: volcano.name,
     facts: [
-      ...(volcano.kind === '' ? [] : [['Kind', volcano.kind] as const]),
-      ...(volcano.country === '' ? [] : [['Country', volcano.country] as const]),
-      ...(volcano.elevationM === null
-        ? []
-        : [['Elevation', `${volcano.elevationM.toLocaleString('en')} m`] as const]),
+      ...(what === '' ? [] : [['What', what] as const]),
+      ...mark.eruptions.map((eruption) => ['Eruption', eruptionText(eruption)] as const),
       [
         'Last known eruption',
         volcano.lastYear === null ? 'not known' : formatYear(astronomicalYear(volcano.lastYear)),
       ],
-      ...mark.eruptions.map((eruption) => ['Eruption', eruptionText(eruption)] as const),
     ],
     links: [
       {
