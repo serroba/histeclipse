@@ -72,5 +72,5 @@ it('names a mass by its number where the card gives no words for it', () => {
   const { tell, way, button, root } = open('holmberg-15a', { estimates: [] });
   tell(way.at(-1), 0.2, 0.05);
   expect(button('40').getAttribute('aria-label')).toBe('40 billion Suns');
-  expect(root.textContent).not.toContain('Laor & Davis');
+  expect(root.textContent).not.toContain('at its hottest');
 });
