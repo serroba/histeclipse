@@ -8,6 +8,7 @@ import { holeSpace } from './space';
 import { clockSpeed, DEEPEST, lapSeconds, realTimeAt } from './turning';
 import { besideView, streamView } from './views';
 import { direction, pathOf } from './wind';
+import { windLight } from './windLight';
 
 const hole = v.parse(BlackHolesSchema, file).holes.find(({ key }) => key === 'cygnus-x1');
 if (!hole) throw new Error('missing Cygnus X-1');
@@ -61,6 +62,27 @@ describe('the wind of Cygnus X-1', () => {
     expect(towards.every((parcel, k) => !k || parcel.time > (towards[k - 1]?.time ?? 0))).toBe(
       true,
     );
+  });
+
+  it('fades the distant blue wind while keeping the approach to the disc visible', () => {
+    const light = windLight(wind);
+    const positions = light.mesh.geometry.getAttribute('position');
+    const trails = light.mesh.geometry.getAttribute('trail');
+    let distant = 0;
+    let approach = 0;
+    for (let i = 0; i < positions.count; i++) {
+      if (trails.getW(i) < 0) continue; // Leave the optional amber paths off.
+      const x = positions.getX(i),
+        y = positions.getY(i),
+        z = positions.getZ(i);
+      const brightness = trails.getY(i);
+      if (Math.hypot(x - 1, y, z) > 3 * wind.radius) distant = Math.max(distant, brightness);
+      if (Math.hypot(x, y, z) < 1.5 * wind.rim) approach = Math.max(approach, brightness);
+    }
+    light.dispose();
+    expect(distant).toBeGreaterThan(0);
+    expect(distant).toBeLessThan(0.12);
+    expect(approach).toBeGreaterThan(0.8);
   });
 
   it('tracks the 5.6-day orbit and slows through the disc to the shadow', () => {
