@@ -6,6 +6,7 @@ import { horizonMatrix } from '../../sky/horizon';
 import { momentJulianDay, type ViewState } from '../../state/viewState';
 import type { JulianDay } from '../../time/julianDay';
 import { formatDate, formatTimeOfDay } from '../../time/format';
+import { keepAsking } from '../../ui/closeStep';
 import { placeText } from '../../ui/placeText';
 import { element } from '../../ui/dom';
 import { holdStar } from '../../ui/starArrival';
@@ -162,6 +163,11 @@ function heading(figure: FigureInSpace, state: ViewState) {
   );
 }
 
+/** Whether a star visited from the figure stands over it. */
+function visiting() {
+  return document.querySelector('.exo-stage[open]') !== null;
+}
+
 function navigation(
   field: HTMLElement,
   controls: ReturnType<typeof figureControls>,
@@ -169,7 +175,7 @@ function navigation(
   go: Journey,
 ) {
   function visit(item: Landmark) {
-    if (document.querySelector('.exo-stage[open]')) return;
+    if (visiting()) return;
     controls.stop();
     if (controls.slider.valueAsNumber > 90) {
       controls.travel(90, () => {
@@ -201,7 +207,7 @@ function show(
   dialog: HTMLDialogElement,
   field: HTMLElement,
   route: ReturnType<typeof figureTravel>,
-  go: Journey,
+  back: () => void,
   draw: () => void,
 ) {
   for (const event of ['pointerdown', 'wheel', 'input'])
@@ -212,11 +218,13 @@ function show(
   });
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
-    go.sky();
+    // One press can reach a star visited from here as well, which is over it.
+    if (!visiting()) back();
   });
 
   document.body.append(dialog);
   dialog.showModal();
+  keepAsking(dialog);
 
   observer.observe(field);
   draw();
@@ -344,7 +352,7 @@ export function exploreFigure(
     );
     caption.textContent = directions(value, orion, frame.grouped);
   }
-  const observer = show(dialog, field, route, go, draw);
+  const observer = show(dialog, field, route, back, draw);
   function dispose() {
     controls.stop();
     route.dispose();

@@ -212,6 +212,23 @@ describe('the way into a nebula and back as one zoom (#1919)', () => {
 });
 
 describe('the way out of the middle of the stage, from Explore', () => {
+  it('closes at once when left while what it flies to is still loading, which then opens nothing', async () => {
+    const { dialog, trip, way } = setup();
+    let loaded: () => void = () => undefined;
+    trip.arrive(
+      new Promise((resolve) => {
+        loaded = resolve;
+      }),
+    );
+    trip.leave();
+    expect(dialog.open).toBe(false);
+    loaded();
+    await Promise.resolve();
+    await Promise.resolve();
+    play();
+    expect(way.at).toHaveBeenCalledExactlyOnceWith(0);
+  });
+
   it('grows the stage from the centre and leaves it whole at either end', () => {
     const dialog = document.createElement('dialog');
     const field = document.createElement('div');

@@ -10,6 +10,8 @@ function setUp(opened: ViewState) {
   const store = createStore(opened);
   const listeners: (() => void)[] = [];
   const leaving: (() => void)[] = [];
+  const keeping: (() => void)[] = [];
+  const kept: ViewState[] = [];
   let flushed = 0;
   const location = { search: '' };
   const adopted: ViewState[] = [];
@@ -20,11 +22,13 @@ function setUp(opened: ViewState) {
       addEventListener: (type: string, listener: () => void) => {
         if (type === 'popstate') listeners.push(listener);
         if (type === 'pagehide') leaving.push(listener);
+        if (type === 'view-kept') keeping.push(listener);
       },
     } as never,
     store,
     sync: {
       adopt: (state) => adopted.push(state),
+      keep: (state) => kept.push(state),
       flush: () => {
         flushed += 1;
       },
@@ -39,7 +43,11 @@ function setUp(opened: ViewState) {
     for (const listener of leaving) listener();
     return flushed;
   };
-  return { store, adopted, glided, back, leave };
+  const keep = () => {
+    for (const listener of keeping) listener();
+    return kept;
+  };
+  return { store, adopted, glided, back, leave, keep };
 }
 
 describe('Back and Forward', () => {
@@ -67,6 +75,14 @@ describe('Back and Forward', () => {
     order.push(`camera ${String(glided.at(-1)?.distance)}`);
     expect(store.get().focus).toBe('moon');
     expect(order).toEqual(['focus moon', 'camera 2']);
+  });
+
+  it('Given only what was open over the view gone, Then the view is written, and nothing moves', () => {
+    const { store, keep, glided, adopted } = setUp(opened);
+    store.set(() => earlier);
+    expect(keep()).toEqual([earlier]);
+    expect(store.get()).toBe(earlier);
+    expect([...glided, ...adopted]).toEqual([]);
   });
 
   it('Given the page going away, Then the view it was left at is written', () => {

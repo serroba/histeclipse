@@ -400,8 +400,8 @@ From the night sky, tap a constellation name. Pinch, scroll or drag **Viewing sc
 through its stars and the Milky Way to the Local Group, Virgo, the cosmic web and
 the observable horizon. The three scale buttons move along the route. Drag to orbit.
 The Milky Way marker takes you back to our galaxy. **My stars** returns to your
-constellation with the same rotation and selected star. **Back to the sky** restores
-the original place, time and direction. **How do we know?** has **Open in the Milky Way**, which
+constellation with the same rotation and selected star. **Back to the sky**, or
+Escape, flies back to the original place, time and direction. **How do we know?** has **Open in the Milky Way**, which
 flies out beside the figure on the globe, with what is told of it in the corner until you zoom
 away. This route shows an overview of the surveys.
 Use the globe route below to inspect individual galaxies.
@@ -524,6 +524,9 @@ Search begins as one begun in Life does: any other story ends (#2246).
   destination replaces it. (As built in #729; this replaces dropping it on a change of span.)
 - Arriving is a **step** (`urlSync.step()`): Back returns to the view before, including time and
   selection. Scrubbing and layer toggles keep replacing the current entry, as now.
+- What opens over the view without changing it (a nebula, a film in it) is not in the address. It
+  has a step of its own all the same (`src/ui/backStep.ts`), so Back leaves it and not the site. The
+  view under it stays as it is, and closing it by any other means takes the step back.
 
 ## 5. Time
 

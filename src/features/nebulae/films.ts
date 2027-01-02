@@ -5,7 +5,8 @@
 
 import { nebulae, type Nebula } from './catalogue';
 import type { Telling } from './drawer';
-import { filmStep } from './filmStep';
+import { backStep } from '../../ui/backStep';
+import { closeStep } from '../../ui/closeStep';
 import { element } from '../../ui/dom';
 import './films.css';
 
@@ -98,8 +99,6 @@ export interface Films {
   readonly open: HTMLButtonElement;
   /** Put the film away: the nebula is as it was. */
   end(): void;
-  /** The nebulae are left. */
-  dispose(): void;
 }
 
 /** The screen in the stage, and what stands in the header while it is there. */
@@ -157,7 +156,6 @@ export function stellarFilms({ dialog, stage, active, tell, show }: Room): Films
   const end = () => {
     leave?.();
   };
-  const step = filmStep(end);
   function cancel(event: Event) {
     event.preventDefault();
     end();
@@ -173,6 +171,8 @@ export function stellarFilms({ dialog, stage, active, tell, show }: Room): Films
     );
     // The illustration's clock rests, and is there again after the film.
     const playing = dialog.classList.contains('neb-playing');
+    // Back, and Escape, put the film away before anything else: the nebula is where it was left.
+    const steps = [closeStep(end), backStep(end)];
     leave = () => {
       leave = undefined;
       video.pause();
@@ -182,7 +182,7 @@ export function stellarFilms({ dialog, stage, active, tell, show }: Room): Films
       dialog.classList.remove('neb-filming');
       dialog.classList.toggle('neb-playing', playing);
       tell(null);
-      step.put();
+      for (const undo of steps) undo();
       open.focus();
     };
     dialog.classList.remove('neb-playing');
@@ -190,7 +190,6 @@ export function stellarFilms({ dialog, stage, active, tell, show }: Room): Films
     dialog.addEventListener('cancel', cancel, true);
     stage.append(screen);
     dialog.querySelector('header')?.append(controls);
-    step.opened();
     shut.focus();
     buttons[active() === 'sn1987a' ? 1 : 0]?.click();
   }
@@ -201,9 +200,5 @@ export function stellarFilms({ dialog, stage, active, tell, show }: Room): Films
   return {
     open,
     end,
-    dispose() {
-      end();
-      step.end();
-    },
   };
 }

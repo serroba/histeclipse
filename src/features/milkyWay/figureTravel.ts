@@ -63,6 +63,8 @@ export function figureTravel(
   const sky = takeSky(dialog.ownerDocument);
   let frame = 0;
   let move: Move | undefined;
+  /** How much of the way from the sky is behind: 1 once among the stars. */
+  let along = 1;
   function setMove(motion: Move) {
     move = motion;
   }
@@ -71,6 +73,7 @@ export function figureTravel(
     cancelAnimationFrame(frame);
     frame = 0;
     move = undefined;
+    along = 1;
     dialog.style.removeProperty('opacity');
     dialog.style.removeProperty('--context');
     field.style.removeProperty('--disc');
@@ -98,6 +101,7 @@ export function figureTravel(
     tick(start);
   }
   function fromSky(t: number) {
+    along = t;
     if (sky) move = skyCamera(sky, horizon, look, ease(t));
     dialog.style.opacity = String(ease(t / 0.45));
   }
@@ -106,15 +110,13 @@ export function figureTravel(
       if (sky) run(850, fromSky, draw);
     },
     back(leave) {
-      if (!sky) {
-        leave();
-        return;
-      }
-      sky.restore();
+      sky?.restore();
+      // Asked for on the way in, or again on the way back, it goes on from where it is.
+      const from = sky ? along : 0;
       run(
-        750,
+        750 * from,
         (t) => {
-          fromSky(1 - t);
+          fromSky(from * (1 - t));
         },
         leave,
       );

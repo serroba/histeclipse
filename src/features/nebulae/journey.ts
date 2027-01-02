@@ -168,6 +168,11 @@ export function journey(
         fly(t < TURN ? 0 : 1, t < TURN ? DEPART : ARRIVE, true);
       }, SETTLE);
   }
+  function leave() {
+    // Still at the place it is entered from, while it loads: there is nothing to fly out of.
+    if (t > 0) fly(0, DEPART);
+    else close();
+  }
   /** Whether a zoom by `out` (positive is out) moves along the way rather than the orbit. */
   function along(out: number) {
     if (dialog.classList.contains('neb-filming')) return false;
@@ -226,9 +231,7 @@ export function journey(
   dialog.addEventListener('cancel', (event) => {
     if (event.defaultPrevented) return;
     event.preventDefault();
-    // Still at the place it is entered from, while it loads: there is nothing to fly out of.
-    if (t > 0) fly(0, DEPART);
-    else close();
+    leave();
   });
   dialog.addEventListener(
     'close',
@@ -254,8 +257,6 @@ export function journey(
         },
       );
     },
-    leave() {
-      fly(0, DEPART);
-    },
+    leave,
   };
 }

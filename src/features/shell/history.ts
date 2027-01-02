@@ -14,7 +14,7 @@ export function followHistory(options: {
     readonly location: { readonly search: string };
   };
   readonly store: Pick<Store<ViewState>, 'get' | 'set'>;
-  readonly sync: Pick<UrlSync, 'adopt' | 'flush'>;
+  readonly sync: Pick<UrlSync, 'adopt' | 'keep' | 'flush'>;
   readonly globe: { setCamera(camera: GlobeCamera): void };
 }): void {
   const { window, store, sync, globe } = options;
@@ -24,6 +24,10 @@ export function followHistory(options: {
     // A change of focus starts its flight here; the camera then says where it lands.
     store.set(() => restored);
     globe.setCamera(restored.camera);
+  });
+  // Only what was open over the view went (`ui/backStep.ts`).
+  window.addEventListener('view-kept', () => {
+    sync.keep(store.get());
   });
   window.addEventListener('pagehide', () => {
     sync.flush();
