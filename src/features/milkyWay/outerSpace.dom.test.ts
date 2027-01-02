@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { TODAY } from '../../astro/expansion';
 import { IDENTITY } from '../../astro/matrix';
+import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
 import { sceneFromKm } from '../../globe/spaceFrame';
 import { defaultViewState, type ViewState } from '../../state/viewState';
@@ -209,6 +210,22 @@ it('routes taps in canvas coordinates, prioritises nearby galaxies and leaves dr
   tap();
   expect(sky.hit).toHaveBeenCalledTimes(3);
   expect(strip.hit).toHaveBeenCalledOnce();
+});
+
+it('shows no galaxy near ours in front of a black hole whose model hides them', () => {
+  const { draw, sky, container } = setup();
+  const seen = () => {
+    const [, view] = sky.draw.mock.lastCall as [unknown, Projection];
+    return view.project(new Vector3(0, 0, 0));
+  };
+  draw();
+  expect(seen()).not.toBeNull();
+  container.toggleAttribute('data-modelled', true);
+  draw(null, SURVEY / 3);
+  expect(seen()).toBeNull();
+  container.toggleAttribute('data-modelled', false);
+  draw();
+  expect(seen()).not.toBeNull();
 });
 
 it('selects, focuses and clears a nearby galaxy inline, with a way back to the Milky Way', () => {

@@ -46,8 +46,9 @@
   display: none;
 }
 
-/* A giant black hole's model hides what is far behind it, and so the names of it. */
-[data-modelled] :is(.outside-name, .famous-pins, .distant-pins) {
+/* A giant black hole's model hides what is far behind it, and so the names of it: those of the
+   galaxies near ours are not laid out at all (`behindModel`). */
+[data-modelled] :is(.famous-pins, .distant-pins) {
   visibility: hidden;
 }
 

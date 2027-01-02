@@ -24,6 +24,13 @@ export function equatorial(ra: number, dec: number, distance: number): Vector3 {
   );
 }
 
+/** The view of what is far behind a black hole's model: none of it, while the model hides it
+ * (`data-modelled`, from `giants/giantView.ts`). Names and dots lie over the globe's canvas, so
+ * they would show in front of it. */
+export function behindModel(view: Projection, { dataset }: HTMLElement): Projection {
+  return dataset['modelled'] === undefined ? view : { ...view, project: () => null };
+}
+
 /** Use the globe's exact transform and perspective, including its off-centre mobile viewport.
  * Keep coordinates in doubles until the last division. We need only x, y and depth in front
  * of the eye, so these points don't share Earth's depth buffer or clipping planes.
