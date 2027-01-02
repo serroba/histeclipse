@@ -1,6 +1,6 @@
 /**
- * What is said of the Milky Way's weighed black holes (`data/blackHoles.ts`): each kind in words
- * and colour, a mass and a distance as measured, and the card a black hole opens.
+ * What is said of the Milky Way's weighed black holes (`data/blackHoles.ts`): each kind in words,
+ * a mass and a distance as measured, and the card a black hole opens.
  *
  * Pure: no DOM.
  */
@@ -13,24 +13,21 @@ import { foundFact, moreFacts, whereFact } from './blackHoleMore';
 import { overflow, streamPeriod } from './overflow';
 import { ly, measured, sentence } from './blackHoleWords';
 
-/** Each kind: its name, what it means, and the colour of its rings. */
+/** Each kind: its name, and what it means. */
 export const BLACK_HOLE_KINDS: Readonly<
-  Record<BlackHoleKind, { readonly label: string; readonly means: string; readonly colour: string }>
+  Record<BlackHoleKind, { readonly label: string; readonly means: string }>
 > = {
   quiet: {
     label: 'Quiet, with a star',
     means: 'It takes in no gas, so it gives off no X-rays. Its pull on its star gave it away.',
-    colour: '#59d8ff',
   },
   xray: {
     label: 'Feeding, seen in X-rays',
     means: 'It pulls gas from its star. The gas glows in X-rays as it falls in.',
-    colour: '#ff9350',
   },
   lone: {
     label: 'Alone in space',
     means: 'Nothing goes round it. It bent the light of a star far behind it as it passed.',
-    colour: '#ff8df0',
   },
 };
 

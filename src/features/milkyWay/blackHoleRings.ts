@@ -1,9 +1,9 @@
 /**
  * How the Milky Way's weighed black holes are drawn (`blackHoleDots.ts`): a dark disc in a ring of
  * light with a tilted band across it, as a black hole is pictured with gas round it. The shape says
- * black hole, apart from the thin orbit with a dot of a star with planets, and its colour says which
- * kind. It is a symbol: only a feeding one has such a band. The lists and the key have the same
- * (`galaxyRows.css`).
+ * black hole, apart from the thin orbit with a dot of a star with planets, and which kind: a star
+ * touching the band of one that feeds on it, and no band on one alone. All are one colour. It is a
+ * symbol: only a feeding one has such a band. The lists and the key have the same (`galaxyRows.css`).
  *
  * Most of them are near the Sun, where their marks would pile up seen from outside the Galaxy, so
  * where two would touch, one shrinks to a dot, and grows back as the camera nears and they draw
@@ -12,8 +12,7 @@
 
 import { BufferAttribute, BufferGeometry, Color, type Group, Points, ShaderMaterial } from 'three';
 
-import { type BlackHole, valueOf } from '../../data/blackHoles';
-import { BLACK_HOLE_KINDS } from './blackHoleFacts';
+import { type BlackHole, type BlackHoleKind, valueOf } from '../../data/blackHoles';
 import { blackHoleAt } from './galaxyBlackHoles';
 import { sunInModel } from './galaxyPlacement';
 
@@ -30,20 +29,39 @@ const GLINT_UP_TO = 3.5;
  * first of these, one is a dot. */
 const CROWDED = 12;
 const APART = 24;
+/** How much wider than the mark it is drawn on, for the star past the tip of its band. */
+const ROOM = 1.2;
+/** The colour of them all, and of the star one feeds on (`galaxyRows.css`). */
+const COLOUR = '#59d8ff';
+const STAR = '#fff1d6';
+
+/** What is drawn with each kind's dark disc and ring, 1 or 0. */
+export const SHAPES: Readonly<
+  Record<BlackHoleKind, { readonly band: number; readonly star: number }>
+> = {
+  quiet: { band: 1, star: 0 },
+  xray: { band: 1, star: 1 },
+  lone: { band: 0, star: 0 },
+};
 
 const VERTEX = /* glsl */ `
-  attribute vec3 colour;
+  attribute float band;
+  attribute float star;
   attribute float grown;
   uniform float pixelRatio;
   uniform float dot;
-  varying vec3 vColour;
+  varying float vBand;
+  varying float vStar;
   varying float vGrown;
   varying float vSize;
+  varying float vRoom;
   void main() {
-    vColour = colour;
+    vBand = band;
+    vStar = star;
     vGrown = grown;
     vSize = mix(dot, ${MARK.toFixed(1)}, grown) * pixelRatio;
-    gl_PointSize = vSize;
+    vRoom = mix(1.0, ${ROOM.toFixed(1)}, grown);
+    gl_PointSize = vSize * vRoom;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
@@ -54,11 +72,15 @@ const FRAGMENT = /* glsl */ `
   uniform float opacity;
   uniform float others;
   uniform float dot;
-  varying vec3 vColour;
+  uniform vec3 colour;
+  uniform vec3 starColour;
+  varying float vBand;
+  varying float vStar;
   varying float vGrown;
   varying float vSize;
+  varying float vRoom;
   void main() {
-    vec2 at = (gl_PointCoord - 0.5) * 2.0;
+    vec2 at = (gl_PointCoord - 0.5) * 2.0 * vRoom;
     float out_ = length(at);
     // One device pixel: every edge is softened over about that much.
     float pixel = 2.0 / vSize;
@@ -70,10 +92,13 @@ const FRAGMENT = /* glsl */ `
     // The ring of light, and the band in front of it, turned by 20 degrees: level, it is a hat.
     float ring = clamp(0.5 - (abs(out_ - 0.53) - 0.085) / pixel, 0.0, 1.0);
     vec2 reach = vec2(0.98, 0.1);
-    vec2 across = mat2(0.94, 0.342, -0.342, 0.94) * at / reach;
+    vec2 along = mat2(0.94, 0.342, -0.342, 0.94) * at;
+    vec2 across = along / reach;
     float round_ = length(across);
     float band = clamp(0.5 - round_ * (round_ - 1.0) / max(length(across / reach), 1e-3) / pixel, 0.0, 1.0);
-    float light = max(ring, band);
+    // The star it feeds on, over the tip of the band.
+    float star = vStar * clamp(0.5 - (length(along - vec2(0.91, 0.0)) - 0.255) / pixel, 0.0, 1.0);
+    float light = max(max(ring, band * vBand), star);
     float dark = (1.0 - light) * 0.8 * clamp(0.5 - (out_ - 0.53) / pixel, 0.0, 1.0);
     // Colour and cover together, so that the dot turns into the mark with no seam.
     float whole = smoothstep(0.35, 0.8, vGrown);
@@ -81,7 +106,7 @@ const FRAGMENT = /* glsl */ `
     float cover = lit + dark * whole;
     if (cover <= 0.0) discard;
     float kept = mix(others, 1.0, step(0.995, vGrown));
-    gl_FragColor = vec4(vColour * lit / cover, cover * opacity * kept);
+    gl_FragColor = vec4(mix(colour, starColour, star * whole) * lit / cover, cover * opacity * kept);
     #include <colorspace_fragment>
   }
 `;
@@ -156,6 +181,8 @@ export function rings(group: Group): Rings {
       opacity,
       dot,
       others,
+      colour: { value: new Color(COLOUR) },
+      starColour: { value: new Color(STAR) },
       pixelRatio: { value: Math.min(globalThis.devicePixelRatio || 1, 2) },
     },
     vertexShader: VERTEX,
@@ -187,14 +214,14 @@ export function rings(group: Group): Rings {
         name: hole.name,
         at: blackHoleAt({ ra: hole.ra, dec: hole.dec, kpc: valueOf(hole.kpc) }, sun),
       }));
-      const colours = holes.flatMap(({ kind }) =>
-        new Color(BLACK_HOLE_KINDS[kind].colour).toArray(),
-      );
       points.geometry.setAttribute(
         'position',
         new BufferAttribute(new Float32Array(placed.flatMap(({ at }) => at)), 3),
       );
-      points.geometry.setAttribute('colour', new BufferAttribute(new Float32Array(colours), 3));
+      for (const part of ['band', 'star'] as const) {
+        const drawn = new Float32Array(holes.map(({ kind }) => SHAPES[kind][part]));
+        points.geometry.setAttribute(part, new BufferAttribute(drawn, 1));
+      }
       points.geometry.setAttribute(
         'grown',
         new BufferAttribute(new Float32Array(holes.length).fill(1), 1),

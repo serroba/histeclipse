@@ -47,7 +47,7 @@
 }
 
 /* A black hole: a dark disc in a ring of light with a tilted band across it, drawn the same in the
-   Galaxy (`blackHoleRings.ts`). Its shape says what it is, and its colour which kind. */
+   Galaxy (`blackHoleRings.ts`). Its shape says what it is, and which kind. Gold is the giant. */
 :is([data-kind='giant'], [data-kind='quiet'], [data-kind='xray'], [data-kind='lone'])
   > .galaxy-row-mark,
 [data-topic='black-holes'][data-nearby]::before {
@@ -63,17 +63,26 @@
   transform: rotate(-20deg);
 }
 
-[data-kind='quiet'] > .galaxy-row-mark,
+:is([data-kind='quiet'], [data-kind='xray'], [data-kind='lone']) > .galaxy-row-mark,
 [data-topic='black-holes'][data-nearby]::before {
   --hole: #59d8ff;
 }
 
-[data-kind='xray'] > .galaxy-row-mark {
-  --hole: #ff9350;
+/* The star it feeds on, touching its band. */
+[data-kind='xray'] > .galaxy-row-mark::after {
+  position: absolute;
+  top: 4.2px;
+  left: 17.2px;
+  width: 5.6px;
+  height: 5.6px;
+  border-radius: 50%;
+  background: #fff1d6;
+  content: '';
 }
 
+/* Alone, with nothing round it. */
 [data-kind='lone'] > .galaxy-row-mark {
-  --hole: #ff8df0;
+  background: radial-gradient(circle, #05070d 4px, var(--hole) 4.6px 6px, transparent 6.6px);
 }
 
 [data-kind='nebula'] > .galaxy-row-mark {
