@@ -88,11 +88,14 @@ function atFoot(root: HTMLElement): DOMRect | undefined {
   return story !== undefined && story.width > window.innerWidth * 0.55 ? story : undefined;
 }
 
-/** Whether a thing is told of in deep time, with room for its corner beside the bar. */
+/** Whether a thing is told of while a chart makes deep time's bar tall, with room beside the bar. */
 function toldBeside(root: HTMLElement, bottom: HTMLElement): boolean {
+  const chart = bottom.querySelector<HTMLElement>('.deep-chart-slot');
   return (
     window.innerWidth >= TOLD_BESIDE &&
     bottom.dataset['deep'] === 'on' &&
+    chart !== null &&
+    chart.offsetHeight > 0 &&
     root.querySelector('.thing-notes[data-open]') !== null
   );
 }

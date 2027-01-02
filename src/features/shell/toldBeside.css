@@ -1,5 +1,6 @@
-/* A thing told of in deep time stands at the foot of the view, and the bar beside it (layout.ts):
-   above the bar, which a story's chart makes most of the view tall, it would have no room. */
+/* A thing told of while deep time's bar holds a chart stands at the foot of the view, and the bar
+   beside it (layout.ts): above the bar, which the chart makes most of the view tall, it would have
+   no room. */
 .bottom {
   transition: translate 0.5s;
 }
