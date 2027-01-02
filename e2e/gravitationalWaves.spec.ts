@@ -86,16 +86,17 @@ test('GW150914 opens over the globe, its 3D view drawn and its scale stated, and
       { timeout: 30_000 },
     );
   });
-  await test.step('When they ask about it, Then its card gives the two black holes and links the paper and its data', async () => {
+  await test.step('When they ask about it, Then the stage tells of the two black holes and links the paper and its data', async () => {
     await stage.getByRole('button', { name: 'About GW150914' }).click();
-    const card = page.getByTestId('marker-card');
+    const card = stage.locator('.wave-known');
     await expect(card).toBeVisible();
     await expect(card).toContainText('36 (+5, −4) and 29 (± 4)');
     await expect(card.getByRole('link', { name: /GWOSC/ })).toHaveAttribute(
       'href',
       'https://gwosc.org/events/GW150914/',
     );
-    await card.getByRole('button', { name: 'Close' }).click();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await stage.getByRole('button', { name: 'About GW150914' }).click();
     await expect(card).toBeHidden();
   });
   await test.step('When they close it, Then the globe shows again and the link no longer names it', async () => {
@@ -131,13 +132,14 @@ test('GW170817 opens as two neutron stars, its own story, card and scale, with n
     );
     expect(data).toEqual([]);
   });
-  await test.step('When they ask about it, Then its card gives the neutron stars, the gamma rays and the kilonova', async () => {
+  await test.step('When they ask about it, Then the stage tells of the neutron stars, the gamma rays and the kilonova', async () => {
     await stage.getByRole('button', { name: 'About GW170817' }).click();
-    const card = page.getByTestId('marker-card');
+    const card = stage.locator('.wave-known');
     await expect(card).toContainText('1.36 to 1.60 and 1.17 to 1.36');
     await expect(card).toContainText('GRB 170817A');
     await expect(card).toContainText('AT 2017gfo');
-    await card.getByRole('button', { name: 'Close' }).click();
+    await stage.getByRole('button', { name: 'About GW170817' }).click();
+    await expect(card).toBeHidden();
   });
   await test.step('When they step to the journey, Then Virgo hears it first, then Livingston and Hanford', async () => {
     await stage.getByRole('button', { name: 'The journey' }).click();
@@ -162,7 +164,7 @@ test('GW170817 opens as two neutron stars, its own story, card and scale, with n
     await expect(plot.getByTestId('recorded-v1')).toContainText('Virgo');
     await expect(plot.getByTestId('strain-clock')).toHaveText(/^12:41:\d\d\.\d{3} UTC$/);
   });
-  await test.step('When they go to the kilonova, Then its glow is drawn, its clock runs in days, and its gold and platinum card keeps detected apart from inferred', async () => {
+  await test.step('When they go to the kilonova, Then its glow is drawn, its clock runs in days, and what is known of its gold and platinum keeps detected apart from inferred', async () => {
     await stage.getByRole('button', { name: 'The kilonova' }).click();
     await expect(view).toHaveAttribute('data-chapter', 'kilonova');
     await expect(page).toHaveURL(/chapter=kilonova/);
@@ -197,10 +199,10 @@ test('GW170817 opens as two neutron stars, its own story, card and scale, with n
     });
     await expect(page).toHaveURL(/chapter=kilonova/);
     await stage.getByRole('button', { name: 'Gold and platinum' }).click();
-    const card = page.getByTestId('marker-card');
+    const card = stage.locator('.wave-known');
     await expect(card).toContainText('Strontium, the only element named directly');
     await expect(card).toContainText('3 to 13 Earths’ mass of gold');
-    await card.getByRole('button', { name: 'Close' }).click();
+    await stage.getByRole('button', { name: 'Gold and platinum' }).click();
   });
   await test.step('When it is closed, Then the globe shows again', async () => {
     await stage.getByRole('button', { name: 'Close' }).click();
