@@ -64,6 +64,18 @@ describe('createUrlSync', () => {
     vi.useRealTimers();
   });
 
+  it('returns to the view the page opened with from what was picked while it loaded', () => {
+    const writes: string[] = [];
+    const sync = createUrlSync(replacing(writes), 100);
+    sync.step();
+    sync.update(base);
+    sync.update(turned);
+    expect(writes).toEqual([serializeViewState(base), `push ${serializeViewState(turned)}`]);
+    sync.update(base);
+    sync.flush();
+    expect(writes.at(-1)).toBe(serializeViewState(base));
+  });
+
   it('writes the latest state once the interval has passed', () => {
     const writes: string[] = [];
     const sync = createUrlSync(replacing(writes), 100);

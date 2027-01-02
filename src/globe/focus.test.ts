@@ -11,6 +11,7 @@ import {
   isCraft,
   isPoint,
   nearest,
+  nearestIn,
   nearPlane,
   passesMuch,
   ROUND_EARTH,
@@ -35,6 +36,21 @@ function frames(moved?: (move: () => void) => void) {
     moved,
   );
 }
+
+describe('the nearest the camera comes to a point held', () => {
+  it('is what its holder says, and the point’s own where it says nothing', () => {
+    const world = frames();
+    const at = new Vector3(1e16, 0, 0);
+    world.holdPoint('close', at, 4e14);
+    expect(nearestIn(world, 'close', false)).toBe(4e14);
+    world.holdPoint('close', at);
+    expect(nearestIn(world, 'close', false)).toBe(nearest('close', false));
+    world.holdPoint('close', null);
+    expect(nearestIn(world, 'close', false)).toBe(nearest('close', false));
+    expect(nearestIn(world, 'moon', false)).toBe(nearest('moon', false));
+    expect(nearestIn({}, 'moon', false)).toBe(nearest('moon', false));
+  });
+});
 
 describe('what the camera centres on (#796)', () => {
   it('Given a view round anything, Then ROUND_EARTH centres it on Earth again', () => {

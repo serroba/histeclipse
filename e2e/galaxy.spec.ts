@@ -133,6 +133,33 @@ test('the browser’s Back zooms out of a black hole to its ring in the Galaxy @
   expect(problems).toEqual([]);
 });
 
+// On a slow connection the page can be used before its catalogues have come. What is picked then
+// is a step like any other, which took the place of the view before it.
+test('Back returns from a black hole opened while the page was still loading', async ({ page }) => {
+  let arrive: (() => void) | undefined;
+  const held = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  await page.route('**/data/delta-t.json', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.goto('./?t=2026-12-18T05:45Z&cam=20,-70,4');
+  // Until the first drawing, the panels at the top still lie over one another.
+  await page.getByRole('button', { name: 'Explore', exact: true }).press('Enter');
+  const explore = page.getByRole('dialog', { name: 'Explore' });
+  await explore.getByRole('tab', { name: 'Space' }).click();
+  await explore.locator('[data-destination="feeding-black-hole"]').click();
+  arrive?.();
+  const globe = page.getByTestId('globe');
+  await expect(page.locator('.hole-stage canvas')).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/galactic=v616-mon.*hole=v616-mon|hole=v616-mon.*galactic=v616-mon/);
+  await page.goBack();
+  await expect(page.locator('.hole-stage')).toHaveCount(0);
+  await expect(page).toHaveURL(/cam=20\.0000,-70\.0000,4\.00/);
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+});
+
 test('follow the gas in A0620−00 and return to V616 Monocerotis @mobile', async ({ page }) => {
   test.slow();
   const problems = collectProblems(page);

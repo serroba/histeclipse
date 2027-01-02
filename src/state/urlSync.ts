@@ -140,7 +140,9 @@ export function createUrlSync(writer: UrlWriter, intervalMs = 500): UrlSync {
       const before = latest;
       latest = state;
       const forced = stepNext;
-      stepNext = false;
+      // A step asked for before the first view was seen is the one after it: what the reader
+      // picked while the page was still loading (`shell/firstDraw.ts`).
+      if (before !== null) stepNext = false;
       if (before !== null && (forced || isStep(before, state))) {
         // Settle the entry being left, then start a new one for the step.
         flush();

@@ -60,6 +60,8 @@ export interface ZoomRail {
   setPoint(point: RailPoint | null): void;
   /** The Milky Way stop as the Galaxy has it for this screen (#2331). */
   setGalaxyStop(stop: GalaxyStop): void;
+  /** What + does before it moves along the ruler: go to what is picked. It says if it did. */
+  setWayIn(go: () => boolean): void;
   /** The way on from the Milky Way stop, beside − (#2337); null for none. */
   setWayOut(way: WayOut | null): void;
 }
@@ -97,6 +99,7 @@ export function createZoomRail(
   let point: RailPoint | null = null;
   let around: RailPoint | null = null;
   let galaxyStop: GalaxyStop | null = null;
+  let wayIn: () => boolean = () => false;
   const home = element(
     'button',
     {
@@ -131,7 +134,7 @@ export function createZoomRail(
     },
     step(way) {
       if (way < 0 && entersEarth()) handlers.onInterior();
-      else if (way < 0 || !leavesPoint())
+      else if (way < 0 ? !wayIn() : !leavesPoint())
         handlers.onZoom(ruled.distance(ruled.position(shown) + way * STEP));
     },
     held: hold,
@@ -251,6 +254,9 @@ export function createZoomRail(
       if (next === point) return;
       point = next;
       if (given?.held === true) render(given);
+    },
+    setWayIn(go) {
+      wayIn = go;
     },
     setGalaxyStop(stop) {
       const moved = stop.distance !== galaxyStop?.distance;

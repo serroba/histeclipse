@@ -43,6 +43,7 @@ function setup() {
     camera: { setCamera },
     change,
     fetchJson: vi.fn(),
+    zoomRail: { setWayIn: vi.fn() },
   } as unknown as SpaceContext;
   const sky = { draw: vi.fn(), hit: vi.fn().mockReturnValue(false) };
   const viewer = {
@@ -337,6 +338,31 @@ it('flies to a tapped galaxy at both nearby and survey scales', () => {
   choose?.('galaxy-lmc');
   expect(select).toHaveBeenLastCalledWith('galaxy-lmc');
   expect(setCamera).toHaveBeenCalledTimes(3);
+});
+
+it('goes to what is picked as the reader zooms in, until the camera turns round it', () => {
+  const { container, change, setCamera, draw, layer } = setup();
+  const canvas = container.querySelector('canvas');
+  const zoomIn = () =>
+    canvas?.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true }));
+  const start = defaultViewState(new Date('2026-06-01T12:00:00Z'));
+  draw('famous-ton-618', 3e19);
+  zoomIn();
+  expect(change).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 'step');
+  expect(change.mock.lastCall?.[0](start)).toMatchObject({
+    cosmos: 'famous-ton-618',
+    close: { kind: 'famous', id: 'ton-618' },
+  });
+  expect(setCamera).toHaveBeenCalledOnce();
+  // Round it already, in a universe the clock has turned back, or once the view is another.
+  draw('famous-ton-618', 3e19, true);
+  zoomIn();
+  layer.draw(3e19, 'famous-ton-618', IDENTITY, TODAY / 2, false);
+  zoomIn();
+  draw('famous-ton-618', 3e19);
+  layer.hide();
+  zoomIn();
+  expect(change).toHaveBeenCalledOnce();
 });
 
 it('frames a tapped survey galaxy and keeps its identifier in the link', () => {

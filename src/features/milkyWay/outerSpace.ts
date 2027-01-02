@@ -1,4 +1,5 @@
 import type { WindId } from '../../data/galaxyWinds';
+import { TODAY } from '../../astro/expansion';
 import { IDENTITY } from '../../astro/matrix';
 import { webbTarget } from '../../data/webbGalaxies';
 import { retryUniverse } from '../../data/scientificSources';
@@ -36,6 +37,7 @@ import { neighbourSky } from './neighbourSky';
 import { nearbyControls } from './nearbyPanel';
 import { SURVEY, type SpaceContext } from './outerLayer';
 import { skyCoverage } from './skyCoverage';
+import { pickedZoom, wayInTo } from './pickedZoom';
 import { taps } from './taps';
 import { surveySky } from './surveySky';
 import '../../ui/told/corner.css';
@@ -243,7 +245,7 @@ function landmarks(
     ),
     sight: sightLine('Go to NGC 7320', toFront),
   });
-  return { sky, info, famous, picture };
+  return { sky, info, famous, picture, into: (key: string | null) => wayInTo(key, visit, focus) };
 }
 
 function surveyFlight(host: LayerHost, context: SpaceContext, orientation: () => Matrix3) {
@@ -275,10 +277,12 @@ function hideSky(
   strip: ReturnType<typeof surveySky>,
   host: LayerHost,
   context: SpaceContext,
+  offer: ReturnType<typeof pickedZoom>,
 ) {
   function hide() {
     if (root.hidden === true) return;
     root.hidden = true;
+    offer(null);
     picture.releaseStellar();
     retryUniverse(context.fetchJson);
     delete host.container.dataset['extragalactic'];
@@ -290,6 +294,11 @@ function hideSky(
 
 /** The body or survey `cosmos` selects: none for a light followed, whose background they are. */
 const bodyOf = (cosmos: string | null): string | null => (followsLight(cosmos) ? null : cosmos);
+
+/** Whether zooming in goes to what is picked: not to what the camera turns round already, nor in
+ * a universe the clock has turned back, which going there would end. */
+const goesIn = (closeUp = false, travelling = false, ageGyr: number): boolean =>
+  !closeUp && !travelling && ageGyr === TODAY;
 
 /** Whether the survey's strip is open, or a region or galaxy of it selected. */
 function surveyOpen(survey: HTMLElement, key: string | null): boolean {
@@ -322,13 +331,14 @@ export function outerSpace(host: LayerHost, context: SpaceContext, goes: SpaceGo
   const coverage = skyCoverage(notes, fetchJson, invalidate, root, points, frame, fly, follow);
   let previous: string | null = null;
   const named = landmarks(host, context, goes, surfaceView, () => turned);
-  const { sky, info, famous, picture } = named;
+  const { sky, info, famous, picture, into } = named;
+  const offer = pickedZoom(host.container, context.zoomRail);
   const strip = surveySky(survey, fetchJson, goes.select, invalidate, (target) => {
     fly(target, true);
   });
   const detach = tapped(host, surfaceView, sky, strip);
   const followed = followedLight(context, surfaceView, () => turned, goes.select);
-  const hide = hideSky(surfaceView, picture, strip, host, context);
+  const hide = hideSky(surfaceView, picture, strip, host, context, offer);
   return {
     draw(distance, cosmos, orientation, ageGyr, observed, closeUp, travelling, cosmicScale) {
       turned = orientation;
@@ -343,6 +353,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, goes: SpaceGo
       reveal(root, host.container);
       // Keep the catalogue under the wave without opening surveys on a fly-through.
       root.toggleAttribute('data-flight', travelling === true);
+      offer(goesIn(closeUp, travelling, ageGyr) ? into(key) : null);
       if (travelling === true) {
         const ctx = begin(view);
         if (ctx) sky.draw(ctx, view, distance, null);

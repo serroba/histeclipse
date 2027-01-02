@@ -345,7 +345,7 @@ The [manifest](https://serroba.github.io/histeclipse-universe/releases/1.2.0/man
 
 ## Beyond the Milky Way
 
-Zoom out in the globe’s years view through **Milky Way → Local Group → Virgo → Cosmic web → Observable universe**. The same camera turns the whole field. Select a name or pick from **Nearby galaxies** to see the measurements, uncertainties, papers and any available photographs. **Zoom to galaxy** looks back past the object towards home. The gold Milky Way label takes you back in.
+Zoom out in the globe’s years view through **Milky Way → Local Group → Virgo → Cosmic web → Observable universe**. The same camera turns the whole field. Select a name or pick from **Nearby galaxies** to see the measurements, uncertainties, papers and any available photographs. **Zoom to galaxy** turns the camera round it, seen as the telescope saw it. Zooming in with a galaxy or a famous object picked does the same ([rules](navigation.md#exploring-beyond-the-milky-way)). The gold Milky Way label takes you back in.
 
 The [nearby landmarks](../src/features/milkyWay/neighbours.ts) are a selection of nearby galaxies, including the Magellanic Clouds, Andromeda and Triangulum. We place them in J2000 directions at independently estimated distances. At close range the ovals use approximate projected diameters, axis ratios and position angles from [RC3](https://heasarc.gsfc.nasa.gov/w3browse/all/rc3.html). Unresolved markers have a minimum screen size. The shapes are guides. The photographs show the actual observations from our own vantage point. Individual positions are suppressed in geological time.
 

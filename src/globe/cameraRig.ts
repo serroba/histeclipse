@@ -1,6 +1,6 @@
 /** The scene owns the bodies. The rig moves the camera between their frames (#379). */
 import { type PerspectiveCamera, Vector3 } from 'three';
-import { isCraft, isPoint, nearest, nearPlane, passesMuch, type Focus } from './focus';
+import { isCraft, isPoint, nearestIn, nearPlane, passesMuch, type Focus } from './focus';
 import {
   aimCamera,
   arrival,
@@ -288,7 +288,7 @@ export class CameraRig implements StagePart {
   onChange(listener: (camera: GlobeCamera, focus: Focus) => void): () => void {
     this.#listeners.add(listener);
     // A link nearer than this device lets the camera come (#578): say where it stopped.
-    const held = this.#focusCamera.distance < nearest(this.#focus, this.#tiled);
+    const held = this.#focusCamera.distance < nearestIn(this.#world, this.#focus, this.#tiled);
     if (held && this.#viewpoint === 'free' && this.#world.ready(this.#focus)) {
       listener(relativeCamera(this.#world, this.#focus, this.#camera.position), this.#focus);
     }
@@ -340,7 +340,7 @@ export class CameraRig implements StagePart {
   /** Hand the camera to the orbit controls, centred on the body in focus. */
   #orbitFocus(): void {
     const controls = this.#controls;
-    centreOn(controls, this.#world, this.#focus, nearest(this.#focus, this.#tiled));
+    centreOn(controls, this.#world, this.#focus, nearestIn(this.#world, this.#focus, this.#tiled));
     this.setDeepTime(this.#deepTime);
     controls.enabled = true;
     controls.update();

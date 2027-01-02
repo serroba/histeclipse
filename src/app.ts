@@ -89,6 +89,7 @@ import { mountTimelineScale } from './features/timelineScale';
 import {
   createNotices,
   createPanels,
+  firstDraw,
   foldForSky,
   followHistory,
   keepCentred,
@@ -562,6 +563,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const features = mountFeatures(FEATURES, featureCore, capabilities);
   performance.measure('viewer.features', { start: featuresStart });
   const asteroids = mountAsteroids({ ...partContext, globe, tell });
+  const opened = store.get();
   const [deltaT, lunarCatalog, solarCatalog] = await startupCatalogues(base, fetchJson);
   clock.bind(deltaT);
   famous.load();
@@ -690,9 +692,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     drawAll(drawn, state, previous);
   });
   mountJourney(store, opener, FEATURES, features.pick, finds);
-  const drawStart = performance.now();
-  drawAll(drawn, store.get(), null);
-  performance.measure('viewer.draw', { start: drawStart });
+  firstDraw(drawn, store, opened, globe);
   sync.flush();
 
   keepCentred({

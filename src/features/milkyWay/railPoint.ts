@@ -15,7 +15,7 @@ import type { ZoomRail } from '../../ui/zoomRail';
 import type { FeatureContext } from '../feature';
 import { armVantage, stellarVantage } from './armView';
 import { CENTRE_WAY_IN, centreStop } from './centreWayIn';
-import { closeTarget } from './closeTargets';
+import { closeNearest, closeTarget } from './closeTargets';
 import { CLUSTER_WAY_IN, clusterStop } from './cluster/clusterWayIn';
 import { famousByKey } from './famousObjects';
 import { vantage, type FigureInSpace } from './figureInSpace';
@@ -68,7 +68,7 @@ function closeName(close: CloseTarget): string | undefined {
     : NEIGHBOURS.find(({ id }) => id === close.id)?.name;
 }
 
-function beyondGalaxy(close: CloseTarget): Omit<RailPoint, 'near'> | null {
+function beyondGalaxy(close: CloseTarget): RailPoint | null {
   const [target, name] = [closeTarget(close), closeName(close)];
   if (target === undefined || name === undefined) return null;
   const { distanceMly } = target;
@@ -81,6 +81,7 @@ function beyondGalaxy(close: CloseTarget): Omit<RailPoint, 'near'> | null {
         }))
       : [];
   return {
+    near: closeNearest(close, target),
     name,
     own: [...inward, ...whole(name, target.standOff * RADII_PER_MLY)],
     off: target.distanceMly * RADII_PER_MLY,
@@ -107,11 +108,9 @@ export function railPoint(
     const found = galactic(state.galactic);
     return found && { ...inside, ...found, toGalaxy };
   }
-  const found =
-    (focus === 'close' || focus === 'heart') && state.close !== null
-      ? beyondGalaxy(state.close)
-      : null;
-  return found && { near, ...found };
+  return (focus === 'close' || focus === 'heart') && state.close !== null
+    ? beyondGalaxy(state.close)
+    : null;
 }
 
 /** Tell the rail of the point the view goes round, whenever it, or the constellation, changes. */

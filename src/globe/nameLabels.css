@@ -18,6 +18,9 @@
     0 1px 2px rgb(0 0 0 / 0.8);
   cursor: pointer;
   pointer-events: auto;
+
+  /* Two fingers on it zoom the view under it, not the page. */
+  touch-action: none;
 }
 
 /* Left of its dot, where the right is taken (#997): the gap goes on the dot's side. */

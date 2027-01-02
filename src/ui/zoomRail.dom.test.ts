@@ -73,6 +73,19 @@ it('offers a way home from the Moon and keeps layer controls when the slider hid
   expect(rail.root.querySelectorAll('.rail-icons [aria-pressed="true"]')).toHaveLength(2);
 });
 
+it('goes to what is picked on +, before moving along the ruler', () => {
+  const { rail, onZoom } = setup();
+  const plus = rail.root.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]');
+  rail.render({ body: 'earth', distance: 1e17, near: 1.01 });
+  const goes = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+  rail.setWayIn(goes);
+  plus?.click();
+  expect(goes).toHaveBeenCalledOnce();
+  expect(onZoom).not.toHaveBeenCalled();
+  plus?.click();
+  expect(onZoom).toHaveBeenCalledOnce();
+});
+
 it('crosses the surface on an extra zoom step only on Earth', () => {
   const { rail, onInterior } = setup();
   const zoom = rail.root.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]');

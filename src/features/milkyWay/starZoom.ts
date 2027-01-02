@@ -6,14 +6,13 @@
  */
 
 import type { Box } from '../../globe/spaceFrame';
+import { pinchIn } from './pinchIn';
 import { starOf, type StarFlights } from './starFlights';
 
 /** How near a star's point the pointer is on it, CSS px. */
 const POINTER_REACH = 22;
 /** And the middle of two fingers, which cover what they are put round. */
 const FINGERS_REACH = 56;
-/** How far two fingers part before they are zooming in, not turning the view. */
-const PARTED = 1.08;
 /** The wheel has stopped this long after its last notch, ms: longer than a slow hand's pauses. */
 const WHEEL_RESTS = 500;
 /** A wheel's zoom per px, a natural log: as the map's own among the stars (`controlSpeeds.ts`). */
@@ -94,62 +93,21 @@ function onWheel(container: HTMLElement, flights: StarFlights): void {
   container.addEventListener('wheel', wheel, { capture: true, passive: false });
 }
 
-/** The middle of two fingers and how far apart they are; null for any other number of them. */
-function spread({ touches }: TouchEvent): { x: number; y: number; gap: number } | null {
-  const [a, b] = Array.from(touches);
-  if (a === undefined || b === undefined || touches.length !== 2) return null;
-  return {
-    x: (a.clientX + b.clientX) / 2,
-    y: (a.clientY + b.clientY) / 2,
-    gap: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
-  };
-}
-
 function onPinch(container: HTMLElement, flights: StarFlights): void {
-  let star: number | null = null;
-  let gap = 0;
-  // From when the fingers draw the star in until the last is lifted, they no longer move the map.
-  let taken = false;
-  container.addEventListener(
-    'touchstart',
-    (event) => {
-      const fingers = spread(event);
-      if (taken || fingers === null) return;
-      const onSky = event.target instanceof HTMLCanvasElement || starOf(event.target) !== null;
-      star = onSky ? starUnder(container, fingers.x, fingers.y, FINGERS_REACH) : null;
-      gap = fingers.gap;
-    },
-    { capture: true, passive: true },
-  );
-  container.addEventListener(
-    'touchmove',
-    (event) => {
-      const fingers = spread(event);
-      if (fingers === null || star === null || gap === 0) return;
-      if (!taken) {
-        if (fingers.gap < gap * PARTED || flights.active()) return;
-        taken = true;
+  pinchIn(container, {
+    over(x, y, on) {
+      const onSky = on instanceof HTMLCanvasElement || starOf(on) !== null;
+      const star = onSky ? starUnder(container, x, y, FINGERS_REACH) : null;
+      if (star === null) return null;
+      return () => {
+        if (flights.active()) return false;
         flights.zoomIn(star);
-      }
-      event.preventDefault();
-      flights.zoom(Math.log(fingers.gap / gap));
-      gap = fingers.gap;
+        return true;
+      };
     },
-    { capture: true, passive: false },
-  );
-  const lifted = (event: TouchEvent) => {
-    if (taken && event.touches.length < 2) flights.letGo();
-    if (event.touches.length === 0) [star, taken] = [null, false];
-  };
-  container.addEventListener('touchend', lifted, { capture: true });
-  container.addEventListener('touchcancel', lifted, { capture: true });
-  container.addEventListener(
-    'pointermove',
-    (event) => {
-      if (taken && event.pointerType === 'touch') event.stopImmediatePropagation();
-    },
-    { capture: true },
-  );
+    zoom: flights.zoom.bind(flights),
+    letGo: flights.letGo.bind(flights),
+  });
 }
 
 /** Take a wheel or a pinch in on a star to that star, over the globe in `container`. */

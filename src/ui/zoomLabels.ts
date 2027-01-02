@@ -1,8 +1,11 @@
+import { fingersOnNames } from './fingersOnNames';
+
 /** On a phone, give the scene back the space beside the slider and the layers between gestures. */
 export function autoHideZoomLabels(
   rail: HTMLElement,
   globe: HTMLElement,
 ): (distance: number) => void {
+  fingersOnNames(globe, rail);
   const phone = window.matchMedia('(max-width: 600px) and (pointer: coarse)');
   let timer: number | undefined;
   function reveal(): void {

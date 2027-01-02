@@ -17,6 +17,9 @@
   border: none;
   cursor: pointer;
   pointer-events: auto;
+
+  /* Over the sky, as the sky: two fingers on it do not zoom the page. */
+  touch-action: none;
 }
 
 .famous-pin::before,

@@ -425,6 +425,17 @@ lists the others. **Explore → Space → Cosmic expansion** flies out to the wh
 and [follows a ray of light](cosmic-expansion.md) on its way to us, on the universe's clock.
 The inspector shows the selected object. Use browser Back to restore the previous view.
 
+### Exploring beyond the Milky Way
+
+Zooming in goes to what is picked: a wheel, two fingers or the ruler's **+** starts the same step as
+**Zoom to it**, so Back returns (`src/features/milkyWay/pickedZoom.ts`). Until then the camera turns
+about us. It comes six times nearer than where it arrives and stops, before a flat picture is one
+colour (`closeNearest` in `closeTargets.ts`). M87 goes on in to its black hole, and what is drawn in
+depth can be gone into. The Magellanic Clouds are seen from about Earth.
+
+Two fingers zoom even where one lands on a name or the ruler's distance
+(`src/ui/fingersOnNames.ts`), here and round every body.
+
 ### Inside Earth
 
 Zoom in past the closest globe imagery to open **Inside Earth**. Use the wheel, a pinch or
@@ -529,6 +540,8 @@ Search begins as one begun in Life does: any other story ends (#2246).
 - What opens over the view without changing it (a nebula, a film in it) is not in the address. It
   has a step of its own all the same (`src/ui/backStep.ts`), so Back leaves it and not the site. The
   view under it stays as it is, and closing it by any other means takes the step back.
+- What is picked before the page has loaded its catalogues is a step too (`shell/firstDraw.ts`): the
+  view the page opened with is drawn first, and is what Back returns to.
 - Back out of a close-up is **flown**, as its own way out is. A black hole's shrinks back to its ring
   in the Galaxy. Where the step before was somewhere else, it shrinks into the camera's flight there.
 

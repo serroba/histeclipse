@@ -39,6 +39,8 @@ export interface CameraWorld {
   ready(focus: Focus): boolean;
   /** Its radius in scene units: the camera's distance from it is in these. */
   radius(focus: Focus): number;
+  /** The nearest the camera comes to it, where what holds it there says. */
+  least?(focus: Focus): number | undefined;
   /** The body the view speaks of: a body itself, or the one a craft is about. */
   body(focus: Focus): Body;
   /** Where the place picked is, on the ground, or null with none picked. */

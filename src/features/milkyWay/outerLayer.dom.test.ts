@@ -6,7 +6,7 @@ import { TODAY } from '../../astro/expansion';
 import { rotationZ } from '../../astro/matrix';
 import type { LayerHost } from '../../globe/layerHost';
 import { defaultViewState, type ViewState } from '../../state/viewState';
-import { famousCloseTarget } from './closeTargets';
+import { closeNearest, famousCloseTarget } from './closeTargets';
 import { famousByKey, famousTarget } from './famousObjects';
 import { cameraAlong, closeCamera, targetCamera, targetKm } from './galaxyViews';
 import { lightCamera } from './light/lightCamera';
@@ -94,8 +94,16 @@ it.each([
   const { layer, setCamera, holdPoint } = setup('earth', state);
   layer.update({ state, turned, available: true });
   expect(setCamera).not.toHaveBeenCalled();
-  expect(holdPoint).toHaveBeenCalledWith(held, expect.objectContaining({ isVector3: true }));
-  expect(holdPoint).not.toHaveBeenCalledWith(other, expect.objectContaining({ isVector3: true }));
+  expect(holdPoint).toHaveBeenCalledWith(
+    held,
+    expect.objectContaining({ isVector3: true }),
+    expect.any(Number),
+  );
+  expect(holdPoint).not.toHaveBeenCalledWith(
+    other,
+    expect.objectContaining({ isVector3: true }),
+    expect.any(Number),
+  );
   layer.dispose?.();
 });
 
@@ -331,7 +339,11 @@ describe('a body beyond the Galaxy gone to (#2036)', () => {
       available: true,
     });
     const [x, y, z] = targetKm(target);
-    expect(holdPoint).toHaveBeenLastCalledWith('close', expect.objectContaining({ x, y, z }));
+    expect(holdPoint).toHaveBeenLastCalledWith(
+      'close',
+      expect.objectContaining({ x, y, z }),
+      closeNearest({ kind: 'famous', id: 'stephans-quintet' }, target),
+    );
     layer.update({
       state: { ...start, cosmos: 'famous-stephans-quintet' },
       turned,
