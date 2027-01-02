@@ -226,7 +226,8 @@ another find moves the view and changes the story in place. Browser Back retrace
 one, each with the view it was left with. **×** puts the story away, and so does moving the clock
 far from the find. On a wide screen deep time's bar, tall with the story's chart,
 moves aside for the corner. On a phone the
-corner stands above the bar, with the find in sight over it.
+corner takes the foot of the screen, with the find in sight over it, and the bar waits until the story
+is put away.
 
 `src/features/findsTold.ts` tells of every story's finds and remembers the one told of in the
 browser's history. `src/features/findOpener.ts` works out where and when to fly. The fossil explorer
