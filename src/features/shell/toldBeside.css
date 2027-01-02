@@ -2,7 +2,10 @@
    beside it (layout.ts): above the bar, which the chart makes most of the view tall, it would have
    no room. */
 .bottom {
-  transition: translate 0.5s;
+  transition:
+    translate 0.5s,
+    opacity 0.25s,
+    visibility 0.25s;
 }
 
 /* The bar is 760 px wide, in the middle. It makes way only where the corner would be under it. */

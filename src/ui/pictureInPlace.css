@@ -1,0 +1,109 @@
+/* A picture grown where it is (pictureInPlace.ts): the story's corner takes more room, and the rest
+   of the story waits until the picture is small again. Its name stays. */
+[data-around][data-around]
+  > :not([data-around], [data-kept], .thing-name, .heart-story > h3, .life-header, summary) {
+  display: none;
+}
+
+.life-museum-row[data-around] {
+  display: block;
+}
+
+/* What the picture is in goes as wide as the corner. */
+html [data-around] :is([data-around], [data-kept]):is([data-around], [data-kept]) {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+}
+
+[data-kept] .source-image[data-large] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+/* Larger than its frame, the picture is moved about by touch, trackpad or arrow keys. */
+.source-image[data-large] > .source-preview {
+  flex: 0 0 100%;
+  /* Its frame is as wide as the story, however wide it is drawn. */
+  contain: inline-size;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: 8px;
+  cursor: zoom-out;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+html .source-image[data-large] > .source-preview.source-preview > img {
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  aspect-ratio: auto;
+  border-radius: 0;
+  object-fit: fill;
+  transform-origin: 0 0;
+}
+
+.source-small {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #39516c;
+  border-radius: 9px;
+  background: #14253a;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* As wide as the picture needs, and never so wide that what the story tells of is under it. */
+html .sky-notes.sky-notes.sky-notes[data-around] {
+  bottom: 14px;
+  width: clamp(326px, var(--teller-wide, 640px), min(640px, 46vw));
+  max-width: none;
+  max-height: max(220px, 100dvh - var(--hud-bottom, 0px) - 88px);
+}
+
+/* On a phone held sideways the Globe and Map switch is not above it, and every line counts. */
+@media (width > 740px) and (height <= 500px) {
+  html .sky-notes.sky-notes.sky-notes[data-around] {
+    max-height: calc(100dvh - var(--hud-bottom, 0px) - 28px);
+  }
+}
+
+@media (width > 740px) {
+  .life-panel[data-around] {
+    width: clamp(360px, var(--teller-wide, 640px), min(640px, 46vw));
+  }
+
+  .life-card[data-around] {
+    width: clamp(330px, var(--teller-wide, 640px), min(640px, 46vw));
+  }
+}
+
+/* The year's bar waits under the corner, and keeps its place: the view does not move. */
+@media (width < 2100px) {
+  :where([id='app']:has(.sky-notes[data-around])) .bottom {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .source-small {
+    min-height: 44px;
+  }
+}
+
+/* On a phone it stands across the foot of the screen, and leaves the view above it. */
+@media (width <= 740px) {
+  html .sky-notes.sky-notes.sky-notes[data-around] {
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 62dvh;
+  }
+}

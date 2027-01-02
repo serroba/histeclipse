@@ -183,21 +183,33 @@ for (const specimen of [
         ? 'https://collections.museumsvictoria.com.au/specimens/2086969'
         : 'https://doi.org/10.1126/sciadv.abm1406';
     await expect(card.locator('.marker-card-image .source-direct')).toHaveAttribute('href', source);
-    await card.locator('.marker-card-image img').click();
-    const enlarged = page.getByRole('dialog', { name: 'Enlarged image' });
-    await expect(enlarged).toBeVisible();
-    await expect(enlarged.locator('a:has(img)')).toHaveAttribute('href', source);
-    await expect(enlarged.locator('img')).toHaveJSProperty('naturalWidth', specimen.imageWidth);
-    await expect(enlarged.getByRole('link', { name: 'Image source ↗' })).toHaveAttribute(
+    const picture = card.locator('.marker-card-image');
+    const image = picture.locator('img');
+    const width = async () => (await image.boundingBox())?.width ?? 0;
+    await image.scrollIntoViewIfNeeded();
+    const small = await width();
+    const left = await card.evaluate((node) => node.scrollTop);
+    await image.click();
+    // It grows where it is, and nothing opens over the globe.
+    await expect.poll(width).toBeGreaterThan(small * 1.5);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(picture.locator('a:has(img)')).toHaveAttribute('href', source);
+    await expect(image).toHaveJSProperty('naturalWidth', specimen.imageWidth);
+    await expect(picture.getByRole('link', { name: 'Image source ↗' })).toHaveAttribute(
       'href',
       source,
     );
+    await expect(picture.getByRole('button', { name: 'Make smaller' })).toBeInViewport();
+    await expect(picture).toContainText(specimen.credit);
     await expect
-      .poll(() => enlarged.evaluate((node) => node.scrollWidth <= node.clientWidth))
+      .poll(() => card.evaluate((node) => node.scrollWidth <= node.clientWidth))
       .toBe(true);
+    // Escape makes it small again, and the story is where it was left.
     await page.keyboard.press('Escape');
-    await expect(enlarged).toBeHidden();
+    await expect.poll(width).toBeCloseTo(small, 0);
     await expect(card).toBeVisible();
+    await expect(card).toHaveAttribute('data-open');
+    expect(await card.evaluate((node) => node.scrollTop)).toBe(left);
     await expect(card).toContainText(specimen.credit);
     await expect(card).toContainText('CC BY 4.0');
     await expect(card.locator('.marker-card-image img')).toHaveJSProperty(
@@ -211,7 +223,7 @@ for (const specimen of [
   });
 }
 
-test('Kulindadromeus enlarges to the original and links to the exact Commons file @mobile', async ({
+test('Kulindadromeus grows to the original where it is and links to the exact Commons file @mobile', async ({
   page,
 }) => {
   const original =
@@ -234,13 +246,18 @@ test('Kulindadromeus enlarges to the original and links to the exact Commons fil
   const card = page.getByTestId('thing');
   await expect(card.locator('.marker-card-image .source-direct')).toHaveAttribute('href', source);
   expect(requests).not.toContain(original);
-  await card.locator('.marker-card-image img').click();
-  const viewer = page.getByRole('dialog', { name: 'Enlarged image' });
-  await expect(viewer.locator('img')).toHaveAttribute('src', original);
-  await expect(viewer.locator('img')).toHaveJSProperty('naturalWidth', 1200);
-  await expect(viewer.locator('a:has(img)')).toHaveAttribute('href', source);
-  await viewer.getByRole('button', { name: 'Close the picture' }).click();
-  await expect(viewer).toBeHidden();
+  const picture = card.locator('.marker-card-image');
+  await picture.locator('img').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(picture.locator('img')).toHaveAttribute('src', original);
+  await expect(picture.locator('img')).toHaveJSProperty('naturalWidth', 1200);
+  await expect(picture.locator('a:has(img)')).toHaveAttribute('href', source);
+  await expect(picture.getByRole('link', { name: 'Full size ↗' })).toHaveAttribute(
+    'href',
+    original,
+  );
+  await picture.getByRole('button', { name: 'Make smaller' }).click();
+  await expect(picture.locator('img')).not.toHaveAttribute('src', original);
   await expect(card).toBeVisible();
 });
 

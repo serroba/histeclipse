@@ -82,7 +82,7 @@ function atFoot(root: HTMLElement): DOMRect | undefined {
   if (drawer !== null) return drawer.getBoundingClientRect();
   const story = root
     .querySelector(
-      '.wind-notes:not([hidden]), .thing-notes[data-open], .sky-notes[data-follows-light]',
+      '.wind-notes:not([hidden]), .thing-notes[data-open], .sky-notes:is([data-follows-light], [data-around])',
     )
     ?.getBoundingClientRect();
   return story !== undefined && story.width > window.innerWidth * 0.55 ? story : undefined;
