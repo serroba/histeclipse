@@ -147,17 +147,30 @@ test('from the central line in 2024 the Moon hides the whole Sun; farther north 
   await expect(sky).toHaveAttribute('data-stars-seen', '0');
 });
 
+async function expectCentred(sky: Locator, body: 'sun' | 'moon'): Promise<void> {
+  const altitude = Number(await sky.getAttribute(`data-${body}-altitude`));
+  const look = (await sky.getAttribute('data-look'))?.split(',');
+  // The camera reports tenths of a degree and the disc reports hundredths.
+  expect(Math.abs(Number(look?.[1]) - altitude)).toBeLessThan(0.06);
+}
+
 test(
   'the Moon turns red in the umbra during a lunar eclipse @acceptance @gpu-core',
   GPU,
   async ({ page }) => {
-    await page.goto('./?mode=sky&t=2022-11-08T10:59&loc=40.7,-74');
+    await page.goto('./?mode=sky&t=2022-11-08T10:59&loc=40.7,-74&sel=lunar:2022-11-08');
     await skyRendered(page);
     await expect(page.getByTestId('sky')).toHaveAttribute('data-moon-sunlight', '0.000');
     await expect(page.getByTestId('sky-eclipse')).toContainText('darkest shadow');
     await page.getByRole('button', { name: 'Moon', exact: true }).click();
     // Setting in the west at dawn, as New Yorkers saw it.
     await expect(page).toHaveURL(/look=2\d\d\.\d,[0-9]\.\d,/);
+    await test.step('Follow the Moon back an hour from the same place (#1182)', async () => {
+      await page.getByRole('button', { name: 'Follow the Moon' }).click();
+      await page.getByRole('slider', { name: 'Time relative to greatest eclipse' }).fill('-60');
+      await expectCentred(page.getByTestId('sky'), 'moon');
+      await expect(page).toHaveURL(/loc=40\.7000,-74\.0000/);
+    });
   },
 );
 
@@ -181,6 +194,27 @@ test('tapping the globe picks where to stand, and the sky faces the eclipse from
   const [, altitude] = ((await sky.getAttribute('data-look')) ?? '').split(',').map(Number);
   expect(Math.abs((altitude ?? 0) - sunAltitude)).toBeLessThan(1);
   await expect(page.getByTestId('sky-eclipse')).toBeVisible();
+
+  await test.step('Follow the Sun from that spot until a drag lets go (#1182)', async () => {
+    const follow = page.getByRole('button', { name: 'Follow the Sun' });
+    await follow.click();
+    const slider = page.getByRole('slider', { name: 'Time relative to greatest eclipse' });
+    await slider.fill('-60');
+    await expectCentred(sky, 'sun');
+    await expect(sky).toHaveAttribute('data-look', /,3\.0$/);
+    await expect(follow).toHaveAttribute('aria-pressed', 'true');
+    const { x, y } = await freeSpot(page);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y, { steps: 3 });
+    await page.mouse.up();
+    await expect(follow).toHaveAttribute('aria-pressed', 'false');
+    const turned = await sky.getAttribute('data-look');
+    await slider.fill('0');
+    await expect(sky).toHaveAttribute('data-look', turned ?? '');
+    await pickView(page, 'Orbit');
+    await expect(page.getByRole('button', { name: 'Follow the shadow' })).toBeVisible();
+  });
 });
 
 test('a tap on open sky clears the panels, as on the globe; another brings them back', async ({

@@ -5,10 +5,19 @@
  * Pure.
  */
 
+import { sunPositionJ2000 } from '../../astro/precession';
+import { julianDayNumber } from '../../time/julianDay';
 import type { BodiesSeen } from '../../sky/aim';
 import { moonSunlight, sunVisible, topocentric } from '../../sky/bodies';
-import { horizonMatrix, horizontalOf } from '../../sky/horizon';
-import type { ViewState } from '../../state/viewState';
+import {
+  aberrate,
+  apparentDirection,
+  earthVelocity,
+  horizontal,
+  horizonMatrix,
+  horizontalOf,
+} from '../../sky/horizon';
+import type { SkyLook, ViewState } from '../../state/viewState';
 import { eclipseNote } from './caption';
 
 /** The inputs of a moment, compared by identity: a new object always counts as a change. */
@@ -38,6 +47,7 @@ export function sameMoment(a: MomentKey | null, b: MomentKey): boolean {
 export interface SkyMoment {
   readonly seen: BodiesSeen;
   readonly horizon: ReturnType<typeof horizonMatrix>;
+  readonly velocity: ReturnType<typeof earthVelocity>;
   /** What an eclipse under way looks like from here; empty when none is. */
   readonly eclipseText: string;
 }
@@ -56,7 +66,25 @@ export function skyMoment(seen: BodiesSeen): SkyMoment {
           moonSunlight: moonSunlight(seen.moon, seen.sun),
           moonAltitude: horizontalOf(horizon, moonHere).altitude,
         });
-  return { seen, horizon, eclipseText };
+  const velocity = earthVelocity((jd) => sunPositionJ2000(julianDayNumber(jd)), seen.jdTT);
+  return { seen, horizon, velocity, eclipseText };
+}
+
+/**
+ * Follow the same apparent disc the sky draws, without rounding its direction at each step.
+ * Keep the reader's zoom. When the disc sets, watch the horizon until it rises again.
+ */
+export function eclipseLook(
+  moment: SkyMoment,
+  target: 'sun' | 'moon',
+  fov: number,
+): SkyLook | null {
+  const { seen, horizon, velocity } = moment;
+  const body = seen[target];
+  if (body === null) return null;
+  const direction = aberrate(topocentric(body, seen.observer), velocity);
+  const { azimuth, altitude } = horizontal(apparentDirection(horizon, direction));
+  return { azimuth, altitude: Math.max(0, altitude), fov };
 }
 
 /**

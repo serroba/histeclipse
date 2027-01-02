@@ -18,7 +18,7 @@ import type { Figures, SkyLook } from '../state/viewState';
 import type { JulianDay } from '../time/julianDay';
 import { eclipsedLimit, sunVisible, topocentric } from './bodies';
 import { aberrate, apparentDirection, horizontal, limitingMagnitude } from './horizon';
-import { lookBetween, lookDirection, type Figure, roundLook } from './look';
+import { echoesLook, lookBetween, lookDirection, type Figure, roundLook } from './look';
 import {
   CLIP_COS,
   pixelsPerDegree,
@@ -175,10 +175,6 @@ export function createSkyScene(
     start: number | null;
     readonly done: (completed: boolean) => void;
   } | null = null;
-  const sameLook = (a: SkyLook, b: SkyLook): boolean => {
-    const [x, y] = [roundLook(a), roundLook(b)];
-    return x.azimuth === y.azimuth && x.altitude === y.altitude && x.fov === y.fov;
-  };
   function endGlide(completed = false): void {
     const ended = glide;
     glide = null;
@@ -352,8 +348,11 @@ export function createSkyScene(
       if (interrupt) endGlide();
       // While gliding, the look the link held when it began, or the one it ends on, is the
       // glide's own: let it run.
-      if (glide !== null && (sameLook(next, glide.from) || sameLook(next, glide.to))) return;
-      if (sameLook(next, look)) return;
+      if (glide !== null) {
+        const linked = roundLook(next);
+        if (echoesLook(linked, glide.from) || echoesLook(linked, glide.to)) return;
+      }
+      if (echoesLook(next, look)) return;
       endGlide();
       look = next;
       applyLook();

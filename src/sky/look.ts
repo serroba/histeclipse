@@ -49,6 +49,20 @@ export function roundLook({ azimuth, altitude, fov }: SkyLook): SkyLook {
   return { azimuth: tenth(azimuth) % 360, altitude: tenth(altitude), fov: tenth(fov) };
 }
 
+/**
+ * A gesture sends the current direction back rounded for the link. Keep the camera still
+ * for that echo, but let an eclipse move it by less than a tenth of a degree (#1182).
+ */
+export function echoesLook(next: SkyLook, current: SkyLook): boolean {
+  if (next === current) return true;
+  const rounded = roundLook(current);
+  return (
+    next.azimuth === rounded.azimuth &&
+    next.altitude === rounded.altitude &&
+    next.fov === rounded.fov
+  );
+}
+
 /** The constellations whose figures and names are drawn. */
 /** What drawing a figure needs: its rank (1 = best known) and its runs of star indices. */
 export type Figure = Pick<Constellation, 'name' | 'id'> & {

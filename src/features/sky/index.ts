@@ -4,7 +4,6 @@
  * own switches and captions, and says what is in the sky at the moment and place shown.
  */
 
-import { sunPositionJ2000 } from '../../astro/precession';
 import { loadStarNames } from '../../data/starNames';
 import { loadSky } from '../../data/sky';
 import {
@@ -17,13 +16,11 @@ import {
 } from '../../data/skyCultures';
 import { aimLook, tapLook, type BodiesSeen } from '../../sky/aim';
 import { planetNote, skyCaption } from './caption';
-import { momentCache, type SkyMoment } from './moment';
-import { earthVelocity } from '../../sky/horizon';
+import { eclipseLook, momentCache, type SkyMoment } from './moment';
 import type { Figure } from '../../sky/look';
 import type { SkyMark, SkyMoment as SceneMoment, SkyScene, SkyTap } from '../../sky/skyScene';
 import { SKY } from '../../state/redraws';
 import type { GeoPoint, SkyLook, ViewState } from '../../state/viewState';
-import { julianDayNumber } from '../../time/julianDay';
 import { createAimSwitch, type AimTarget } from './aimSwitch';
 import { createCultureSwitch } from './cultureSwitch';
 import { element } from '../../ui/dom';
@@ -60,6 +57,8 @@ export interface SkyPart extends MountedPart {
   readonly setInsets: (top: number, bottom: number) => void;
   readonly setMarks: SkyScene['setMarks'];
   readonly setMoment: SkyScene['setMoment'];
+  /** Where the eclipsed disc appears, at the current zoom. */
+  readonly followAt: (state: ViewState, target: AimTarget) => SkyLook | null;
   /** A look facing the Sun or the Moon from where the view stands, or null if unknown. */
   readonly aimAt: (state: ViewState, target: AimTarget) => SkyLook | null;
 }
@@ -338,7 +337,7 @@ export function mountSky(context: SkyContext): SkyPart {
         moon,
         observer,
         planets: context.ephemerides.planetsSeen(jdTT, sun, observer),
-        velocity: earthVelocity((jd) => sunPositionJ2000(julianDayNumber(jd)), jdTT),
+        velocity: now.velocity,
       });
       shown = { moment: now, scene };
     }
@@ -365,6 +364,10 @@ export function mountSky(context: SkyContext): SkyPart {
     },
     setMarks: (marks, guide) => {
       scene?.setMarks(marks, guide);
+    },
+    followAt(state, target) {
+      const now = momentOf(state);
+      return now === null ? null : eclipseLook(now, target, state.look.fov);
     },
     aimAt,
   };

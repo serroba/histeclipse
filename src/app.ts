@@ -405,6 +405,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const eclipses = mountEclipses({
     ...partContext,
     globe,
+    followAt: sky.followAt,
     catalogs: () => ({ lunar: lunarCatalog, solar: solarCatalog }),
     famous: () => famous.list(),
     placeName,

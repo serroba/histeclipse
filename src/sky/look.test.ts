@@ -5,6 +5,7 @@ import { DEFAULT_LOOK } from '../state/viewState';
 import {
   compassPoint,
   dragLook,
+  echoesLook,
   figureSegments,
   lookBetween,
   lookDirection,
@@ -69,6 +70,13 @@ describe('lookBetween', () => {
     expect(lookBetween(from, to, 0.5).fov).toBeCloseTo(Math.sqrt(90), 9);
     expect(lookBetween(from, to, 0.5).altitude).toBeCloseTo(25, 9);
   });
+});
+
+it('keeps the exact direction through its link echo but follows smaller changes (#1182)', () => {
+  const current = { azimuth: 149.23, altitude: 69.76, fov: 3 };
+  expect(echoesLook(current, current)).toBe(true);
+  expect(echoesLook(roundLook(current), current)).toBe(true);
+  expect(echoesLook({ ...current, altitude: 69.78 }, roundLook(current))).toBe(false);
 });
 
 describe('roundLook', () => {
