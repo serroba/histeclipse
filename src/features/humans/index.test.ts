@@ -737,6 +737,20 @@ describe('the humans as a feature', () => {
     expect(told.at(-1)).toEqual(['human', null]);
   });
 
+  it('Given a find of another time, When the globe sets off for it from the far side of Earth, Then it goes in one step and stays told of all the way', async () => {
+    const { context, told, refresh, state, change } = fakeContext();
+    const shown = await loaded(context, refresh);
+    change.mockClear();
+    shown.pick?.('ledi-geraru');
+    expect(change).toHaveBeenCalledOnce();
+    expect(state().ma).toBeGreaterThan(2.5);
+    const far = { target: { latitude: -10, longitude: -140 }, distance: 6 };
+    for (const camera of [far, { ...far, distance: 3 }, state().camera]) {
+      shown.deep?.({ ...state(), camera }, { ma: state().ma ?? 0, scale: 'ice' });
+      expect(told.at(-1)).toMatchObject(['human', { key: 'human ledi-geraru' }]);
+    }
+  });
+
   it('goes to a find not marked now at its own date, or with what hid it shown again', async () => {
     const { context, cards, refresh, state } = fakeContext();
     const shown = await loaded(context, refresh);

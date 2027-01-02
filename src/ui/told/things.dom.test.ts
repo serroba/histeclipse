@@ -195,6 +195,59 @@ describe('a thing told of beside the view', () => {
     expect(mount).toHaveBeenCalledOnce();
   });
 
+  it('Given Escape, Then it is put away as with its button, unless a menu or a dialog has the key', async () => {
+    const { container, tell, corner, shown } = mounted();
+    const press = (at: Element, taken = false) => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      if (taken) event.preventDefault();
+      at.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const open = () => corner()?.hasAttribute('data-open');
+    tell('a', thing('Webb'));
+    await shown('Webb');
+    const menu = document.createElement('button');
+    document.body.append(menu);
+    expect(press(menu)).toBe(false);
+    press(container, true);
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    document.body.append(dialog);
+    expect(press(container)).toBe(false);
+    dialog.remove();
+    expect(open()).toBe(true);
+    // The camera is on it: its name stays, with the reader at the button that opens it again.
+    corner()?.querySelector<HTMLElement>('h3')?.focus();
+    expect(press(container)).toBe(true);
+    expect(open()).toBe(false);
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('About Webb');
+    expect(press(container)).toBe(false);
+    tell('b', thing('A comet', {}, false));
+    await shown('A comet');
+    expect(press(document.body)).toBe(true);
+    tell('a', null);
+    expect(corner()).toBeNull();
+    expect(press(document.body)).toBe(false);
+  });
+
+  it('Given what asked for it hidden by it, Then the reader is at its name', async () => {
+    const { container, tell, shown } = mounted();
+    const asked = document.createElement('button');
+    container.append(asked);
+    asked.focus();
+    tell('a', thing('Webb'));
+    await shown('Webb');
+    expect(document.activeElement).toBe(asked);
+    vi.spyOn(asked, 'checkVisibility').mockReturnValue(false);
+    tell('b', thing('Hubble'));
+    await shown('Hubble');
+    expect(document.activeElement?.textContent).toBe('Hubble');
+  });
+
   it('Given a list of its own, Then it stands under its title, and is told of when put away', async () => {
     const { tell, corner, shown, button } = mounted();
     const away = vi.fn();

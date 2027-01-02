@@ -34,18 +34,54 @@ function storyOf(thing: Thing, before: { open: boolean; drawn: DrawnModel | null
     : { body: thing.body, drawn: null };
 }
 
+const emptyCorner = (): HTMLElement =>
+  element('section', {
+    class: 'sky-notes place-notes thing-notes',
+    'aria-label': 'This thing',
+    'data-testid': 'thing',
+    'data-open': '',
+  });
+
+/** A story under its name. */
+const framed = (title: string, name: HTMLElement, body: readonly HTMLElement[]): HTMLElement =>
+  element(
+    'section',
+    { class: 'heart-story thing-story', 'aria-label': title },
+    name,
+    element('div', { class: 'heart-body' }, ...body),
+  );
+
+/** Whether the reader was at something that what is told has since hidden, such as a layer's panel. */
+function lostPlace(at: Element | null): boolean {
+  return at !== null && at !== document.body && !at.checkVisibility();
+}
+
+/**
+ * Escape puts away what is told in `corner`, as its button does. A menu elsewhere on the page, or
+ * a dialog over the view, has the key first.
+ */
+function onEscape(container: HTMLElement, corner: HTMLElement) {
+  return (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    const { target } = event;
+    const here = target === document.body || (target instanceof Node && container.contains(target));
+    const shown = corner.hasAttribute('data-open') && corner.checkVisibility();
+    if (!here || !shown || document.querySelector('dialog[open]') !== null) return;
+    event.preventDefault();
+    const put = corner.querySelector<HTMLElement>('.thing-put');
+    // Folded to its name, its button is what is left of it to be at.
+    if (corner.contains(document.activeElement)) put?.focus({ preventScroll: true });
+    put?.click();
+  };
+}
+
 /** `put` is told of a thing put away for good. `hold`: see `mountThings`. */
 export function thingCorner(
   container: HTMLElement,
   put: (thing: Thing) => void,
   hold?: () => (() => void) | undefined,
 ): (thing: Thing | null) => void {
-  const corner = element('section', {
-    class: 'sky-notes place-notes thing-notes',
-    'aria-label': 'This thing',
-    'data-testid': 'thing',
-    'data-open': '',
-  });
+  const corner = emptyCorner();
   let now: Thing | null = null;
   let drawn: DrawnModel | null = null;
   /** Plays on from where deep time was held for the thing told of. */
@@ -55,6 +91,8 @@ export function thingCorner(
   function resized(): void {
     container.dispatchEvent(new Event('science-resize', { bubbles: true }));
   }
+
+  const escaped = onEscape(container, corner);
 
   // More opened in it takes more room.
   corner.addEventListener('toggle', resized, true);
@@ -66,6 +104,7 @@ export function thingCorner(
     drawn?.stop();
     drawn = null;
     corner.remove();
+    document.removeEventListener('keydown', escaped);
     resized();
   }
 
@@ -108,20 +147,18 @@ export function thingCorner(
       if (thing.quiet !== true) corner.toggleAttribute('data-open', true);
     }
     now = thing;
+    const at = document.activeElement;
     const told = storyOf(thing, { open, drawn });
     if (told.drawn !== drawn) drawn?.stop();
     drawn = told.drawn;
-    corner.replaceChildren(
-      element(
-        'section',
-        { class: 'heart-story thing-story', 'aria-label': title },
-        named(thing, title),
-        element('div', { class: 'heart-body' }, ...told.body),
-      ),
-    );
-    if (!corner.isConnected) container.append(corner);
+    corner.replaceChildren(framed(title, named(thing, title), told.body));
+    if (!corner.isConnected) {
+      container.append(corner);
+      document.addEventListener('keydown', escaped);
+    }
     corner.scrollTop = scrolled;
-    if (within) corner.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
+    if (within || lostPlace(at))
+      corner.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
     resized();
   };
 }
