@@ -7,6 +7,7 @@ import dinosaurs from '../../../public/data/time-tree/dinosaurs.json';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { RecordPin } from '../../atlas/world';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Thing } from '../../ui/told/things';
 import type { Capability, FeatureContext } from '../feature';
 import { fossilsFeature } from '.';
 
@@ -28,11 +29,16 @@ function fakeContext(
   // The second layer: one genus's finds, ringed (#309).
   const ringed: unknown[] = [];
   let layers = 0;
+  // Told in the corner of the view, and read in the fossil explorer.
   const cards: MarkerCardContent[] = [];
+  const reader: MarkerCardContent[] = [];
+  let told = false;
+  let reading = false;
+  const setCamera = vi.fn();
   const refresh = vi.fn();
   const notify = vi.fn();
   const openLineages = vi.fn();
-  const change = vi.fn();
+  const change = vi.fn<(update: (state: ViewState) => ViewState, history?: 'step') => void>();
   let records: RecordPin[] = [];
   const atlas = {
     select: vi.fn(),
@@ -60,9 +66,18 @@ function fakeContext(
     cards: {
       atlas,
       unfold: options.unfold,
-      show: (card: MarkerCardContent) => cards.push(card),
-      open: () => true,
+      tell: (_by: string, thing: Thing | null) => {
+        told = thing !== null;
+        if (thing !== null && 'card' in thing) cards.push(thing.card);
+      },
+      show: (card: MarkerCardContent) => {
+        reading = true;
+        reader.push(card);
+      },
+      open: () => reading,
     },
+    camera: { setCamera },
+    timeline: { playing: () => false },
     tree: { openLineages, loadGroup: () => Promise.resolve(parseLineages(dinosaurs)) },
     change,
     refresh,
@@ -74,10 +89,15 @@ function fakeContext(
     drawn,
     ringed,
     cards,
+    reader,
+    told: () => told,
     refresh,
     notify,
     openLineages,
     change,
+    setCamera,
+    /** What was asked of the view besides the flights to what is told of. */
+    asked: () => change.mock.calls.flatMap(([update, step]) => (step === 'step' ? [] : [update])),
   };
 }
 
@@ -139,8 +159,8 @@ describe('the fossils as a feature', () => {
     expect(cells.length).toBeGreaterThan(0);
   });
 
-  it('opens a cell’s card, again with its pictures, and leads to its lineage through time', async () => {
-    const { context, drawn, cards, refresh, openLineages, change } = fakeContext();
+  it('flies to a cell and tells of it, again with its pictures, and leads to its lineage through time', async () => {
+    const { context, drawn, cards, refresh, openLineages, change, asked } = fakeContext();
     const shown = fossilsFeature.mount(context, context);
     shown.deep?.(on, JURASSIC);
     await vi.waitFor(() => {
@@ -165,9 +185,12 @@ describe('the fossils as a feature', () => {
       expect.stringMatching(/^Search fossil collections for /),
     ]);
     cards[1]?.related?.[1]?.run();
-    const update = change.mock.calls[0]?.[0] as (state: typeof on) => typeof on;
-    expect(update(on).layers.has('temperature')).toBe(true);
-    expect(update(on).ma).toBe(on.ma);
+    const [fly, step] = change.mock.calls[0] ?? [];
+    expect(step).toBe('step');
+    expect(fly?.(on)).toMatchObject({ ma: on.ma, camera: { target: cell, distance: 1.5 } });
+    const [warmer] = asked();
+    expect(warmer?.(on).layers.has('temperature')).toBe(true);
+    expect(warmer?.(on).ma).toBe(on.ma);
     shown.pick?.('no:such:cell');
     expect(cards).toHaveLength(2);
   });
@@ -235,8 +258,72 @@ describe('the fossils as a feature', () => {
     expect(cards.at(-1)?.title).toBe(card?.title);
   });
 
+  it('watches where the view is while it shows, and not otherwise', () => {
+    const near = { ...on, camera: { ...on.camera, distance: 1.4 } };
+    expect(fossilsFeature.watches(near)).toEqual([near.camera]);
+    expect(fossilsFeature.watches({ ...near, deepScale: 'ice' })).toEqual([null]);
+    expect(fossilsFeature.watches({ ...near, ma: null })).toEqual([null]);
+  });
+
+  it('Given the view brought near by hand, Then the group found most there is told of', async () => {
+    const { context, drawn, cards, refresh } = fakeContext();
+    const shown = fossilsFeature.mount(context, context);
+    shown.deep?.(on, JURASSIC);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.deep?.(on, JURASSIC);
+    const cells = drawn.at(-1) as readonly {
+      group: string;
+      latitude: number;
+      longitude: number;
+      count: number;
+    }[];
+    const here = cells
+      .map((cell) =>
+        cells
+          .filter((each) => each.latitude === cell.latitude && each.longitude === cell.longitude)
+          .map(({ count }) => count),
+      )
+      .find((counts) => counts.length > 1 && Math.max(...counts) > Math.min(...counts));
+    const most = Math.max(...(here ?? []));
+    const [cell] = cells.filter(({ count }) => count === most);
+    if (cell === undefined) throw new Error('no place with two groups');
+    const target = { latitude: cell.latitude, longitude: cell.longitude };
+    shown.show?.({ ...on, camera: { target, distance: 1.5 } }, 2451545);
+    await vi.waitFor(() => {
+      expect(cards.at(-1)?.facts[0]).toEqual(['Finds', most.toLocaleString('en')]);
+    });
+  });
+
+  it('Given a cell told of, Then it is told again as its finds change with time, and let go where none are', async () => {
+    const { context, drawn, cards, refresh, told } = fakeContext();
+    const shown = fossilsFeature.mount(context, context);
+    shown.deep?.(on, JURASSIC);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    const keysAt = (ma: number): string[] => {
+      shown.deep?.(on, { ma, scale: 'all' });
+      return (
+        drawn.at(-1) as readonly { group: string; latitude: number; longitude: number }[]
+      ).map(({ group, latitude, longitude }) => [group, latitude, longitude].join(':'));
+    };
+    const later = keysAt(144);
+    const both = keysAt(149).find((key) => later.includes(key));
+    expect(shown.pick?.(both ?? '')).toBe(true);
+    const title = cards.at(-1)?.title;
+    keysAt(144);
+    expect(told()).toBe(true);
+    expect(cards.at(-1)?.title).not.toBe(title);
+    shown.show?.(on, 2451545);
+    expect(told()).toBe(true);
+    shown.deep?.({ ...on, layers: base.layers }, JURASSIC);
+    expect(told()).toBe(false);
+  });
+
   it('Given a dating method picked, Then by fossils in their layers every cell shows, by any other none, each said so (#1485)', async () => {
-    const { context, drawn, cards, refresh, change } = fakeContext();
+    const { context, drawn, cards, refresh, asked, told } = fakeContext();
     const shown = fossilsFeature.mount(context, context);
     shown.deep?.(on, JURASSIC);
     await vi.waitFor(() => {
@@ -252,8 +339,9 @@ describe('the fossils as a feature', () => {
     const only = cards.at(-1)?.related?.[0];
     expect(only?.label).toBe('Show only what Fossils in their layers dated');
     only?.run();
-    const update = change.mock.calls[0]?.[0] as (state: typeof on) => typeof on;
-    expect(update(on).dated).toBe('biostratigraphy');
+    expect(asked()[0]?.(on).dated).toBe('biostratigraphy');
+    // Seen from above, among the others.
+    expect(told()).toBe(false);
     const text = (note: readonly unknown[] | null | undefined): string =>
       (note ?? [])
         .map((part) =>
@@ -300,7 +388,7 @@ describe('the fossils as a feature', () => {
   });
 
   it('rings a genus’s finds where the link names one, and says where its nearest are (#309)', async () => {
-    const { context, ringed, refresh, change, records, cards } = fakeContext();
+    const { context, ringed, refresh, asked, records, cards, reader } = fakeContext();
     const shown = fossilsFeature.mount(context, context);
     const rex: ViewState = { ...on, ma: 68, finds: { group: 'dinosaurs', pbdb: 38613 } };
     const text = (): string =>
@@ -322,9 +410,10 @@ describe('the fossils as a feature', () => {
     expect(sites.sites.length).toBeGreaterThan(1);
     const site = records()[0];
     site?.inspect();
-    expect(cards.at(-1)?.title).toBe('Tyrannosaurus');
+    expect(reader.at(-1)?.title).toBe('Tyrannosaurus');
+    expect(cards).toHaveLength(0);
     shown.pick?.(site?.id ?? '');
-    expect(cards.at(-1)).toEqual(cards.at(-2));
+    expect(cards).toEqual(reader);
     // Long before it: none, a way to its nearest, and a way to stop.
     const early = { ...rex, ma: 150 };
     const note = shown.deep?.(early, { ma: 150, scale: 'all' })?.note ?? [];
@@ -339,9 +428,7 @@ describe('the fossils as a feature', () => {
     runs.at(-3)?.run();
     runs.at(-2)?.run();
     runs.at(-1)?.run();
-    const [go, map, stop] = change.mock.calls.map(
-      (call) => call[0] as (state: ViewState) => ViewState,
-    );
+    const [go, map, stop] = asked();
     expect(go?.(early).ma).toBe(80);
     expect(map?.(early).lineages).toEqual({ group: 'dinosaurs', pick: 38613, at: 150 });
     expect(stop?.(early).finds).toBeNull();

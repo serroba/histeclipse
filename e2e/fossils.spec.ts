@@ -9,6 +9,7 @@ import {
   expect,
   globeRendered,
   pickSpan,
+  readMore,
   showDeepDetails,
   turnOnLayer,
   test,
@@ -52,11 +53,11 @@ const PIXEL = Buffer.from(
   'base64',
 );
 
-test('a cell of fossils opens its card: its genera, linked to the PBDB @acceptance', async ({
+test('a cell of fossils is told of in the corner: its genera, linked to the PBDB @acceptance @mobile', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
@@ -69,15 +70,23 @@ test('a cell of fossils opens its card: its genera, linked to the PBDB @acceptan
   await test.step('When they tap the cell with the most finds', async () => {
     await page.locator('.fossil-cell:visible').first().click();
   });
-  await test.step('Then its card names the genera found most, each linked to the PBDB', async () => {
+  await test.step('Then the view is at it, and the corner names the genera found most, each linked to the PBDB', async () => {
     await expect(card).toBeVisible();
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-distance', '1.50');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(card.getByRole('heading')).toContainText('70–65 million years ago');
     await expect(card).toContainText('Found most');
+    await readMore(page);
     await expect(card.getByRole('link', { name: / in the PBDB$/ }).first()).toHaveAttribute(
       'href',
       /^https:\/\/paleobiodb\.org\/classic\/checkTaxonInfo\?taxon_name=/,
     );
     await expect(card).toContainText('not how many lived');
+  });
+  await test.step('And Back is the view it was seen from, with nothing told', async () => {
+    await page.goBack();
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-distance', '3.00');
+    await expect(card).toBeHidden();
   });
   expect(problems).toEqual([]);
 });

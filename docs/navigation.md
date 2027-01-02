@@ -643,6 +643,11 @@ marker stays in sight above it. `markerTeller` (`src/ui/told/markers.ts`) does t
 it what is told of each marker and how near to go, and `keep` it told where the view is. Volcanoes
 and sediment cores use it. The other markers still open a card.
 
+Fossils do the same on the 540 Myr span, each cell with the land of its time round it. Its finds,
+where it lay then and the genera found most are in sight; its picture, records and source follow.
+**Enter the tree** from it leaves the corner to the tree. With a genus's tree raised over Earth, a
+tap alone tells of a cell. The full-screen fossil explorer keeps a reader of its own.
+
 ## 9. Keyboard and focus
 
 - Header order: Explore, Search, Layers, View, Full view; then the sheet that is open; then Time.
