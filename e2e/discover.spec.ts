@@ -1,4 +1,4 @@
-import { expect, test, globeRendered, collectProblems } from './support';
+import { expect, test, globeRendered, collectProblems, readMore } from './support';
 import { stubWikimedia } from './wikimedia';
 
 test.beforeEach(({ page }) => stubWikimedia(page));
@@ -111,12 +111,14 @@ test('a horse tooth connects earlier plants and later diets on the same Earth @m
   await card.getByRole('button', { name: /Were grasses already/ }).click();
   await expect(card).toContainText('cool-season grasses');
   await expect(page).toHaveURL(/ma=23\.5/);
+  await readMore(page);
   await expect(card.getByRole('link', { name: /Hermans/ }).first()).toBeVisible();
   await card.getByRole('button', { name: /When do we see taller/ }).click();
   await expect(page).toHaveURL(/ma=17(&|$)/);
   await card.getByRole('button', { name: /How can we tell what horses ate/ }).click();
   await expect(card).toContainText('Optima');
   await expect(page).toHaveURL(/ma=6\.6/);
+  await readMore(page);
   await expect(card.getByRole('link', { name: /Frederickson/ }).first()).toBeVisible();
   await page.goBack();
   await expect(card).toContainText('high-crowned horses');

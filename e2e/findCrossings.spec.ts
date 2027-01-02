@@ -1,4 +1,4 @@
-import { expect, globeRendered, test } from './support';
+import { expect, globeRendered, readMore, test } from './support';
 import { stubWikimedia } from './wikimedia';
 
 test.beforeEach(({ page }) => stubWikimedia(page));
@@ -18,8 +18,10 @@ test('Follow Archaeopteryx across specimens and retrace both questions @mobile @
   await card.getByRole('button', { name: /Could Archaeopteryx/ }).click();
   await expect(card).toContainText('wing bones built for flapping');
   await expect(page).toHaveURL(/ma=147\.1/);
+  await readMore(page);
   await expect(card.getByRole('link', { name: /Voeten/ }).first()).toBeVisible();
   await card.getByRole('button', { name: /Who left/ }).click();
+  await readMore(page);
   await expect(card.getByRole('link', { name: /Kaye/ }).first()).toBeVisible();
   await expect(card.getByRole('link', { name: /Carney/ }).first()).toBeVisible();
   await page.goBack();
@@ -97,6 +99,7 @@ test('A landing elsewhere in the Tithonian keeps the cursor and a way back @mobi
   await card.getByRole('button', { name: /Meanwhile in France/ }).click();
   await expect(card).toContainText('Crayssac: a pterosaur lands');
   await expect(page).toHaveURL(/ma=147\.1/);
+  await readMore(page);
   await expect(card.getByRole('link', { name: /Mazin/ }).first()).toBeVisible();
   await page.goBack();
   await expect(card).toContainText('Berlin specimen');
@@ -134,6 +137,7 @@ test('follow the impact boundary into Hell Creek and resume the bird journey @mo
   });
   await follow(/How close to the impact/);
   await expect(card).toContainText('A horn 13 cm');
+  await readMore(page);
   await expect(card.getByRole('link', { name: /Lyson/ }).first()).toBeVisible();
   await expect(page).toHaveURL(/ma=66(&|$)/);
   await follow(/whole skull/);

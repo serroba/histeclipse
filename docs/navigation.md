@@ -217,6 +217,20 @@ screen and the time bar waits until it is put away.
 
 To tell of a new kind of thing, call `context.cards.tell` with its card's content.
 
+### Finds of Life's stories
+
+A tap on a find, its dot in the chart or its name in search flies to where the plates had it at its
+age, and the corner tells of it: its first fact, its picture and the two best ways on. **More about
+it** holds the other facts, both sides of what is argued and the sources. A question that leads to
+another find moves the view and changes the story in place. Browser Back retraces the finds one by
+one, each with the view it was left with. **×** puts the story away, and so does moving the clock
+far from the find. On a wide screen deep time's bar moves aside for the corner. On a phone the
+corner stands above the bar, with the find in sight over it.
+
+`src/features/findsTold.ts` tells of every story's finds and remembers the one told of in the
+browser's history. `src/features/findOpener.ts` works out where and when to fly. The fossil explorer
+is a full-screen page and keeps its own reader.
+
 ### Comets, asteroids and dwarf planets
 
 A tap on a name takes the view to just beyond the body, looking back at the Sun, far enough out
@@ -682,10 +696,9 @@ to the named calendar year and centres the pin. The year follows the usual zoom
 rule, including any more recent Holocene year you chose. Back restores deep time.
 
 From **Explore → Life → Life through time**, try these questions in **Related** on
-a find's card. Opening a find pauses the story. **Resume** on the original
-card continues at the same pace. Each answer opens the other record in the same reader. **Stay at**
-keeps the time window. **Go to** names the new age. Browser Back restores the
-previous card and time cursor.
+a find. Opening a find pauses the story, and **Resume** continues at the same pace. Each answer
+flies to the other record and tells of it in the same corner. **Stay at** keeps the time window.
+**Go to** names the new age. Browser Back restores the previous find and time cursor.
 
 - **The road to mammals** · From Lystrosaurus across the end-Permian, compare the
   South China reefs or Antarctic polar forests. The boundary age helps compare
