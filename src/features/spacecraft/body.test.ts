@@ -132,11 +132,12 @@ function fakeContext(options: {
 }
 
 describe('the spacecraft as a feature', () => {
-  it('is shown again when the layers change, and not for other changes', () => {
-    expect(spacecraftFeature.watches(on)).toEqual([on.layers, null, null, false, true]);
+  it('watches the layers, mission, Moon tour and framing of the craft', () => {
+    expect(spacecraftFeature.watches(on)).toEqual([on.layers, null, false, null, false, true]);
     expect(spacecraftFeature.watches({ ...on, mode: 'sky' })).toEqual([
       on.layers,
       null,
+      false,
       null,
       false,
       true,
@@ -144,6 +145,15 @@ describe('the spacecraft as a feature', () => {
     expect(spacecraftFeature.watches({ ...on, mission: 'd00273' })).toEqual([
       on.layers,
       'd00273',
+      false,
+      null,
+      false,
+      true,
+    ]);
+    expect(spacecraftFeature.watches({ ...on, explore: 'moon-evidence' })).toEqual([
+      on.layers,
+      null,
+      true,
       null,
       false,
       true,
@@ -151,20 +161,22 @@ describe('the spacecraft as a feature', () => {
     // A craft gone to (#796): far from it, its point; close, its model.
     const webb = { kind: 'craft', id: 'd01093' } as const;
     const far = { ...on, on: webb, camera: { ...on.camera, distance: 1200 } };
-    expect(spacecraftFeature.watches(far)).toEqual([on.layers, null, webb, false, true]);
+    expect(spacecraftFeature.watches(far)).toEqual([on.layers, null, false, webb, false, true]);
     expect(spacecraftFeature.watches({ ...far, camera: { ...on.camera, distance: 4 } })).toEqual([
       on.layers,
       null,
+      false,
       webb,
       true,
       true,
     ]);
     // Earth near or far, or another body in view: Hubble comes and goes (#795).
     const away = { ...on, camera: { ...on.camera, distance: 60 } };
-    expect(spacecraftFeature.watches(away)).toEqual([on.layers, null, null, false, false]);
+    expect(spacecraftFeature.watches(away)).toEqual([on.layers, null, false, null, false, false]);
     expect(spacecraftFeature.watches({ ...on, focus: 'moon' })).toEqual([
       on.layers,
       null,
+      false,
       null,
       false,
       false,

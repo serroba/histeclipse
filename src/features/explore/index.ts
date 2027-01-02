@@ -24,6 +24,7 @@ import { createFitLine } from './fitLine';
 import { createTimeDialog } from './timeDialog';
 import type { SkyTimeContext } from './skyTimes';
 import { dinosaurJourney } from './dinosaurJourney';
+import { moonTourEntry } from './moonTourEntry';
 import { journeyEntries } from './journeyEntries';
 
 /** What Explore asks of the rest of the page. */
@@ -68,6 +69,7 @@ const NARROW = '(max-width: 600px)';
 export function mountExplore(context: ExploreContext): ExplorePart {
   const stories = context.animals.storyLayers;
   const journey = dinosaurJourney(context.opener, context.pick, stories);
+  const tour = moonTourEntry(context);
   const actions = {
     // The destination's view, every other story ended (#1612).
     onDestination: (destination) => {
@@ -83,14 +85,22 @@ export function mountExplore(context: ExploreContext): ExplorePart {
     onSubject: (layer) => {
       context.opener.query((current) => subjectOpened(layer, current, stories));
     },
-    entries: entries(context),
+    entries: [tour, ...entries(context)],
   } satisfies ExploreActions;
   const panel = createExplorePanel(actions, context.view);
-  const fit = createFitLine((destination) => {
-    context.opener.query((current) =>
-      storyless(fitQuery(destination.view, current, destination.frame), stories, destination.view),
-    );
-  }, journey);
+  const fit = createFitLine(
+    (destination) => {
+      context.opener.query((current) =>
+        storyless(
+          fitQuery(destination.view, current, destination.frame),
+          stories,
+          destination.view,
+        ),
+      );
+    },
+    journey,
+    tour.open,
+  );
   const time = createTimeDialog(
     (entry) => {
       context.opener.query((current) => jumpQuery(entry, current, PRESENT_YEAR));

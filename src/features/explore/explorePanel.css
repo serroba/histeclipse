@@ -311,6 +311,20 @@
   content: 'Exploring ';
 }
 
+@media (width <= 600px) {
+  .explore-context:has(.moon-tour-start:not([hidden])) {
+    gap: 5px;
+
+    & .explore-context-name::before {
+      content: none;
+    }
+
+    & .explore-fit {
+      padding-inline: 7px;
+    }
+  }
+}
+
 .explore-fit {
   min-height: 28px;
   padding: 0 12px;

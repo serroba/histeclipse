@@ -128,6 +128,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'deepScale',
       'location',
       'focus',
+      'explore',
       'deepWindow',
       'yearsWindow',
       'dated',
