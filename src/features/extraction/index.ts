@@ -11,8 +11,8 @@ import { metalsHere } from './views';
 
 export const extractionFeature = lazyFeature({
   id: 'extraction',
-  // To step back where the halo would run under the panels (#2186), show a curve's sources on a
-  // card, and put the phone's row of curves over the years' track (#2184).
+  // To step back where the halo would run under the panels (#2186), tell of a curve's sources
+  // in the corner, and put the phone's row of curves over the years' track (#2184).
   needs: ['camera', 'cards', 'overPage'],
   // The path picked is no change of moment: the halo is shown again when another is (#2189).
   watches: (state) => [

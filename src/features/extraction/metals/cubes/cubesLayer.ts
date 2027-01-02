@@ -27,8 +27,6 @@ export interface CubesInput {
 export interface CubesDoor {
   readonly pick: (id: MetalId) => void;
   readonly go: (down: boolean) => void;
-  /** Whether Escape has something else to close first, such as a card. */
-  readonly busy: () => boolean;
   readonly notify: (message: string) => void;
   /** Loads the view: its own chunk, or a stand-in in the tests. */
   readonly loadView?: () => Promise<{
@@ -167,7 +165,7 @@ export function cubesLayer(door: CubesDoor): LayerFactory<CubesInput | null, 'co
     /** Whether the reader is among the cubes; null while the layer is off. */
     let open: boolean | null = null;
     const forget = onEscape(
-      () => open === true && !door.busy(),
+      () => open === true,
       () => {
         door.go(false);
       },

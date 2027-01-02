@@ -642,7 +642,8 @@ corner, with the way back over its title. On a phone the corner takes the foot o
 marker stays in sight above it. `markerTeller` (`src/ui/told/markers.ts`) does this for a layer: give
 it what is told of each marker and how near to go, and `keep` it told where the view is. Volcanoes,
 sediment cores, impact craters, caves, dams, Roman mines and the places of Ice and snow use it. The
-other markers still open a card.
+other markers still open a card. The sources of Extraction's curves and of Metals are told in the
+same corner, beside the curve they are of.
 
 ## 9. Keyboard and focus
 

@@ -353,10 +353,11 @@ test('the halo carries another curve when picked, on its paths past today, with 
     await expect(chip).toContainText('lights as in 2016');
     await picker.getByRole('button', { name: /^People/ }).click();
   });
-  await test.step('When they ask for its sources, Then a card names them', async () => {
+  await test.step('When they ask for its sources, Then they are told in the corner, with nothing over the globe', async () => {
     await picker.getByRole('button', { name: 'Sources' }).click();
-    const card = page.locator('.marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('People: sources');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(
       card.getByRole('link', { name: /UN World Population Prospects 2024/ }),
     ).toBeVisible();
@@ -460,10 +461,11 @@ test('Metals shows one metal at a time, when and where it was mined, in Extracti
     await expect(now).toHaveText(/^Gold in 1975\n1,200 tonnes\n/);
     await expect(page).toHaveURL(/metal=gold/);
   });
-  await test.step('When they ask for its sources, Then a card names them', async () => {
+  await test.step('When they ask for its sources, Then they are told in the corner, with nothing over the globe', async () => {
     await picker.getByRole('button', { name: 'Sources' }).click();
-    const card = page.locator('.marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('Gold: sources');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(card.getByRole('link', { name: /USGS Data Series 140/ })).toBeVisible();
   });
   expect(problems).toEqual([]);

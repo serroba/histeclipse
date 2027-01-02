@@ -25,7 +25,9 @@ import { testFields } from './places/testFields';
 import { testFlares } from './places/testFlares';
 import { testWells } from './places/testWells';
 import { testExtraction } from './testExtraction';
+import { sourcesTold } from './sourcesTold';
 
+vi.mock('./sourcesTold');
 vi.mock('./curvePicker', { spy: true });
 vi.mock('../../data/gasFlares', () => ({ loadFlares: vi.fn() }));
 vi.mock('../../data/oilGasWells', () => ({ loadWells: vi.fn() }));
@@ -83,6 +85,15 @@ function fakeContext(
   const notify = vi.fn();
   const zoomTo = vi.fn();
   const cardShown = vi.fn();
+  const sourcesKept = vi.fn();
+  // What is told is `sourcesTold.dom.test.ts`'s; here, only whose sources they are.
+  vi.mocked(sourcesTold).mockImplementation((_by, _tell, card) => ({
+    show() {
+      const content = card();
+      if (content !== null) cardShown(content);
+    },
+    keep: sourcesKept,
+  }));
   const change = vi.fn<FeatureContext<'camera'>['change']>();
   const context = {
     base: '/',
@@ -110,11 +121,11 @@ function fakeContext(
     notify,
     refresh,
     camera: { zoomTo },
-    cards: { show: cardShown },
+    cards: { tell: vi.fn() },
     overPage: { add: vi.fn() },
     change,
   } as unknown as FeatureContext<'camera' | 'cards' | 'overPage'>;
-  return { context, drawn, fetched, refresh, notify, zoomTo, cardShown, change };
+  return { context, drawn, fetched, refresh, notify, zoomTo, cardShown, sourcesKept, change };
 }
 
 describe('extraction, the feature’s body (#2076)', () => {
@@ -736,7 +747,7 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.drawn.halo.at(-1)).toMatchObject({ curve: { id: 'co2' } });
   });
 
-  it('picks a curve through the link, and shows the one carried’s sources on a card (#2184)', async () => {
+  it('picks a curve through the link, and tells of the one carried’s sources (#2184)', async () => {
     const fake = fakeContext();
     const made: unknown[] = [];
     let choices: CurveChoices | undefined;
@@ -764,5 +775,9 @@ describe('extraction, the feature’s body (#2076)', () => {
     expect(fake.cardShown).toHaveBeenLastCalledWith(
       expect.objectContaining({ title: 'World GDP: sources' }),
     );
+    // Another carried takes their place; the layer off, they go.
+    expect(fake.sourcesKept).toHaveBeenLastCalledWith('gdp burned');
+    shown.show?.(off, 0);
+    expect(fake.sourcesKept).toHaveBeenLastCalledWith(null);
   });
 });
