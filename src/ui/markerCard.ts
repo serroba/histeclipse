@@ -51,8 +51,6 @@ export interface CardModel {
 
 /** A next view from a card: what it is, where it goes (and any change of time), and going. */
 export interface RelatedStep {
-  /** Another find replaces this one in the same reader once its layer loads. */
-  readonly evidenceLayer?: string;
   readonly label: string;
   readonly explain: string;
   readonly run: () => void;
@@ -249,50 +247,17 @@ function cardShell() {
   return { dialog, title, body, viewer, header, close };
 }
 function followRelated(card: MarkerCard, step: RelatedStep) {
-  if (step.evidenceLayer !== undefined) {
-    const status = element(
-      'p',
-      { role: 'status', class: 'journey-loading', 'data-layer': step.evidenceLayer },
-      'Loading evidence…',
-    );
-    const restore = element(
-      'button',
-      { type: 'button', class: 'marker-card-action' },
-      'Return to previous fossil',
-    );
-    restore.addEventListener(
-      'click',
-      () => {
-        window.history.back();
-      },
-      { once: true },
-    );
-    card.show({
-      title: step.label,
-      fossilAge: 'Fossil evidence',
-      facts: [],
-      links: [],
-      guide: [element('p', {}, ...citedText(step.explain)), status, restore],
-    });
-  } else card.dialog.close();
+  card.dialog.close();
   step.run();
 }
 
+/** A step along a story's trail reads on in the same reader. */
 function continuesReader(
   dialog: HTMLDialogElement,
   body: HTMLElement,
   guide: readonly HTMLElement[],
 ) {
-  if (!dialog.open) return false;
-  if (dialog.hasAttribute('data-restoring-find')) {
-    dialog.removeAttribute('data-restoring-find');
-    return true;
-  }
-  return (
-    guide.some((node) => node.matches('.journey-loading[data-layer]')) ||
-    body.querySelector('.journey-loading[data-layer]') !== null ||
-    (guide.length > 0 && body.querySelector('nav[data-stop]') !== null)
-  );
+  return dialog.open && guide.length > 0 && body.querySelector('nav[data-stop]') !== null;
 }
 
 /**
@@ -330,10 +295,9 @@ export function createMarkerCard(hold?: () => (() => void) | undefined): MarkerC
     }) {
       // Another card starts at its top; the same one again (its picture loaded) stays put.
       const another = title.textContent !== text;
-      const restoring = dialog.hasAttribute('data-restoring-find');
       const continuing = continuesReader(dialog, body, guide);
       const keepPlace = placeKeeper(dialog, body, title);
-      reader(fossilAge, another && !continuing, Boolean(related?.length), restoring || another);
+      reader(fossilAge, another && !continuing, Boolean(related?.length), another);
       title.textContent = text;
       body.replaceChildren(
         ...(vignette === undefined ? [] : [eventVignette(vignette)]),
