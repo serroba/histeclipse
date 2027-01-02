@@ -127,11 +127,11 @@ export function extinctionCard(
           ? 'Chicxulub impact crater'
           : `${site.name}: ${ROLE[site.role].toLowerCase()}`,
       ],
-      ...(note === undefined ? [] : [['Shows', note.text] as const]),
       [
         'When',
         when.length > 0 ? when.join('; ') : `About ${String(extinction.ma)} million years ago`,
       ],
+      ...(note === undefined ? [] : [['Shows', note.text] as const]),
       ['Lost', extinction.lost.text],
       ['Causes', extinction.causes.text],
       ...(plates === null ? [] : [['Plates', plates] as const]),

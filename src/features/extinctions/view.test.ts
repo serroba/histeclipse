@@ -76,8 +76,10 @@ describe('the extinctions’ view', () => {
     const karoo = pickedMark(extinctionMarks(DATA, 252), 'lootsberg');
     if (karoo === undefined) throw new Error('no Karoo');
     const card = extinctionCard(karoo);
-    expect(card.facts[1]?.[0]).toBe('Shows');
-    expect(card.facts[1]?.[1]).toContain('more than 300,000 years before the sea’s');
+    // When comes first: it is in sight, and what the site shows is under "More about it".
+    expect(card.facts[1]?.[0]).toBe('When');
+    expect(card.facts[2]?.[0]).toBe('Shows');
+    expect(card.facts[2]?.[1]).toContain('more than 300,000 years before the sea’s');
     expect(card.links[0]).toEqual({
       label: 'Gastaldo et al. 2020',
       href: 'https://doi.org/10.1038/s41467-020-15243-7',

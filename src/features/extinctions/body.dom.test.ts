@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import sites from '../../../public/data/extinctions.json';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Thing } from '../../ui/told/things';
 import type { Capability, FeatureContext } from '../feature';
 import { createOwnTime } from '../ownTime';
 import { mountExtinctions } from './body';
@@ -29,6 +30,7 @@ function fakeContext(
   const drawn: unknown[] = [];
   const cards: MarkerCardContent[] = [];
   const evidence = vi.fn();
+  const setCamera = vi.fn();
   const refresh = vi.fn();
   const playing = { at: vi.fn(), end: vi.fn() };
   const strikes = {
@@ -47,8 +49,16 @@ function fakeContext(
         : Promise.resolve(new Response(JSON.stringify(sites))),
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify: vi.fn(),
-    change: vi.fn(),
-    cards: { evidence, show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    change: (update: (state: ViewState) => ViewState) => {
+      update(on);
+    },
+    cards: {
+      evidence,
+      tell: (_by: string, thing: Thing | null) => {
+        if (thing !== null && 'card' in thing) cards.push(thing.card);
+      },
+    },
+    camera: { setCamera },
     timeline,
     strikes,
     deepTime: { hold: vi.fn(() => true), resume: vi.fn(), pace: () => options.pace ?? 'slow' },
@@ -60,7 +70,7 @@ function fakeContext(
     refresh,
   } as unknown as FeatureContext<Capability>;
   const context = { ...lent, ownTime: createOwnTime(lent, lent) };
-  return { context, drawn, cards, evidence, refresh, strikes, timeline };
+  return { context, drawn, cards, evidence, refresh, setCamera, strikes, timeline };
 }
 
 async function loaded(state: ViewState, options: Parameters<typeof fakeContext>[0] = {}) {
@@ -116,7 +126,7 @@ describe('the extinctions, the feature’s body', () => {
     expect(shown.load?.()).toBeNull();
   });
 
-  it('opens a place a passage named once its mark is drawn, and forgets it if another is tapped or the layer goes (#1233)', async () => {
+  it('goes to a place a passage named once its mark is drawn, and forgets it if another is tapped or the layer goes (#1233)', async () => {
     const fake = fakeContext();
     const shown = mountExtinctions(fake.context);
     shown.show?.(on, JD);
@@ -125,8 +135,14 @@ describe('the extinctions, the feature’s body', () => {
       expect(fake.refresh).toHaveBeenCalled();
     });
     shown.show?.(on, JD);
+    await Promise.resolve();
     expect(fake.cards.map((card) => card.title)).toEqual(['End-Cretaceous extinction']);
-    // Shown again: the card is not opened twice.
+    expect(fake.setCamera).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ distance: 1.25 }),
+    );
+    // The view goes to the place itself, not to the extinction's causes.
+    expect(fake.strikes.flyTo).not.toHaveBeenCalled();
+    // Shown again: it is not gone to twice.
     shown.show?.(on, JD);
     expect(fake.cards).toHaveLength(1);
     // Named, then another marker tapped: it is forgotten.
@@ -134,13 +150,42 @@ describe('the extinctions, the feature’s body', () => {
     shown.pick?.('chicxulub');
     shown.unpick?.();
     shown.show?.(on, JD);
+    await Promise.resolve();
     expect(fake.cards).toHaveLength(1);
     // Named, then the layer off: forgotten too.
     shown.show?.({ ...on, ma: 100 }, JD);
     shown.pick?.('chicxulub');
     shown.show?.(off, JD);
     shown.show?.(on, JD);
+    await Promise.resolve();
     expect(fake.cards).toHaveLength(1);
+  });
+
+  it('goes as near as suits the place: a province of lava from higher than a cliff or a crater', async () => {
+    const { shown, setCamera } = await loaded({ ...on, ma: 252 });
+    for (const [place, distance] of [
+      ['norilsk', 1.6],
+      ['meishan', 1.25],
+    ] as const) {
+      shown.pick?.(place);
+      expect(setCamera).toHaveBeenLastCalledWith(expect.objectContaining({ distance }));
+    }
+  });
+
+  it('Given a link to a view already at a place, Then the globe is not turned away from it; as time plays past, it is', async () => {
+    const at: ViewState = { ...on, camera: { ...on.camera, distance: 1.25 } };
+    const { shown, strikes, timeline } = await loaded(at);
+    expect(strikes.flyTo).not.toHaveBeenCalled();
+    timeline.playing.mockReturnValue(true);
+    shown.show?.(at, JD);
+    expect(strikes.flyTo).toHaveBeenCalled();
+  });
+
+  it('draws nothing again as the view alone moves', async () => {
+    const { shown, drawn } = await loaded(on);
+    const before = drawn.length;
+    shown.show?.({ ...on, camera: { ...on.camera, distance: 2.5 } }, JD);
+    expect(drawn).toHaveLength(before);
   });
 
   it('plays the requested strike on the journey timeline once its data arrives, without a card', async () => {
@@ -199,7 +244,7 @@ describe('the extinctions, the feature’s body', () => {
     );
   });
 
-  it('watches the end-Cretaceous from a card as Chicxulub’s strike, on a clock named for the extinction', async () => {
+  it('watches the end-Cretaceous from a place’s story as Chicxulub’s strike, on a clock named for the extinction', async () => {
     const { shown, cards, strikes } = await loaded(on);
     shown.pick?.('nowhere');
     shown.pick?.('deccan-traps');
@@ -220,7 +265,7 @@ describe('the extinctions, the feature’s body', () => {
     expect(still.strikes.flyTo).not.toHaveBeenCalled();
   });
 
-  it('watches the end-Permian from a card, the traps fuming', async () => {
+  it('watches the end-Permian from a place’s story, the traps fuming', async () => {
     const { shown, cards, drawn, strikes } = await loaded({ ...on, ma: 252 });
     shown.pick?.('norilsk');
     cards.at(-1)?.action?.run();
@@ -229,7 +274,7 @@ describe('the extinctions, the feature’s body', () => {
     expect(fumed(drawn)).toMatchObject({ spread: 8.5, fuming: { lava: 0, gas: 0, haze: 0 } });
   });
 
-  it('watches the end-Triassic and the end-Guadalupian from their cards, each province fuming (#1201)', async () => {
+  it('watches the end-Triassic and the end-Guadalupian from their places, each province fuming (#1201)', async () => {
     const triassic = await loaded({ ...on, ma: 201.5 });
     triassic.shown.pick?.('kuhjoch');
     triassic.cards.at(-1)?.action?.run();
@@ -247,7 +292,7 @@ describe('the extinctions, the feature’s body', () => {
     expect(fumed(guadalupian.drawn)).toMatchObject({ spread: 2.7 });
   });
 
-  it('watches the end-Ordovician’s ice and the Late Devonian’s seas from their cards (#1202)', async () => {
+  it('watches the end-Ordovician’s ice and the Late Devonian’s seas from their places (#1202)', async () => {
     const ordovician = await loaded({ ...on, ma: 444 });
     ordovician.shown.pick?.('dobs-linn');
     ordovician.cards.at(-1)?.action?.run();

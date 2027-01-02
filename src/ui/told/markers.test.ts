@@ -104,6 +104,33 @@ describe('going to a marker on Earth', () => {
     expect([told, steps]).toEqual([[], []]);
   });
 
+  it('Given one asked for before it is marked, Then the view goes there once it is, with no step of its own', async () => {
+    const { teller, steps, state } = setUp();
+    const late: Spot = { id: 'late', point: { latitude: -30, longitude: 5 } };
+    teller.ask('late');
+    expect([teller.told(), steps]).toEqual([null, []]);
+    teller.keep(overEarth(state()), [...SPOTS, late]);
+    // All else is drawn first.
+    expect(teller.told()).toBeNull();
+    await Promise.resolve();
+    expect(teller.told()).toBe('late');
+    expect(steps).toEqual([undefined]);
+    expect(state().camera.target).toEqual(late.point);
+  });
+
+  it('Given one asked for that is marked, Then it is gone to at once; given another asked for, the first is forgotten', async () => {
+    const { teller, steps, move } = setUp();
+    teller.ask('late');
+    teller.ask('a');
+    expect([teller.told(), steps]).toEqual(['a', ['step']]);
+    teller.ask('late');
+    teller.unask();
+    teller.keep(over(NEAR), [{ id: 'late', point: AT }, ...SPOTS]);
+    await Promise.resolve();
+    move(over(NEAR));
+    expect(teller.told()).toBe('a');
+  });
+
   it('Given the view risen from it, or turned away, Then it lets it go', () => {
     for (const away of [over(1.5), over(NEAR, 24)]) {
       const { teller, told, move } = setUp();

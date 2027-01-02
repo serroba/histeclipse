@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { Capability, FeatureContext } from '../feature';
+import { overEarth } from '../../ui/told/onEarth';
 import { EXTINCTION_EARTH_PARTS, extinctionsFeature } from '.';
 
 const finds = vi.fn(() => [66, 252]);
@@ -18,16 +19,20 @@ function mounted() {
 }
 
 describe('the extinctions’ front, loaded with the site (#220)', () => {
-  it('asks for the cards, the timeline and the shared clock, and is shown again as deep time changes', () => {
-    expect(extinctionsFeature.needs).toEqual(['cards', 'timeline', 'ownTime', 'strikes']);
+  it('asks for the corner, the camera, the timeline and the shared clock, and is shown again as deep time or the view changes', () => {
+    expect(extinctionsFeature.needs).toEqual(['cards', 'camera', 'timeline', 'ownTime', 'strikes']);
     expect(extinctionsFeature.picks).toBe('extinction');
-    expect(extinctionsFeature.watches(deep)).toEqual([
+    const near: ViewState = { ...deep, camera: { ...deep.camera, distance: 2 } };
+    expect(extinctionsFeature.watches(near)).toEqual([
       deep.layers,
       deep.mode,
       deep.ma,
       deep.deepScale,
       deep.explore,
+      // Near the ground, every move of the view.
+      overEarth(near),
     ]);
+    expect(extinctionsFeature.watches(layerOn).at(-1)).toBeNull();
   });
 
   it('keeps the lava flows and oxygen-poor seas with the site: the globe is made with them', () => {

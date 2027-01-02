@@ -54,6 +54,13 @@ export interface MarkerTeller {
   /** Flies to one and tells of it: whether it is marked now. */
   readonly go: (id: string) => boolean;
   /**
+   * Goes to one, or waits for it to be marked: a link or a passage opened it along with its moment.
+   * It then takes no step of its own, as Back returns from both at once.
+   */
+  readonly ask: (id: string) => void;
+  /** Waits for none. */
+  readonly unask: () => void;
+  /**
    * What is marked now, or nothing, and where the view is. `playing`: time runs past the markers,
    * and none is told of by hand.
    */
@@ -203,13 +210,13 @@ function flightTo(spot: Spot, near: number, here: GlobeCamera | null): Flight {
   };
 }
 
-/** Changes the view to another over Earth, as a step Back returns from, and flies there. */
-function fly(ways: Ways, to: (state: ViewState) => GlobeCamera): void {
+/** Changes the view to another over Earth, and flies there. A `step` is one Back returns from. */
+function fly(ways: Ways, to: (state: ViewState) => GlobeCamera, history?: 'step'): void {
   const at: GlobeCamera[] = [];
   ways.change((state) => {
     at[0] = to(state);
     return { ...state, focus: 'earth', view: 'free', on: null, camera: at[0] };
-  }, 'step');
+  }, history);
   if (at[0] !== undefined) ways.camera.setCamera(at[0]);
 }
 
@@ -222,6 +229,8 @@ export function markerTeller(by: string, ways: Ways, told: Told): MarkerTeller {
   let left: string | null = null;
   /** The view is being changed: where it was is no longer where it is. */
   let changing = false;
+  /** The one to go to once it is marked. */
+  let asked: string | null = null;
 
   const stay = staying((id) => {
     says.tell(id, true);
@@ -238,25 +247,47 @@ export function markerTeller(by: string, ways: Ways, told: Told): MarkerTeller {
     return !gone(at, spot, near(spot.id), reached);
   }
 
-  return {
-    told: says.told,
-    go(id) {
-      const spot = spots.find((each) => each.id === id);
-      if (spot === undefined) return false;
-      stay.stop();
-      says.forget();
-      left = null;
-      changing = true;
-      fly(ways, (state) => {
+  function go(id: string, history?: 'step'): boolean {
+    const spot = spots.find((each) => each.id === id);
+    if (spot === undefined) return false;
+    stay.stop();
+    says.forget();
+    left = null;
+    changing = true;
+    fly(
+      ways,
+      (state) => {
         const flight = flightTo(spot, near(id), overEarth(state));
         reached = flight.from;
         return flight.to;
-      });
-      changing = false;
-      return says.tell(id, false);
+      },
+      history,
+    );
+    changing = false;
+    return says.tell(id, false);
+  }
+  /** Goes to the one waited for, if it is marked now, once all else has been drawn. */
+  function goToAsked(): void {
+    const id = asked;
+    if (id === null || spots.every((spot) => spot.id !== id)) return;
+    asked = null;
+    queueMicrotask(() => {
+      go(id);
+    });
+  }
+
+  return {
+    told: says.told,
+    go: (id) => go(id, 'step'),
+    ask(id) {
+      asked = go(id, 'step') ? null : id;
+    },
+    unask() {
+      asked = null;
     },
     keep(at, now, playing = false) {
       spots = now;
+      goToAsked();
       if (changing || (at !== null && still(at))) return;
       says.forget();
       const next = at === null ? null : broughtTo(at, now, near);
@@ -272,7 +303,7 @@ export function markerTeller(by: string, ways: Ways, told: Told): MarkerTeller {
     leave,
     rise() {
       leave();
-      fly(ways, ({ camera }) => ({ ...camera, distance: Math.max(WIDE, camera.distance) }));
+      fly(ways, ({ camera }) => ({ ...camera, distance: Math.max(WIDE, camera.distance) }), 'step');
     },
   };
 }
