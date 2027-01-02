@@ -655,6 +655,11 @@ A find not marked at the moment shown is gone to at its own date. What has no pl
 as a species, an interbreeding or an answer argued for, is told in the corner over the view as it is;
 asked for from a find, it is a step within the find's story.
 
+The places where ancient genomes were read do the same in historical time, a count at a time
+(`src/features/genomes/told.ts`). A place in the region, its people, the lines they share and how they
+were dated are steps within its story. A place's own story is told where the place is, a step at a
+time, and the years go with the view from one story to the next.
+
 The sources of Extraction's curves and of Metals are told in the same corner, beside the curve or the
 cube they are of.
 

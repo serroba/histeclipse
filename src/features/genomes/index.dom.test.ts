@@ -483,7 +483,7 @@ describe('the ancient genomes as a feature', () => {
   });
 
   it('Given a story has ended, When the other one is chosen, Then the globe goes to its place and time, and it ends with its own people (#2213)', async () => {
-    const { shown, see, cards, refresh, view } = fakeContext();
+    const { shown, see, cards, refresh, view, corner } = fakeContext();
     see(farming);
     await nextTurn();
     expect(refresh).toHaveBeenCalled();
@@ -494,6 +494,11 @@ describe('the ancient genomes as a feature', () => {
     expect(stepOf(cards)).toBe('A family traced through its women · 1 of 8');
     expect(view().time.date.year).toBe(-49);
     expect(view().camera.target.longitude).toBe(-3);
+    // The globe is still on its way there.
+    const there = view();
+    see({ ...there, camera: { target: { latitude: -20, longitude: 120 }, distance: 5 } });
+    expect(corner()).toBe(cards.at(-1));
+    see(there);
     for (let step = 1; step < 8; step += 1) pressNamed(cards, 'Next');
     pressNamed(cards, 'Meet the people');
     await nextTurn();
@@ -823,7 +828,8 @@ describe('the ancient genomes as a feature', () => {
     pressNamed(cards, 'Another story');
     expect(stepOf(cards)).toBe(`${String(next?.title)} · 1 of ${String(next?.steps)}`);
     expect(view().time.date.year).toBe(next?.year);
-    // The view is with it: it stays told of, until the reader turns away.
+    // The globe gets there: it stays told of, until the reader turns away.
+    see(view());
     expect(corner()).not.toBeNull();
     see({ ...view(), camera: { ...view().camera, distance: 30 } });
     expect(corner()).toBeNull();

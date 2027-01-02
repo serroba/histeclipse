@@ -90,7 +90,8 @@ function corner(
   cardOf: (id: string) => MarkerCardContent | null,
 ) {
   const where = whereabouts();
-  const teller = markerTeller('genome', fromAnywhere(context), { card: cardOf, near: () => NEAR });
+  const ways = fromAnywhere(context);
+  const teller = markerTeller('genome', ways, { card: cardOf, near: () => NEAR });
   /** On the way to one: what was told of has gone, and it is not told of yet. */
   let going = false;
   return {
@@ -98,11 +99,13 @@ function corner(
     /** Flies to a spot and tells of it, in `year`: one step, from which Back returns to both. */
     fly(spot: Spot, year: number): void {
       const before = counted().year;
+      const then = (state: ViewState) => (year === before ? state : atYear(state, year));
       where.ask(spot);
       teller.keep(where.at, where.spots(), true);
       going = true;
-      teller.go(spot.id);
-      if (year !== before) context.change((state) => atYear(state, year));
+      ways.along(then, () => {
+        teller.go(spot.id);
+      });
       going = false;
     },
     /** What is counted now and where the view is: whether what is told of may be told again. */
