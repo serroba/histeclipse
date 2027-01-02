@@ -173,16 +173,16 @@ test('from a crater’s card, a related discovery goes to the Earth when it stru
 }) => {
   await stubWikimedia(page);
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Chicxulub on today’s globe', async () => {
     await page.goto('./?t=2024-04-08T18:17Z&layers=impacts&cam=21.3,-89.5,3');
     await globeRendered(page);
   });
-  await test.step('When they open its card, Then Related says where it goes', async () => {
+  await test.step('When they tap it, Then where next says where it goes', async () => {
     await page.getByRole('button', { name: 'Chicxulub: details' }).click();
-    const related = card.getByRole('region', { name: 'Related' });
-    await expect(related).toContainText('Goes to 66 million years ago');
-    await related.getByRole('button', { name: 'Earth when it struck' }).click();
+    await card.getByText('Where next?').click();
+    await expect(card).toContainText('Goes to 66 million years ago');
+    await card.getByRole('button', { name: 'Earth when it struck' }).click();
   });
   await test.step('Then the Earth of 66 million years ago is shown, and Back returns to 2024', async () => {
     await expect(card).toBeHidden();

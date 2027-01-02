@@ -303,6 +303,27 @@ describe('a thing told of beside the view', () => {
     expect(corner()?.hasAttribute('data-open')).toBe(true);
   });
 
+  it('opens a step within a story in full, and the story itself folded again', async () => {
+    const { tell, corner, shown } = mounted();
+    const note = 'From its record.';
+    const step = (label: string) => ({ label, explain: '', run: vi.fn() });
+    const ways = ['One', 'Two', 'Three'].map(step);
+    const related = [...ways, { ...step('Back to Webb'), back: true as const }];
+    const open = () => [...(corner()?.querySelectorAll('details') ?? [])].map((each) => each.open);
+    tell('a', thing('Webb', { note, related: ways }));
+    await shown('Webb');
+    expect(open()).toEqual([false, false]);
+    const model = { label: 'A clock', caption: 'How it ticks.', mount: () => vi.fn() };
+    tell('a', { ...thing('How was this dated?', { note, related, model }), key: 'Webb' });
+    await shown('How was this dated?');
+    expect(open()).toEqual([true, true]);
+    // Its drawing comes before its words.
+    expect(corner()?.querySelector('.heart-body')?.firstElementChild?.tagName).toBe('FIGURE');
+    tell('a', thing('Webb', { note, related: ways }));
+    await shown('Webb');
+    expect(open()).toEqual([false, false]);
+  });
+
   it('keeps as many facts in sight as it is asked to, the rest under More about it', async () => {
     const { tell, corner, shown } = mounted();
     tell('a', { ...thing('Webb', { note: 'From its record.' }), inSight: 2 });

@@ -174,9 +174,16 @@ export function strikesPassed(
 }
 
 const KIND_NAMES: Readonly<Record<ImpactKind, string>> = {
-  hypervelocity: 'Impact crater (shock metamorphism found)',
-  crater: 'Impact crater (meteorite fragments found)',
+  hypervelocity: 'Impact crater',
+  crater: 'Impact crater',
   deposit: 'Impact deposit',
+};
+
+/** What was found there that says a meteorite made it. */
+const KNOWN_BY: Readonly<Record<ImpactKind, string | null>> = {
+  hypervelocity: 'Shock metamorphism found in its rocks',
+  crater: 'Meteorite fragments found',
+  deposit: null,
 };
 
 /** Said in deep time, where they strike as it plays: the craters found are a floor (#314). */
@@ -221,8 +228,14 @@ export interface ImpactDetails {
   readonly link: { readonly label: string; readonly href: string };
 }
 
+/** "Impact crater, Yucatán, Mexico, 180 km across.": what it is, as far as it is known. */
+function whatItIs({ kind, region, country, diameterKm }: Impact): string {
+  const size = diameterKm === null ? '' : `${diameterKm.toLocaleString('en')} km across`;
+  return `${[KIND_NAMES[kind], region, country, size].filter((part) => part !== '').join(', ')}.`;
+}
+
 export function impactDetails(impact: Impact): ImpactDetails {
-  const where = [impact.region, impact.country].filter((part) => part !== '').join(', ');
+  const knownBy = KNOWN_BY[impact.kind];
   // Numbers alone are millions of years; words or a unit of its own are shown as they are.
   const inMa = /^[\d\s.,±<>≤~∼–-]+$/.test(impact.age);
   const age =
@@ -230,12 +243,9 @@ export function impactDetails(impact: Impact): ImpactDetails {
   return {
     title: impact.name,
     facts: [
-      ['Kind', KIND_NAMES[impact.kind]],
-      ...(where === '' ? [] : [['Where', where] as const]),
-      ...(impact.diameterKm === null
-        ? []
-        : [['Diameter', `${impact.diameterKm.toLocaleString('en')} km`] as const]),
+      ['What', whatItIs(impact)],
       ['Age', age],
+      ...(knownBy === null ? [] : [['Known by', knownBy] as const]),
       ...(impact.target === '' || impact.target === 'Not Applicable'
         ? []
         : [['Target rock', impact.target] as const]),

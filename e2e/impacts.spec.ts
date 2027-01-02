@@ -1,6 +1,6 @@
 /**
  * Feature: Impact craters. Craters and deposits from the Impact Earth Database, on today's Earth
- * in historical time and where they lay in deep time; each opens a card with its details.
+ * in historical time and where they lay in deep time; each is flown to and told of with its details.
  */
 
 import type { Page } from '@playwright/test';
@@ -23,7 +23,7 @@ test('the Impact craters layer marks craters to open, each with its details and 
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the globe in 2024', async () => {
     await page.goto('./?t=2024-04-08T18:17');
     await globeRendered(page);
@@ -43,9 +43,12 @@ test('the Impact craters layer marks craters to open, each with its details and 
     await page.getByRole('button', { name: 'Close' }).first().click();
     await page.locator('.impact-mark:visible').first().click();
   });
-  await test.step('Then its card gives its age as written and a link to read more', async () => {
+  await test.step('Then the view flies to it, and its story gives its age as written and a link to read more', async () => {
     await expect(card).toBeVisible();
+    await expect(page).toHaveURL(/cam=[-\d.]+,[-\d.]+,1\.[01]/);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(card).toContainText('Age');
+    await card.getByText('More about it').click();
     await expect(card.getByRole('link', { name: 'Impact Earth Database' })).toHaveAttribute(
       'href',
       /^https:\/\/impact\.uwo\.ca\/impact-craters\/map\/\?crater_id=\d+$/,
@@ -58,7 +61,7 @@ test('a crater’s card says how it was dated: by its paper where known, or that
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const crater = (name: string) =>
     page.locator('[data-pick^="impact:"]', { hasText: name }).first();
   await test.step('Given Chicxulub’s card', async () => {
@@ -95,7 +98,7 @@ test('showing only what argon–argon dated, from Chicxulub’s card, leaves the
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Chicxulub’s method card, argon–argon', async () => {
     await page.goto('./?t=2024-04-08T18:17&layers=impacts&cam=20,-90,3');
     await globeRendered(page);
@@ -188,7 +191,7 @@ test('a crater’s card estimates its impactor, and Chicxulub plays in its own t
   // runner.
   test.slow();
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const globe = page.getByTestId('globe');
   const clock = page.getByRole('dialog', { name: 'Chicxulub, in its own time' });
   for (const [where, link] of [
@@ -223,6 +226,7 @@ test('a crater’s card estimates its impactor, and Chicxulub plays in its own t
         /About 1\d km across, by the crater-scaling laws of Collins et al\. \(2005\)/,
       );
       await expect(card).toContainText('60° from the north-east, as');
+      await card.getByText('More about it').click();
       await expect(card.getByRole('link', { name: 'Collins et al. (2020)' })).toBeVisible();
       await expect(card).toContainText('An estimate');
     });
@@ -275,7 +279,7 @@ test('the card’s illustration answers the shared keys: Space holds it, the arr
 }) => {
   test.slow();
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const globe = page.getByTestId('globe');
   // Popigai's: Chicxulub's card opens its strike clock instead (#1173), whose keys are its own.
   await test.step('Given Popigai’s impact playing from its card', async () => {

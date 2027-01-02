@@ -640,8 +640,8 @@ one by hand tells of it too, once the view has stayed with it for a moment; zoom
 to somewhere else, lets it go. A step within its story, such as how it was dated, opens in the same
 corner, with the way back over its title. On a phone the corner takes the foot of the screen and the
 marker stays in sight above it. `markerTeller` (`src/ui/told/markers.ts`) does this for a layer: give
-it what is told of each marker and how near to go, and `keep` it told where the view is. Volcanoes
-and sediment cores use it. The other markers still open a card.
+it what is told of each marker and how near to go, and `keep` it told where the view is. Volcanoes,
+sediment cores, impact craters and caves use it. The other markers still open a card.
 
 ## 9. Keyboard and focus
 
@@ -658,8 +658,9 @@ and sediment cores use it. The other markers still open a card.
 ## 10. Related discoveries (#731)
 
 Cards end with a short **Related** list, each link saying where it goes and any change of time;
-the card closes first and Back returns. As built: a crater → the Earth when it struck (its dated
-range's middle, within the last 540 million years, facing where the plates had it); a human find
+the card closes first and Back returns. A story in the corner offers the same under **Where next?**.
+As built: a crater → the Earth when it struck (its dated range's middle, within the last 540 million
+years, facing where the plates had it, from far enough to see that side of it); a human find
 → the dispersal models (unless one is drawn) and Ancient DNA near where it was found (3000 BCE, in
 the years); a fossil → the climate then (same moment, temperature on); a craft → its mission's
 journey (unless it is the mission followed). Fossil cards keep their own action to explore a lineage.

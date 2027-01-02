@@ -7,6 +7,7 @@ import { loadPictures } from '../../data/pictures';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { DeepChipView } from '../../ui/deepChips';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Thing } from '../../ui/told/things';
 import { RESTING, type Capability, type FeatureContext, type FeatureInstance } from '../feature';
 import { createOwnTime } from '../ownTime';
 import { impactsFeature } from '.';
@@ -52,14 +53,20 @@ function fakeContext(
   options: {
     readonly failing?: boolean;
     readonly noPictures?: boolean;
-    readonly cardOpen?: boolean;
     readonly pace?: 'slow' | 'normal' | 'fast';
   } = {},
 ) {
   const refresh = vi.fn();
   const notify = vi.fn();
   const update = vi.fn();
+  // What the corner of the view tells of, and whether it does now.
   const show = vi.fn();
+  let told = false;
+  const tell = (_by: string, thing: Thing | null): void => {
+    told = thing !== null;
+    if (thing !== null && 'card' in thing) show(thing.card);
+  };
+  const setCamera = vi.fn();
   const goTo = vi.fn();
   const hold = vi.fn(() => true);
   const resume = vi.fn();
@@ -103,7 +110,8 @@ function fakeContext(
     refresh,
     change,
     globe: { addLayer: () => ({ update }) },
-    cards: { show, open: () => options.cardOpen ?? true },
+    cards: { tell },
+    camera: { setCamera },
     timeline,
     deepTime: { goTo, hold, resume, pace: () => pace },
     strikes,
@@ -122,6 +130,8 @@ function fakeContext(
     fetchJson,
     update,
     show,
+    told: () => told,
+    setCamera,
     goTo,
     hold,
     resume,
@@ -159,18 +169,40 @@ function chipOf(shown: FeatureInstance, state: ViewState): DeepChipView {
 
 describe('the impact craters as a feature', () => {
   it('names what it asks for, picks craters, and puts its chip after the others', () => {
-    expect(impactsFeature.needs).toEqual(['cards', 'timeline', 'deepTime', 'strikes', 'ownTime']);
+    expect(impactsFeature.needs).toEqual([
+      'cards',
+      'camera',
+      'timeline',
+      'deepTime',
+      'strikes',
+      'ownTime',
+    ]);
     expect(impactsFeature.picks).toBe('impact');
     expect(impactsFeature.deepChip).toMatchObject({ label: 'Impacts', why: 'impacts' });
     expect(impactsFeature.deepChipOrder).toBe(1);
-    expect(impactsFeature.watches(on)).toEqual([
+    // While on, where the view is too: close to the ground, its every move.
+    const near = { ...on, camera: { ...on.camera, distance: 1.1 } };
+    expect(impactsFeature.watches(near)).toEqual([
       on.layers,
       on.mode,
       on.ma,
       on.deepScale,
       on.focus,
       on.dated,
+      near.camera,
     ]);
+    expect(impactsFeature.watches({ ...near, layers: off.layers }).at(-1)).toBeNull();
+  });
+
+  it('draws nothing again as the view alone moves over what is marked', async () => {
+    const { shown, update } = await loaded(on);
+    const drawn = update.mock.calls.length;
+    const over = { ...on, camera: { ...on.camera, distance: 2 } };
+    shown.show?.(over, JD);
+    expect(update).toHaveBeenCalledTimes(drawn);
+    // The years moved on with it: drawn.
+    shown.show?.({ ...over, ma: 66, deepScale: 'all', camera: on.camera }, JD);
+    expect(update).toHaveBeenCalledTimes(drawn + 1);
   });
 
   it('draws and says nothing while its layer is off, and rests while travelling through the years', () => {
@@ -296,20 +328,32 @@ describe('the impact craters as a feature', () => {
     document.body.replaceChildren();
   });
 
-  it('opens a crater’s card when its marker is tapped, with the way to when it struck', async () => {
-    const { shown, show, goTo } = await loaded(on);
+  it('flies to a crater tapped, as near as its size asks, and tells of it with the way to when it struck', async () => {
+    const { shown, show, goTo, setCamera, strikes, told } = await loaded(on);
     shown.pick?.('no-such');
     expect(show).not.toHaveBeenCalled();
     shown.pick?.(CHICXULUB);
-    const card = show.mock.lastCall?.[0] as {
-      readonly title: string;
-      readonly related: readonly { readonly run: () => void }[];
-    };
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith({
+      target: expect.objectContaining({ latitude: expect.closeTo(21.4, 0) as unknown }) as unknown,
+      distance: 1.09,
+    });
+    const card = show.mock.lastCall?.[0] as MarkerCardContent;
     expect(card.title).toContain('Chicxulub');
+    expect(card.facts[0]).toEqual(['What', expect.stringMatching(/^Impact crater, .+ 180 km/)]);
     // How it was dated (#1485), then the way to when it struck.
     expect(card.related).toHaveLength(2);
-    card.related[1]?.run();
+    card.related?.[1]?.run();
     expect(goTo).toHaveBeenCalledWith(expect.any(Number), 'impacts', expect.any(Object));
+    // From far enough to see the Earth of then, its story put away.
+    expect(strikes.zoomTo).toHaveBeenCalledWith(2.6);
+    expect(told()).toBe(false);
+  });
+
+  it('goes less near to one in deep time, whose maps are coarser', async () => {
+    const { shown, setCamera, setView } = await loaded(cretaceous);
+    setView(cretaceous);
+    shown.pick?.(CHICXULUB);
+    expect(setCamera).toHaveBeenCalledWith(expect.objectContaining({ distance: 1.25 }));
   });
 
   it('Given Chicxulub, Then its card says it was dated by argon–argon, with the paper its age comes from (#1485)', async () => {
@@ -335,13 +379,16 @@ describe('the impact craters as a feature', () => {
   });
 
   it('Given argon–argon picked from Chicxulub’s method card, Then only the craters it dated show, said so, with every crater again (#1485)', async () => {
-    const { shown, show, update, view, setView } = await loaded(on);
+    const { shown, show, told, update, view, setView } = await loaded(on);
     shown.pick?.(CHICXULUB);
     (show.mock.lastCall?.[0] as MarkerCardContent).related?.[0]?.run();
     const only = (show.mock.lastCall?.[0] as MarkerCardContent).related?.[0];
     expect(only?.label).toBe('Show only what Argon–argon dated');
     only?.run();
     expect(view().dated).toBe('ar-ar');
+    // Seen from above, among the others it dated.
+    expect(told()).toBe(false);
+    expect(view().camera.distance).toBeGreaterThan(3);
     // Today: five craters, and the line under the layer.
     shown.show?.(view(), JD);
     const today = update.mock.lastCall?.[0] as readonly { impact: { name: string } }[];
@@ -363,7 +410,7 @@ describe('the impact craters as a feature', () => {
     expect(view().dated).toBeNull();
   });
 
-  it('shows a crater’s photo and its page once they come, on the card still open (#1088)', async () => {
+  it('shows a crater’s photo and its page once they come, while it is told of (#1088)', async () => {
     const { shown, show } = await loaded(on);
     shown.pick?.(CHICXULUB);
     await vi.waitFor(() => {
@@ -392,36 +439,38 @@ describe('the impact craters as a feature', () => {
     }
   });
 
-  it('opens no card again when it was closed, or let go, before the photos came (#1088)', async () => {
-    const closed = await loaded(on, { cardOpen: false });
-    closed.shown.pick?.(CHICXULUB);
+  it('tells of it no more when the view left it before the photos came (#1088)', async () => {
+    const { shown, show, told, fetchJson, view } = await loaded(on);
+    shown.pick?.(CHICXULUB);
+    shown.show?.(view(), JD);
+    expect(told()).toBe(true);
+    shown.show?.({ ...view(), camera: { ...view().camera, distance: 3 } }, JD);
+    expect(told()).toBe(false);
     await vi.waitFor(() => {
-      expect(closed.fetchJson).toHaveBeenCalledTimes(2);
+      expect(fetchJson).toHaveBeenCalledTimes(2);
     });
-    await Promise.resolve();
-    expect(closed.show).toHaveBeenCalledTimes(1);
-    const letGo = await loaded(on);
-    letGo.shown.pick?.(CHICXULUB);
-    letGo.shown.unpick?.();
-    await vi.waitFor(() => {
-      expect(letGo.fetchJson).toHaveBeenCalledTimes(2);
-    });
-    await Promise.resolve();
-    expect(letGo.show).toHaveBeenCalledTimes(1);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(show).toHaveBeenCalledTimes(1);
   });
 
-  it('says so when the photos do not load, and asks again with the next card (#1088)', async () => {
+  it('says so when the photos do not load, and asks again when told to (#1088)', async () => {
     const { shown, notify, fetchJson } = await loaded(on, { noPictures: true });
     shown.pick?.(CHICXULUB);
     await vi.waitFor(() => {
-      expect(notify).toHaveBeenCalledWith('Could not load the craters’ photos: offline');
+      expect(notify).toHaveBeenCalledWith(
+        'Could not load the craters’ photos: offline',
+        expect.any(Function),
+      );
     });
     shown.pick?.(CHICXULUB);
+    expect(fetchJson).toHaveBeenCalledTimes(2);
+    (notify.mock.lastCall?.[1] as () => void)();
     expect(fetchJson).toHaveBeenCalledTimes(3);
   });
 
-  it('plays an open card at the current plate position after scrubbing deep time', async () => {
-    const { shown, show, strikes, notify } = await loaded(cretaceous);
+  it('plays one told of at the plates’ place for it after scrubbing deep time', async () => {
+    const { shown, show, strikes, notify, setView } = await loaded(cretaceous);
+    setView(cretaceous);
     shown.pick?.(CHICXULUB);
     const card = show.mock.lastCall?.[0] as MarkerCardContent;
     shown.show?.({ ...cretaceous, ma: 1500, deepScale: 'eons' }, JD);
@@ -441,25 +490,23 @@ describe('the impact craters as a feature', () => {
     }
   });
 
-  it('plays a crater from its card: back to Earth, turned to it, close, then the strike', async () => {
+  it('plays a crater told of: back from it, far enough to see the strike, its story put away', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     try {
-      const { shown, show, strikes, view, setView } = await loaded(on);
-      setView({ ...on, focus: 'moon', camera: { ...on.camera, distance: 5 } });
+      const { shown, show, told, strikes, view, setView } = await loaded(on);
       shown.pick?.(CHICXULUB);
       const card = show.mock.lastCall?.[0] as { readonly action: { readonly run: () => void } };
+      // Gone to the Moon meanwhile: back to Earth.
+      setView({ ...on, focus: 'moon' });
       card.action.run();
+      expect(told()).toBe(false);
       expect(view().focus).toBe('earth');
       expect(strikes.flyTo).toHaveBeenCalledTimes(1);
       // Chicxulub reached the whole globe: watched from far enough out to see it cross (#1167).
-      expect(strikes.zoomTo).toHaveBeenCalledWith(3.4);
+      expect(strikes.zoomTo).toHaveBeenCalledExactlyOnceWith(3.4);
       expect(strikes.playImpact).not.toHaveBeenCalled();
       vi.advanceTimersByTime(1000);
       expect(strikes.playImpact).toHaveBeenCalledTimes(1);
-      // Nearer than that, it still goes out to see the whole of it.
-      setView({ ...on, camera: { ...on.camera, distance: 1.5 } });
-      card.action.run();
-      expect(strikes.zoomTo).toHaveBeenLastCalledWith(3.4);
     } finally {
       document.body.replaceChildren();
       vi.useRealTimers();

@@ -138,10 +138,9 @@ describe('impacts', () => {
     expect(crater && impactDetails(crater)).toEqual({
       title: 'Chicxulub',
       facts: [
-        ['Kind', 'Impact crater (shock metamorphism found)'],
-        ['Where', 'Yucatán, Mexico'],
-        ['Diameter', '180 km'],
+        ['What', 'Impact crater, Yucatán, Mexico, 180 km across.'],
         ['Age', '66.038 ± 0.098 million years ago'],
+        ['Known by', 'Shock metamorphism found in its rocks'],
         ['Target rock', 'Mixed (Carbonates, Crystalline)'],
       ],
       link: {
@@ -150,13 +149,12 @@ describe('impacts', () => {
       },
     });
     expect(kaali && impactDetails(kaali).facts).toEqual([
-      ['Kind', 'Impact crater (meteorite fragments found)'],
-      ['Where', 'Saaremaa, Estonia'],
-      ['Diameter', '0.11 km'],
+      ['What', 'Impact crater, Saaremaa, Estonia, 0.11 km across.'],
       ['Age', '~0.0035 million years ago'],
+      ['Known by', 'Meteorite fragments found'],
     ]);
     expect(bed && impactDetails(bed).facts).toEqual([
-      ['Kind', 'Impact deposit'],
+      ['What', 'Impact deposit.'],
       ['Age', 'Middle Cambrian'],
     ]);
     expect(bed && impactDetails({ ...bed, age: '' }).facts.at(-1)).toEqual(['Age', 'not given']);
