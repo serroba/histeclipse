@@ -5,7 +5,7 @@
 
 import { element } from '../../ui/dom';
 import { observations, type Destinations, type Observation } from './chapterObservations';
-import { closeStep } from './closeStep';
+import { closeStep } from '../../ui/closeStep';
 import { sources } from './journeyEvidence';
 import type { Chapter, JourneyMoment } from './journeyTime';
 // It looks and lies as the corner does where things in space are told of.

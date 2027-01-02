@@ -142,6 +142,16 @@ function listen(dialog: HTMLDialogElement, cleanup: () => void) {
   dialog.addEventListener('close', cleanup, { once: true });
 }
 
+/** What the other view is called, and how to use this one. */
+const inSpace = [
+  'Telescope image',
+  'Drag to orbit · Tap a label · Zoom out to return to the Milky Way',
+] as const;
+const inPicture = [
+  'Explore in 3D',
+  'Telescope image · Tap a label to zoom, then tap again to return',
+] as const;
+
 const imageMissing = '3D interpretation · Telescope image unavailable';
 const unavailable = 'Image unavailable · See the NASA release';
 
@@ -177,9 +187,6 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
   const field = element('div', { class: 'neb-field' });
   const status = element('div', { class: 'neb-status', role: 'status' });
   let model: Model | undefined;
-  const films = stellarFilms(() => field.dataset['field'], show);
-  const story = playback(dialog, films, () => model);
-  const trip = journey(dialog, passage(dialog, field), () => model);
   let current: HTMLImageElement | undefined;
   const toggle = button('Telescope image', () => {
     if (!current) return;
@@ -191,14 +198,18 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
     if (current) current.hidden = spatial;
     views.hidden = !spatial;
     model?.refresh();
-    toggle.textContent = spatial ? 'Telescope image' : 'Explore in 3D';
-    status.textContent = spatial
-      ? 'Drag to orbit · Tap a label · Zoom out to return to the Milky Way'
-      : 'Telescope image · Tap a label to zoom, then tap again to return';
+    [toggle.textContent, status.textContent] = spatial ? inSpace : inPicture;
   }
   const choices = tabs(show);
   const drawer = nebulaDrawer(views, choices);
+  const stage = element('div', { class: 'neb-stage' }, field, status);
+  const active = () => field.dataset['field'];
+  const films = stellarFilms({ dialog, stage, active, tell: drawer.cover, show });
+  // Escape asks them in this order: the film, the illustration, and the way out last.
+  const story = playback(dialog, films.open, () => model);
+  const trip = journey(dialog, passage(dialog, field), () => model);
   async function show(item: Nebula) {
+    films.end();
     story.end();
     field.dataset['field'] = item.id;
     model?.dispose();
@@ -236,12 +247,13 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
     }
   }
   dialog.append(
-    element('header', {}, films, toggle),
-    element('div', { class: 'neb-stage' }, field, status),
+    element('header', {}, films.open, toggle),
+    stage,
     drawer.root,
     mountTermTips(dialog),
   );
   listen(dialog, () => {
+    films.dispose();
     story.end();
     current = undefined;
     model?.dispose();

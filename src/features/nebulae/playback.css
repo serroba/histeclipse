@@ -95,14 +95,6 @@
 .neb-narration p {
   margin: 4px 0 0;
 }
-.nebulae[open]:has(> .neb-films) > :not(.neb-films) {
-  display: none;
-}
-.nebulae[open]:has(> .neb-films) {
-  display: grid;
-  place-items: center;
-  grid-template-rows: 1fr;
-}
 @media (max-width: 380px) {
   .neb-timeline {
     font-size: 13px;
