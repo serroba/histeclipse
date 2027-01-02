@@ -1,37 +1,39 @@
-.cosmic-evidence .cosmic-observation {
-  align-items: center;
-  gap: clamp(14px, 3vw, 28px);
+/* A picture, or an instrument's view, in the corner of the story. */
+.cosmic-observation {
+  display: grid;
+  gap: 8px;
+
+  & figure {
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+  }
+
+  & img {
+    display: block;
+    width: 100%;
+    max-height: 34dvh;
+    object-fit: contain;
+  }
+
+  & figcaption {
+    margin-top: 6px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  & figcaption a {
+    color: #b6c8e6;
+  }
 }
-.cosmic-observation article {
-  min-width: 0;
-  font-size: 15px;
+
+.cosmic-others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
-.cosmic-evidence .cosmic-observation h3 {
-  font-size: clamp(21px, 3.2vw, 30px);
-  line-height: 1.16;
-  margin: 7px 0 12px;
-  color: white;
-}
-.cosmic-observation article strong {
-  display: block;
-  letter-spacing: 0.025em;
-}
-.cosmic-observation figure {
-  min-width: 0;
-  text-align: center;
-}
-.cosmic-observation figcaption {
-  text-wrap: pretty;
-  line-height: 1.45;
-}
-.cosmic-observation figcaption a {
-  color: #b6c8e6;
-}
-.cosmic-observation article .cosmic-actions + p {
-  font-size: 13px;
-  color: #c5d1e4;
-  margin: 15px 0 0;
-}
+
 .exposure-view {
   overflow: auto;
   overscroll-behavior: contain;
@@ -40,46 +42,50 @@
   background: #020611;
   touch-action: pan-x pan-y pinch-zoom;
 }
+
 .cosmic-observation .exposure-view img {
   cursor: zoom-in;
   width: auto;
   max-width: 100%;
   margin: auto;
 }
+
 .exposure-view[data-close] {
-  max-height: 46dvh;
+  max-height: 34dvh;
 }
+
 .cosmic-observation .exposure-view[data-close] img {
   max-width: none;
   max-height: none;
   width: 230%;
   cursor: zoom-out;
 }
+
 .exposure-controls:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin: 9px 0;
+  margin: 8px 0 0;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.cosmic-observation .exposure-controls button {
-  padding: 5px 12px;
-  min-width: 36px;
-}
+
 .planck-selection {
   position: relative;
-  margin: 8px 0;
+  margin: 4px 0;
 }
+
 .planck-selection canvas {
   display: block;
   width: 100%;
 }
+
 .planck-selection canvas[tabindex] {
   cursor: crosshair;
 }
+
 .planck-selection i {
   pointer-events: none;
   position: absolute;
@@ -92,36 +98,34 @@
     inset 0 0 0 2px #11182d;
   border-radius: 50%;
 }
+
 .burst-crop {
-  width: min(100%, 32dvh, 295px);
+  width: min(100%, 28dvh, 260px);
   aspect-ratio: 1;
   overflow: hidden;
   margin: auto;
   border-radius: 10px;
 }
-.cosmic-evidence .burst-crop img {
+
+.cosmic-observation .burst-crop img {
   width: 500%;
   height: 200%;
   max-height: none;
   max-width: none;
   object-fit: fill;
 }
-@media (max-width: 860px) {
-  .cosmic-observation .exposure-view img {
-    max-height: 33dvh;
+
+/* The whole picture fits in what the corner shows at once. */
+@media (width <= 740px) {
+  .cosmic-observation .exposure-view img,
+  .exposure-view[data-close] {
+    max-height: 24dvh;
   }
-  .cosmic-observation article {
-    font-size: 14px;
-  }
-  .cosmic-evidence[open] {
-    max-height: 92dvh;
-  }
-  .cosmic-evidence .cosmic-actions {
-    gap: 6px;
-  }
-  .cosmic-evidence header button {
-    flex-shrink: 0;
-    font-size: 12px;
-    padding-inline: 10px;
+}
+
+@media (width > 740px) and (height <= 800px) {
+  .cosmic-observation .exposure-view img,
+  .exposure-view[data-close] {
+    max-height: 18dvh;
   }
 }

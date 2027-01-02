@@ -1,5 +1,5 @@
 import { element } from '../../ui/dom';
-import { action } from './journeyEvidence';
+import { action } from './observationMedia';
 import { GALAXIES, LIGHT, momentAt, type JourneyMoment } from './journeyTime';
 import { BOX_MLY, smooth } from './pullback';
 import { distanceRings, showDistance } from './pullbackGuide';

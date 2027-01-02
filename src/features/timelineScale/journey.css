@@ -78,7 +78,7 @@
   border-color: transparent;
 }
 .cosmic-bar:has(.cosmic-story[open]) > :not(.cosmic-story),
-body:has(.cosmic-story[open]) :is(.hud, .zoom-rail, .sky-notes) {
+body:has(.cosmic-story[open]) :is(.hud, .zoom-rail, .sky-notes:not(.cosmic-notes)) {
   visibility: hidden;
 }
 .cosmic-story {
@@ -221,87 +221,6 @@ body:has(.cosmic-story[open]) :is(.hud, .zoom-rail, .sky-notes) {
 .cosmic-story .cosmic-play[aria-label='Pause']::after {
   content: ' Pause';
 }
-.cosmic-evidence {
-  width: min(900px, 94vw);
-  max-width: none;
-  max-height: min(88dvh, 850px);
-  margin: auto;
-  padding: 0;
-  color: var(--ink);
-  background: #0c1426;
-  border: 1px solid #3b4c69;
-  border-radius: 18px;
-  line-height: 1.5;
-}
-.cosmic-evidence[open] {
-  display: flex;
-  flex-direction: column;
-}
-.cosmic-evidence::backdrop {
-  background: #020511a8;
-  backdrop-filter: blur(5px);
-}
-.cosmic-evidence header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px 22px;
-  border-bottom: 1px solid #273654;
-}
-.cosmic-evidence h2,
-.cosmic-evidence h3 {
-  font-size: 20px;
-  letter-spacing: -0.025em;
-  margin: 0;
-}
-.cosmic-evidence h3 {
-  margin-top: 18px;
-  font-size: 17px;
-}
-.cosmic-evidence h3:first-child {
-  margin-top: 0;
-}
-.cosmic-evidence header button {
-  flex: none;
-}
-.cosmic-evidence-body {
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 20px 22px;
-}
-.cosmic-evidence-body p {
-  margin: 9px 0 15px;
-}
-.cosmic-evidence a {
-  color: #b7d7ff;
-}
-.cosmic-observation {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 20px;
-}
-.cosmic-observation figure {
-  margin: 0;
-}
-.cosmic-observation img {
-  display: block;
-  width: 100%;
-  object-fit: contain;
-  max-height: 46dvh;
-}
-.cosmic-observation figcaption {
-  font-size: 12px;
-  margin-top: 9px;
-}
-.cosmic-observation strong {
-  color: #ffda9b;
-  font-size: 13px;
-}
-.cosmic-observation .cosmic-actions button:first-child {
-  color: #091632;
-  background: #aecfff;
-}
 @media (max-width: 860px) {
   .cosmic-stops {
     margin-top: 6px;
@@ -311,9 +230,6 @@ body:has(.cosmic-story[open]) :is(.hud, .zoom-rail, .sky-notes) {
   .cosmic-stops button {
     font-size: 12px;
     padding: 6px 8px;
-  }
-  .cosmic-observation {
-    grid-template-columns: 1fr;
   }
   .cosmic-top {
     flex-direction: column-reverse;
@@ -335,13 +251,6 @@ body:has(.cosmic-story[open]) :is(.hud, .zoom-rail, .sky-notes) {
     grid-column: auto;
     grid-row: auto;
     justify-self: start;
-  }
-  .cosmic-evidence header,
-  .cosmic-evidence-body {
-    padding: 14px;
-  }
-  .cosmic-evidence h2 {
-    font-size: 17px;
   }
   .cosmic-console {
     padding: 10px;
