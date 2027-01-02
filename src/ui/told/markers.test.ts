@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultViewState, type GlobeCamera, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../markerCard';
 import { markerTeller, type Spot } from './markers';
-import { movesOverEarth, overEarth } from './onEarth';
+import { movesOverEarth, onlyMoved, overEarth } from './onEarth';
 import type { Thing } from './things';
 
 const start = defaultViewState(new Date('2026-01-01T00:00:00Z'));
@@ -203,6 +203,14 @@ describe('a marker’s story', () => {
 });
 
 describe('the view over Earth, as its markers watch it', () => {
+  it('tells the view moving alone from anything else changing', () => {
+    const moved = { ...start, camera: over(2) };
+    expect(onlyMoved(null, start)).toBe(false);
+    expect(onlyMoved(start, { ...start })).toBe(false);
+    expect(onlyMoved(start, moved)).toBe(true);
+    expect(onlyMoved(start, { ...moved, ma: 66 })).toBe(false);
+  });
+
   it('is every move near the ground, a step at a time from higher, and nothing elsewhere', () => {
     const near = { ...start, camera: over(1.2) };
     expect(movesOverEarth(near)).toBe(near.camera);

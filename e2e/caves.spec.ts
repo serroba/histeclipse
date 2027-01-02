@@ -1,6 +1,6 @@
 /**
  * Feature: Caves (#1493). On the ice-age span, the caves whose stalagmites grew at the moment
- * shown, from SISALv3; each opens a card with its speleothems and how they were dated.
+ * shown, from SISALv3; each is flown to, and told of with its speleothems and how they were dated.
  */
 
 import { collectProblems, expect, globeRendered, showDeepDetails, test } from './support';
@@ -9,7 +9,7 @@ test('the caves growing 64,000 years ago include Hulu, dated by uranium–thoriu
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given 64,000 years ago on the ice-age span, Caves on, looking at China', async () => {
     await page.goto('./?ma=0.064&scale=ice&cam=30,112,3&layers=caves');
     await globeRendered(page);
@@ -27,10 +27,13 @@ test('the caves growing 64,000 years ago include Hulu, dated by uranium–thoriu
   await test.step('When they tap Hulu Cave', async () => {
     await page.getByRole('button', { name: 'Hulu cave: its record' }).click();
   });
-  await test.step('Then its card shows the stalagmite growing then, and the database', async () => {
+  await test.step('Then the view is at it, with nothing over it, and its story gives the stalagmite growing then, and the database', async () => {
     await expect(card.getByRole('heading')).toHaveText('Hulu cave');
+    await expect(page).toHaveURL(/cam=32\.\d+,119\.\d+,1\.06/);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(card).toContainText('MSL (growing then)');
     await expect(card).toContainText('uranium–thorium dates');
+    await card.getByText('More about it').click();
     await expect(card.getByRole('link', { name: 'SISALv3 database (CC BY 4.0)' })).toBeVisible();
   });
   await test.step('When they ask how it was dated (#1485)', async () => {
@@ -67,7 +70,7 @@ test('a cave’s uranium–thorium measurements: each date’s thorium-230 again
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Hulu Cave’s card, 64,000 years ago', async () => {
     await page.goto('./?ma=0.064&scale=ice&cam=30,112,3&layers=caves');
     await globeRendered(page);

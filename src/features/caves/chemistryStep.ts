@@ -1,6 +1,6 @@
 /**
- * The step from a cave's card to its uranium–thorium measurements (#1656): the dates' file is
- * read the first time one is asked for, and again after a failure; the card it opens draws them
+ * The step from a cave's story to its uranium–thorium measurements (#1656): the dates' file is
+ * read the first time one is asked for, and again after a failure; what it opens draws them
  * and leads back.
  */
 
@@ -14,7 +14,7 @@ import { chemistryModel } from './chemistryModel';
 export interface ChemistryOptions {
   readonly dates: () => Promise<CaveDates>;
   readonly show: (content: MarkerCardContent) => void;
-  /** The cave's card, for the way back. */
+  /** The cave's story, for the way back. */
   readonly back: () => MarkerCardContent;
   readonly notify: (message: string) => void;
 }
@@ -51,7 +51,8 @@ function chemistryContent(
     related: [
       {
         label: `Back to ${cave.name}`,
-        explain: 'The card this came from.',
+        explain: 'The cave this came from.',
+        back: true,
         run: () => {
           options.show(options.back());
         },

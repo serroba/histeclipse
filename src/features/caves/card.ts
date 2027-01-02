@@ -25,6 +25,16 @@ export function methodsOf(speleothem: Speleothem): MethodId[] {
   return methods.length === 0 ? ['unknown'] : methods;
 }
 
+/** "A cave with 3 dated speleothems, 1 of them growing at this moment.": what is known of it. */
+function whatItIs(all: number, growing: number): string {
+  const many = all === 1 ? 'one dated speleothem' : `${String(all)} dated speleothems`;
+  const now =
+    all === 1
+      ? `${growing === 0 ? 'not ' : ''}growing`
+      : `${growing === 0 ? 'none' : String(growing)} of them growing`;
+  return `A cave with ${many}, ${now} at this moment. Stalagmites and flowstones are speleothems.`;
+}
+
 /** A cave's card, its speleothems growing `yearsAgo` before 1950 first. */
 export function caveCard(cave: Cave, yearsAgo: number): MarkerCardContent {
   const growing = (each: Speleothem) => each.youngest <= yearsAgo && yearsAgo <= each.oldest;
@@ -40,6 +50,7 @@ export function caveCard(cave: Cave, yearsAgo: number): MarkerCardContent {
   return {
     title: cave.name,
     facts: [
+      ['What', whatItIs(ordered.length, ordered.filter(growing).length)],
       ...ordered.map((each): [string, string] => [
         `${each.name}${growing(each) ? ' (growing then)' : ''}`,
         `${speleothemText(each)}; ${datesText(each)}`,

@@ -10,7 +10,7 @@ test('the time ladder marks the moment shown, and a bar opens its clock (#1486) 
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const ladder = card.getByRole('img', { name: /clocks on a scale from one year/ });
   await test.step('Given Hulu Cave’s uranium–thorium card, 64,000 years ago', async () => {
     await page.goto('./?ma=0.064&scale=ice&cam=30,112,3&layers=caves');
@@ -76,7 +76,7 @@ test('obsidian hydration has a temperature comparison without a date range (#150
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await page.goto('./?ma=0.064&scale=ice&cam=30,112,3&layers=caves');
   await globeRendered(page);
   await page.getByRole('button', { name: 'Hulu cave: its record' }).click();

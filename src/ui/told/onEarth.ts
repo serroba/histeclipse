@@ -26,3 +26,14 @@ export function movesOverEarth(state: ViewState): GlobeCamera | number | null {
   if (camera === null || camera.distance < NEAR) return camera;
   return Math.ceil(Math.log2(camera.distance) * STEPS);
 }
+
+/**
+ * Whether the view alone has moved since: what is marked is where it was. Each other part of the
+ * state is kept as it is until it changes, so they are compared as they are.
+ */
+export function onlyMoved(was: ViewState | null, now: ViewState): boolean {
+  if (was === null || was.camera === now.camera) return false;
+  return (Object.keys(now) as (keyof ViewState)[]).every(
+    (part) => part === 'camera' || was[part] === now[part],
+  );
+}
