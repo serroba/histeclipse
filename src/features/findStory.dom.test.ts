@@ -5,6 +5,7 @@ import { defaultViewState, type ViewState } from '../state/viewState';
 import type { MarkerCardContent } from '../ui/markerCard';
 import { mountDinosaurs } from './dinosaurs/body';
 import type { FeatureContext } from './feature';
+import { fakeFinds } from '../test/fakes';
 
 it('enters a tree from the reconstructed story locality and keeps the full time tree link', async () => {
   const cards: MarkerCardContent[] = [];
@@ -16,7 +17,7 @@ it('enters a tree from the reconstructed story locality and keeps the full time 
     base: '/',
     fetchJson: () => Promise.resolve(new Response(JSON.stringify(dinosaurs))),
     globe: { addLayer: () => ({ update: vi.fn() }) },
-    cards: { branch, unfold, show: (card: MarkerCardContent) => cards.push(card) },
+    cards: { branch, unfold, finds: fakeFinds(cards) },
     refresh,
   } as unknown as FeatureContext<'cards' | 'deepTime'>);
   const state: ViewState = {

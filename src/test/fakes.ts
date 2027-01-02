@@ -7,6 +7,9 @@
 import { Vector2, type WebGLRenderer } from 'three';
 import { afterEach, beforeEach, type Mock, vi } from 'vitest';
 
+import type { Finds } from '../features/findsTold';
+import type { MarkerCardContent } from '../ui/markerCard';
+
 /** An element as the parts use one: its text, whether it shows, where it is, its data. */
 export interface FakeElement {
   className: string;
@@ -199,5 +202,23 @@ export function useManualFrames(): ManualFrames {
       for (const observer of observers) observer();
     },
     disconnected: () => disconnects,
+  };
+}
+
+/** Life's finds as a story tells of them: each one told is added to `cards`. */
+export function fakeFinds(cards: MarkerCardContent[]): Finds {
+  let told: string | null = null;
+  return {
+    told: () => told,
+    go: vi.fn(),
+    tell(find, card) {
+      told = find;
+      cards.push(card);
+    },
+    wait: vi.fn(),
+    restore: vi.fn(),
+    leave() {
+      told = null;
+    },
   };
 }

@@ -7,6 +7,7 @@ import type { RecordPin } from '../../atlas/world';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
 import { mountFeathers } from './body';
+import { fakeFinds } from '../../test/fakes';
 
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
 const on: ViewState = { ...off, layers: withLayer(off.layers, 'feathers', true), ma: 150 };
@@ -34,7 +35,7 @@ function fakeContext(options: { failing?: boolean } = {}) {
         : Promise.resolve(new Response(JSON.stringify(sites))),
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify: vi.fn(),
-    cards: { atlas, show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    cards: { atlas, finds: fakeFinds(cards), open: () => true },
     anchors: { open: (anchor: unknown) => opened.push(anchor) },
     refresh,
   } as unknown as FeatureContext<Capability>;
@@ -170,12 +171,10 @@ describe('the feathered animals, the feature’s body', () => {
     shown.show?.(on, JD);
     expect(shown.said?.()).toBe('Could not load the feathered finds’ places.');
     expect(shown.load?.()).toMatchObject({ state: 'failed' });
-    const guide = document.createElement('nav');
-    guide.className = 'bird-guide';
-    guide.dataset['stop'] = 'feathers:archaeopteryx-berlin';
     const notice = document.createElement('p');
     notice.className = 'journey-loading';
-    document.body.append(guide, notice);
+    notice.dataset['layer'] = 'feathers';
+    document.body.append(notice);
     try {
       shown.show?.(on, JD);
       expect(notice.textContent).toBe(shown.said?.());
@@ -183,7 +182,6 @@ describe('the feathered animals, the feature’s body', () => {
       shown.show?.(on, JD);
       expect(notice.firstChild).toBe(text);
     } finally {
-      guide.remove();
       notice.remove();
     }
   });

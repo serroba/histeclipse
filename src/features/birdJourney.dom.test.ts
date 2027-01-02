@@ -4,16 +4,15 @@ import { feathersFeature } from './feathers';
 import { flightFeature } from './flight';
 import { dinosaursFeature } from './dinosaurs';
 import { birdGuide, birdJourneyButton } from './birdJourney';
-import { createMarkerCard } from '../ui/markerCard';
 import { mountJourney } from './lifeJourney';
 import { parseViewState } from '../state/url';
+import { fakeFinds } from '../test/fakes';
 
 it('uses real views for each leg and keeps a map on the return trip', () => {
   const state = parseViewState('ma=0&projection=map', new Date()).state;
   const ages: number[] = [];
   const picks: string[] = [];
-  const card = createMarkerCard();
-  document.body.append(card.dialog);
+  const finds = fakeFinds([]);
   mountJourney(
     { get: () => state, subscribe: vi.fn() },
     {
@@ -31,7 +30,7 @@ it('uses real views for each leg and keeps a map on the return trip', () => {
       picks.push(key);
       return true;
     },
-    card,
+    finds,
   );
   birdJourneyButton().click();
   for (const key of [
@@ -53,11 +52,12 @@ it('uses real views for each leg and keeps a map on the return trip', () => {
   ]);
   expect(birdGuide('unrelated')).toEqual([]);
   birdGuide('Gallus')[0]?.querySelector('button')?.click();
-  expect(card.dialog.open).toBe(true);
-  expect(card.dialog.querySelector('.journey-loading')).not.toBeNull();
-  card.dialog.close();
-  expect(picks.at(-1)).toBe('');
-  card.dialog.remove();
+  // The guide is there at once, while the find's story loads.
+  expect(finds.wait).toHaveBeenLastCalledWith(
+    'feathers:archaeopteryx-berlin',
+    expect.stringContaining('Berlin'),
+    [expect.objectContaining({ tagName: 'NAV' })],
+  );
 });
 
 it('offers the bat as an optional comparison without counting it as a bird stop', () => {

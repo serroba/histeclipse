@@ -2,7 +2,7 @@ import './journeyView.css';
 import type { ViewOpener } from '../explore/open';
 import type { Store } from '../state/store';
 import type { ViewState } from '../state/viewState';
-import type { MarkerCard } from '../ui/markerCard';
+import type { Finds } from './findsTold';
 import type { Feature } from './feature';
 import { element } from '../ui/dom';
 import { strikeMoment } from '../deepTime/strikeClock';
@@ -61,27 +61,6 @@ export function journeyButton(beforeOpen?: () => void): HTMLButtonElement {
   });
   return button;
 }
-// Show the next question immediately. The layer replaces the loading message
-// with its real evidence in this same reader when its data arrives.
-function preview(card: MarkerCard, event: Follow, guide: HTMLElement[]) {
-  const status = element('p', { role: 'status', class: 'journey-loading' }, 'Loading evidence…');
-  card.show({
-    title: event.stop.title,
-    // A study's date can differ from the cursor. Let the record supply it.
-    fossilAge: 'Fossil evidence',
-    facts: [],
-    links: [],
-    guide: [...guide, status],
-  });
-}
-
-function cancelPreviewOnClose(card: MarkerCard, pick: (id: string) => boolean) {
-  card.dialog.addEventListener('close', () => {
-    // An empty pick clears pending layer requests without selecting a new marker.
-    if (!card.dialog.open && card.dialog.querySelector('.journey-loading')) pick('');
-  });
-}
-
 function sharedStops() {
   const fragment = location.hash;
   if (fragment.startsWith('#life-evidence=')) {
@@ -109,7 +88,7 @@ export function mountJourney(
   opener: ViewOpener,
   features: readonly Feature[],
   pick: (id: string) => boolean,
-  card?: MarkerCard,
+  finds?: Finds,
 ): void {
   const log = journeyLog(() => window.sessionStorage);
   const trail = journeyTrail(log.record);
@@ -119,7 +98,6 @@ export function mountJourney(
     if (event instanceof CustomEvent && strikeMoment(event.detail))
       trail.pauseImpact(store.get(), event.detail);
   });
-  if (card) cancelPreviewOnClose(card, pick);
   const { incoming, shared } = sharedStops();
   document.addEventListener('life-visit', (e) => {
     if (!(e instanceof Visit)) return;
@@ -129,7 +107,7 @@ export function mountJourney(
       state = { ...state, lineages: { ...state.lineages, at: e.age } };
     if (state.ma !== null || state.lineages) log.record(stopAt(state, e.title, e.find));
   });
-  function restore(stop: Stop) {
+  function restore(stop: Stop, guide?: readonly HTMLElement[]) {
     const [layer, id] = stop.find.split(':');
     const prefix = features.find((feature) => feature.id === layer)?.picks;
     if (
@@ -146,21 +124,19 @@ export function mountJourney(
     opener.query(() => stop.query);
     if (stop.strike !== undefined) return pick('extinction:paused:' + String(stop.strike));
     if (prefix !== undefined && id !== undefined) {
-      history.replaceState({ ...history.state, storyFind: prefix + ':' + id }, '');
+      // Show the next question immediately. The layer replaces the loading message with its
+      // evidence in the same corner when its data arrives.
+      finds?.wait(stop.find, stop.title, guide);
       return pick(prefix + ':chart:' + id);
     }
+    finds?.leave();
     return true;
   }
   document.addEventListener('life-follow', (event) => {
     if (!(event instanceof Follow)) return;
-    const [layer, id] = event.from.split(':');
-    const prefix = features.find((feature) => feature.id === layer)?.picks;
-    if (prefix !== undefined && id !== undefined)
-      history.replaceState({ ...history.state, storyFind: prefix + ':' + id }, '');
     const query = new URLSearchParams(event.stop.query);
     if (store.get().projection === 'map') query.set('projection', 'map');
-    if (card && event.guide) preview(card, event, event.guide);
-    restore({ ...event.stop, query: query.toString() });
+    restore({ ...event.stop, query: query.toString() }, event.guide);
   });
   function open() {
     void import('./journeyView').then(({ showJourney }) => {
