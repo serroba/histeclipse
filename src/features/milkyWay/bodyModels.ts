@@ -14,6 +14,7 @@ import { citedIds } from '../../sources/cite';
 import { SOURCES, type Source, type SourceId } from '../../sources/registry';
 import { type FamousKind, type FamousObject, famousKey } from './famousObjects';
 import { famousPicture, famousPictureDrawn, famousPictureSky } from './famousPictures';
+import { giantParts } from './giants/giantParts';
 import { nearbyPicture, nearbyPictureSky } from './nearbyPictures';
 import type { Neighbour } from './neighbours';
 
@@ -155,14 +156,14 @@ export function famousBody(item: FamousObject): BodyModel {
   const parts: Part[] = [
     ...(item.id === 'stephans-quintet'
       ? QUINTET_PARTS
-      : [
+      : (giantParts(item) ?? [
           {
             part: 'shape',
             grade: 'imagined',
             note: SHAPES[item.kind] ?? FLAT,
             sources: [],
           } satisfies Part,
-        ]),
+        ])),
     {
       part: 'place',
       grade: 'workedOut',

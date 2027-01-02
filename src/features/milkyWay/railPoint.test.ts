@@ -90,7 +90,7 @@ describe('what the ruler names round a point in space', () => {
       'Cosmic web',
       'Observable universe',
     ]);
-    expect(labels('famous', 'ton-618')?.[0]).toBe('TON 618');
+    expect(labels('famous', 'oj-287')?.[0]).toBe('OJ 287');
     expect(labels('famous', 'nothing-known')).toBeUndefined();
   });
 
@@ -104,6 +104,17 @@ describe('what the ruler names round a point in space', () => {
     ]);
     expect(stops?.[0]?.[1]).toMatch(/AU$/);
     expect(stops?.[2]?.[1]).toMatch(/light-years$/);
+  });
+
+  it('at a giant black hole: its stretches, each lit for as long as the story tells of it', () => {
+    const close = { kind: 'famous', id: 'phoenix-a' } as const;
+    const own = railPoint({ ...base, close }, null, toGalaxy)?.own ?? [];
+    expect(own.map(({ label }) => label)).toEqual(['Black hole', 'Dust', 'Jets', 'Phoenix A']);
+    expect(own[0]?.reached).toBe(0);
+    for (const [k, { reached, distance }] of own.entries()) {
+      expect(reached).toBeLessThan(distance);
+      if (k > 0) expect(reached).toBeGreaterThan(own[k - 1]?.distance ?? Infinity);
+    }
   });
 
   it('at a body: nothing, the rail has its own', () => {

@@ -78,6 +78,8 @@ export function stretchAt(across: number): Stretch | undefined {
 
 /** Light-years to the star nearest the Sun, Proxima Centauri. */
 const NEAREST_STAR_LY = 4.2;
+/** About how wide the Milky Way's disc of stars is, light-years. */
+const MILKY_WAY_LY = 100_000;
 const AU_PER_LY = 63_241;
 /** Neptune's orbit across, in AU. */
 const NEPTUNE_ACROSS_AU = 60;
@@ -87,7 +89,10 @@ const rounded = (value: number): string =>
 
 /** How wide a view is: in light-years, and against something known. */
 export function widthInWords(lightYears: number): readonly [width: string, against: string] {
-  const width = `${rounded(lightYears)} light-years wide`;
+  const said = rounded(lightYears);
+  const width = `${said} light-year${said === '1' ? '' : 's'} wide`;
+  if (lightYears >= MILKY_WAY_LY / 10)
+    return [width, `${rounded(lightYears / MILKY_WAY_LY)} × the width of the Milky Way`];
   if (lightYears >= NEAREST_STAR_LY * 2)
     return [width, `${rounded(lightYears / NEAREST_STAR_LY)} × the way to the nearest star`];
   return [width, `${rounded((lightYears * AU_PER_LY) / NEPTUNE_ACROSS_AU)} × Neptune’s orbit`];

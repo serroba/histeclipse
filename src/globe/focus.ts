@@ -9,6 +9,7 @@
  */
 
 import type { PerspectiveCamera, Quaternion, Vector3 } from 'three';
+import { closeKey } from '../state/slices/display';
 import { DEFAULT_CAMERA, nearestDistance, type Body, type ViewState } from '../state/viewState';
 import { followingPulse } from '../state/slices/sheets';
 import { OMEGA_CENTAURI } from '../astro/blackHoleNames';
@@ -17,7 +18,7 @@ import { BODY_RADIUS } from './bodyRadius';
 export type CraftFocus = `craft:${string}`;
 /** A point a layer holds in space: a constellation's figure in 3D (one at a time), Sagittarius
  * A*, the black hole at the Galaxy's centre, a body beyond the Galaxy gone to (#2036), or the
- * heart of one whose black hole has been pictured, gone to all the way in. */
+ * heart of one whose black hole has been pictured or is modelled, gone to all the way in. */
 export type PointFocus = 'figure' | 'centre' | 'close' | 'heart' | `galactic:${string}`;
 export type Focus = Body | CraftFocus | PointFocus;
 
@@ -47,12 +48,18 @@ export function focusOf(
   return state.close === null ? 'earth' : closeFocus(state.close);
 }
 
-/** The galaxies whose black hole has been pictured: their close-up goes on in to it. */
-const TO_THE_HEART: ReadonlySet<string> = new Set(['m87']);
+/** Those whose close-up goes on in to their black hole: it has been pictured (M87's), or is
+ * modelled (`milkyWay/giants/`). */
+const TO_THE_HEART: ReadonlySet<string> = new Set([
+  'galaxy-m87',
+  'famous-ton-618',
+  'famous-phoenix-a',
+  'famous-holmberg-15a',
+]);
 
 /** What a close-up of `close` centres on: the body, or its heart. */
 export function closeFocus(close: NonNullable<ViewState['close']>): 'close' | 'heart' {
-  return close.kind === 'galaxy' && TO_THE_HEART.has(close.id) ? 'heart' : 'close';
+  return TO_THE_HEART.has(closeKey(close)) ? 'heart' : 'close';
 }
 
 /**

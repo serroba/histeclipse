@@ -298,15 +298,19 @@ function cardActions(
   return actions;
 }
 
-/** `focus` takes the camera to an object, for "Zoom to it"; `quintet`, what else Stephan's
- * Quintet's card shows. */
+/** `focus` takes the camera to an object, for "Zoom to it"; `more`, what else Stephan's Quintet's
+ * card shows, and the way on in to an object's black hole, for its close-up. */
 export function famousSky(
   root: HTMLElement,
   notes: HTMLElement,
   select: Select,
   focus: (item: FamousObject) => void,
   compare: (id: WindId) => void,
-  quintet?: { readonly controls: HTMLElement; readonly sight: HTMLElement },
+  more?: {
+    readonly controls: HTMLElement;
+    readonly sight: HTMLElement;
+    readonly entrance?: (id: string) => HTMLElement | null;
+  },
 ): FamousSky {
   const layer = element('div', { class: 'famous-pins' });
   root.append(layer);
@@ -327,6 +331,7 @@ export function famousSky(
   const key = legend();
   const panel = element('details', { class: 'sky-famous' }, title, choices, card, key);
   notes.append(panel);
+  let inward: HTMLElement | null = null;
   /** The card for a selection, and its grade chips, for its close-up (#2037). */
   function open(current: string | null): HTMLElement | null {
     const item = famousByKey(current);
@@ -334,17 +339,21 @@ export function famousSky(
     title.textContent = item?.name ?? 'Famous objects';
     key.hidden = !!item;
     if (!item) {
+      inward = null;
       card.replaceChildren();
       notes.append(panel);
       return null;
     }
     panel.open = true;
+    inward = more?.entrance?.(item.id) ?? null;
     const actions = cardActions(item, { select, focus, compare });
-    const group = item.id === 'stephans-quintet' ? quintet : undefined;
+    const group = item.id === 'stephans-quintet' ? more : undefined;
     const chips = gradeChips(famousBody(item));
     // First: in its close-up, what is on screen and how it is known matters before the way to it.
     card.replaceChildren(
       ...(group === undefined ? [] : [group.controls]),
+      // Before the chips: a phone's card has room for one of the two.
+      ...(inward === null ? [] : [inward]),
       chips,
       actions,
       famousCard(item, group === undefined ? [] : [group.sight]),
@@ -370,7 +379,8 @@ export function famousSky(
         chips = open(current);
       }
       if (chips?.hidden === closeUp) chips.hidden = !closeUp;
-      if (quintet?.controls.hidden === closeUp) quintet.controls.hidden = !closeUp;
+      if (inward !== null) inward.hidden = !closeUp;
+      if (more?.controls.hidden === closeUp) more.controls.hidden = !closeUp;
     },
   };
 }

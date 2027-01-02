@@ -32,6 +32,11 @@ describe('the story of the way in to M87’s black hole', () => {
       '1,600 × the way to the nearest star',
     ]);
     expect(widthInWords(0.029)).toEqual(['0.029 light-years wide', '31 × Neptune’s orbit']);
+    expect(widthInWords(1)[0]).toBe('1 light-year wide');
+    expect(widthInWords(170_000)).toEqual([
+      '170,000 light-years wide',
+      '1.7 × the width of the Milky Way',
+    ]);
   });
 
   it('stops farther out for the whole galaxy than for any stretch', () => {

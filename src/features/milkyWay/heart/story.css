@@ -46,6 +46,11 @@
   display: none;
 }
 
+/* A giant black hole's model hides what is far behind it, and so the names of it. */
+[data-modelled] :is(.outside-name, .famous-pins, .distant-pins) {
+  visibility: hidden;
+}
+
 .cluster-masses .heart-masses {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 

@@ -26,7 +26,8 @@ export const VERTEX = /* glsl */ `
   }
 `;
 
-const TABLES = /* glsl */ `
+/** How far a ray turns, and how near it is to the hole on its way. */
+export const TABLES = /* glsl */ `
   // How far a ray is turned, by its angle from the way to the hole.
   float turnOf(float psi) {
     float least = critical * ${float(FINEST)};
@@ -40,7 +41,8 @@ const TABLES = /* glsl */ `
 ${pathLookup}
 `;
 
-const THINGS = /* glsl */ `
+/** The disc of gas: its light where a ray meets it. */
+export const GAS = /* glsl */ `
   // The colour of something at a temperature, from 1,000 to 100,000 K.
   vec3 heat(float kelvin) {
     return texture2D(ramp, vec2(clamp((log(kelvin) / log(10.0) - 3.0) / 2.0, 0.0, 1.0), 0.5)).rgb;
@@ -74,6 +76,9 @@ const THINGS = /* glsl */ `
     #endif
     return vec4(lit, thick * edge * smoothstep(0.0, 0.15, light + 0.05 * smoothstep(4.0, 6.0, r)));
   }
+`;
+
+const STAR = /* glsl */ `
   // The star from a place, looking one way: its face, or a point of light where it is too small.
   vec4 starSeen(vec3 from, vec3 way, float pixel) {
     vec3 to = star - from;
@@ -115,7 +120,8 @@ export const FRAGMENT = /* glsl */ `
   uniform float hottest;
   ${STREAM}
   ${TABLES}
-  ${THINGS}
+  ${GAS}
+  ${STAR}
   void over(inout vec3 seen, vec4 front) { seen = front.rgb * front.a + seen * (1.0 - front.a); }
 
   void main() {

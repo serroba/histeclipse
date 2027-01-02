@@ -135,7 +135,7 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
     expect(part(andromeda, 'surface', 'the 3D view')?.sources).toEqual(['esaHubblePictures']);
   });
 
-  it('claims no measured depth for any of them, modelling only those built from pictures', () => {
+  it('claims no measured depth for any, modelling only those built from pictures and the giants', () => {
     for (const body of [...FAMOUS_BODIES, ...NEIGHBOUR_BODIES]) {
       const built = [
         'galaxy-m31',
@@ -143,6 +143,9 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
         'galaxy-m104',
         'galaxy-ngc7320',
         'famous-stephans-quintet',
+        'famous-ton-618',
+        'famous-phoenix-a',
+        'famous-holmberg-15a',
       ].includes(body.id);
       expect(part(body, 'shape')?.grade, body.name).toBe(built ? 'modelled' : 'imagined');
     }

@@ -58,7 +58,7 @@ export const HEAVY_BLACK_HOLES: readonly FamousObject[] = [
       },
     ],
     tryIt:
-      'Pick NGC 1600 from the list, then this one: both black holes were weighed by the motions of the stars round them.',
+      'Zoom to it, then keep zooming, past the stars it was weighed by, in to a model of the black hole. Or pick NGC 1600 from the list: another weighed by the motions of its stars.',
   },
   {
     id: 'ic-1101',
