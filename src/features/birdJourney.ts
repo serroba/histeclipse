@@ -81,7 +81,6 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
 function step(to: BirdStop, label: string, from?: BirdStop) {
   const button = element('button', { type: 'button' }, label);
   button.addEventListener('click', () => {
-    if (to.find === '') button.closest('dialog')?.close();
     followStop(to, from?.find, to.find === '' ? undefined : birdGuide(to.find));
   });
   return button;

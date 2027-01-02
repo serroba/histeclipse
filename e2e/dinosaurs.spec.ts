@@ -1,17 +1,24 @@
 /**
  * Feature: the dinosaurs (#1767). From their first kin to the impact, find by find, marked in deep
  * time where the plates had them and coloured by their lineage, an argued place or claim dashed; a
- * find's card says what its paper says, and what is argued; the figure draws the dinosaur tree, the
+ * find's story says what its paper says, and what is argued; the figure draws the dinosaur tree, the
  * classic split solid and Ornithoscelida dashed.
  */
 
-import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLifeCatalogue,
+  test,
+  readMore,
+} from './support';
 
 test('the dinosaurs mark Eoraptor at Ischigualasto, its place argued, and draw the dinosaur tree with Ornithoscelida dashed @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given deep time 230 million years ago over Ischigualasto as the plates had it, with the dinosaurs on', async () => {
     await page.goto('./?ma=230.25&scale=all&layers=dinosaurs&cam=-45,-34,2.4');
     await globeRendered(page);
@@ -22,17 +29,18 @@ test('the dinosaurs mark Eoraptor at Ischigualasto, its place argued, and draw t
     await expect(eoraptor).toBeAttached();
     await expect(eoraptor).toHaveClass(/is-disputed/);
   });
-  await test.step('When they open it, Then its card gives its lineage and placements in its papers’ words', async () => {
+  await test.step('When they open it, Then its story gives its lineage and placements in its papers’ words', async () => {
     await page.locator('[data-pick="dinosaur:eoraptor"]').dispatchEvent('click');
     await expect(card).toBeVisible();
     await expect(card).toContainText(
       'Early dinosaurs and close kin; its place on the tree is argued',
     );
     await expect(card).toContainText('requiring nine additional steps');
+    await readMore(page);
     await expect(card.getByRole('link', { name: /^Martínez et al\. 2013$/ }).last()).toBeVisible();
   });
   await test.step('And “The dinosaur tree” shows above the slider, Ornithoscelida a dashed second parent', async () => {
-    await page.keyboard.press('Escape');
+    await card.getByRole('button', { name: 'Put away' }).click();
     const figure = page.getByTestId('dinosaur-figure');
     await expect(figure).toBeVisible();
     await expect(figure.getByTestId('dinosaur-key')).toContainText('Ornithoscelida’s tree');
@@ -45,7 +53,7 @@ test('the dinosaurs mark Eoraptor at Ischigualasto, its place argued, and draw t
   expect(problems).toEqual([]);
 });
 
-test('at the end, the dinosaurs mark Tanis, its claim argued, and its card shows its paper’s field jacket', async ({
+test('at the end, the dinosaurs mark Tanis, its claim argued, and its story shows its paper’s field jacket', async ({
   page,
 }) => {
   const problems = collectProblems(page);
@@ -56,9 +64,9 @@ test('at the end, the dinosaurs mark Tanis, its claim argued, and its card shows
   await test.step('Then the Tanis deposit is marked', async () => {
     await expect(page.locator('[data-pick="dinosaur:tanis-event-deposit"]')).toBeAttached();
   });
-  await test.step('When they open it, Then its card says it describes no dinosaur, with the photograph cropped from its paper', async () => {
+  await test.step('When they open it, Then its story says it describes no dinosaur, with the photograph cropped from its paper', async () => {
     await page.locator('[data-pick="dinosaur:tanis-event-deposit"]').dispatchEvent('click');
-    const card = page.getByTestId('marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('It describes no dinosaur fossil');
     await expect(card).toContainText('Editor’s Note');
     await expect(card.locator('img')).toHaveAttribute(

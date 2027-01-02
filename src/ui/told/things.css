@@ -9,6 +9,20 @@
   }
 }
 
+/* What is there stands under each of its first ways on. */
+.thing-story .told-way {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+
+  & span {
+    color: var(--ink-muted);
+    font-size: 12.5px;
+  }
+}
+
 /* It leaves the Globe and Map switch its place, above it. */
 @media (width > 740px) {
   :where([id='app']:has(.earth-projection:not([hidden]))) .sky-notes.thing-notes {
@@ -41,8 +55,8 @@
   align-items: start;
   justify-content: space-between;
   gap: 8px;
-  margin: -12px -13px -2px;
-  padding: 12px 13px 2px;
+  margin: -12px -12px -2px -13px;
+  padding: 12px 12px 2px 13px;
   background: rgb(9 19 34);
 
   & > div {

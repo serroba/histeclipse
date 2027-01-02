@@ -7,11 +7,11 @@
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
 
-test('the apes before Homo mark Lucy, her card with her bones cropped from their paper, and set the finds on their branches @acceptance', async ({
+test('the apes before Homo mark Lucy, her story with her bones cropped from their paper, and set the finds on their branches @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given deep time 3.18 million years ago over the Afar as the plates had it, with the apes on', async () => {
     await page.goto('./?ma=3.18&scale=all&layers=apes&cam=10.9,40.2,2.4');
     await globeRendered(page);
@@ -22,7 +22,7 @@ test('the apes before Homo mark Lucy, her card with her bones cropped from their
     await expect(lucy).toBeAttached();
     await expect(lucy).toHaveClass(/is-walk-climbing/);
   });
-  await test.step('When they open it, Then her card gives how she walked, the other reading, and her picture', async () => {
+  await test.step('When they open it, Then her story gives how she walked, the other reading, and her picture', async () => {
     await page.locator('[data-pick="ape:lucy-hadar"]').dispatchEvent('click');
     await expect(card).toBeVisible();
     await expect(card).toContainText('Upright with climbing: read from arm and leg bone strength');
@@ -30,7 +30,7 @@ test('the apes before Homo mark Lucy, her card with her bones cropped from their
     await expect(card.locator('img')).toHaveAttribute('src', /apes\/lucy\.webp$/);
   });
   await test.step('And “How they walked” shows above the slider, its key the three walks', async () => {
-    await page.keyboard.press('Escape');
+    await card.getByRole('button', { name: 'Put away' }).click();
     const figure = page.getByTestId('ape-figure');
     await expect(figure).toBeVisible();
     await expect(figure.getByTestId('ape-key')).toContainText('Argued, both readings shown');
@@ -40,7 +40,7 @@ test('the apes before Homo mark Lucy, her card with her bones cropped from their
   expect(problems).toEqual([]);
 });
 
-test('at 7 million years ago, the apes mark the TM 266 femur, dashed, its card giving both readings and who holds them', async ({
+test('at 7 million years ago, the apes mark the TM 266 femur, dashed, its story giving both readings and who holds them', async ({
   page,
 }) => {
   const problems = collectProblems(page);
@@ -54,9 +54,9 @@ test('at 7 million years ago, the apes mark the TM 266 femur, dashed, its card g
     await expect(femur).toHaveClass(/is-walk-argued/);
     await expect(femur).toHaveClass(/is-disputed/);
   });
-  await test.step('When they open it, Then its card quotes both readings and says the against side is one group', async () => {
+  await test.step('When they open it, Then its story quotes both readings and says the against side is one group', async () => {
     await page.locator('[data-pick="ape:tm266-femur-ulnae"]').dispatchEvent('click');
-    const card = page.getByTestId('marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('habitual bipedality');
     await expect(card).toContainText('not habitually bipedal');
     await expect(card).toContainText('one research group');

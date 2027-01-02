@@ -117,7 +117,7 @@ export function thingStory(card: MarkerCardContent, before: Before): Story {
       ...cardPicture(card.image),
       ...(asked ? [] : figure),
       ...(card.pictures === undefined ? [] : [thingPictures(card.pictures)]),
-      ...firstWays(steps.slice(0, 2)),
+      ...firstWays(steps.slice(0, 2), true),
       ...folded(card, card.facts.slice(before.inSight), before.open || asked),
       ...waysOn(steps.slice(2), asked),
     ],

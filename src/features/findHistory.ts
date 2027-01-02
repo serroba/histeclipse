@@ -1,69 +1,78 @@
+/**
+ * Going from one of Life's finds to another, and Back: each is a step of history of its own
+ * (`findsTold.ts`), and the corner's story changes with the view.
+ */
+
 import type { Store } from '../state/store';
 import type { ViewState } from '../state/viewState';
 import type { Capabilities } from './feature';
 import type { ViewOpener } from '../explore/open';
+import { element } from '../ui/dom';
+import { citedText } from '../ui/citedText';
 import { crossingQuery, type FindJourney } from './findCrossings';
+import { rememberedFind, type Finds } from './findsTold';
 
-function rememberFind(history: History, pick: string): void {
-  history.replaceState({ ...history.state, storyFind: pick }, '');
-}
-
-/** Keep chart selections on their own history entries, even if the destination never loads. */
+/** A find's story may still be loading, or never load: the question says so, with a way back. */
 function crossFind(
-  history: History,
+  history: Pick<History, 'back'>,
   opener: ViewOpener,
   pick: (key: string) => boolean,
+  finds: Finds,
   journey: FindJourney,
 ): void {
-  rememberFind(history, journey.from.pick);
+  const { to, label, reason } = journey;
+  const back = element('button', { type: 'button' }, 'Return to previous fossil');
+  back.addEventListener(
+    'click',
+    () => {
+      history.back();
+    },
+    { once: true },
+  );
   opener.query((current) => crossingQuery(current, journey));
-  rememberFind(history, journey.to.pick);
-  pick(journey.to.pick);
+  finds.wait(`${to.layer}:${to.pick.slice(to.pick.indexOf(':') + 1)}`, label, [
+    element('p', {}, ...citedText(reason)),
+    back,
+  ]);
+  pick(to.pick);
 }
 
 /** Register after the view has been restored so lazy stories see the right layers and age. */
 export function followFindHistory(
   host: Window,
-  dialog: HTMLDialogElement,
+  finds: Finds,
   pick: (key: string) => boolean,
 ): void {
   host.addEventListener('popstate', (event) => {
-    const state: unknown = event.state;
-    if (
-      typeof state !== 'object' ||
-      state === null ||
-      !('storyFind' in state) ||
-      typeof state.storyFind !== 'string'
-    ) {
-      if (dialog.open) dialog.close();
+    const find = rememberedFind(event.state);
+    if (find === null) {
+      finds.leave();
+      pick('');
       return;
     }
-    // A cached find consumes this flag synchronously when it replaces the reader.
-    // If it cannot be restored immediately, release the old modal and its stale evidence.
-    if (dialog.open) dialog.setAttribute('data-restoring-find', '');
-    pick(state.storyFind.replace(':', ':chart:'));
-    if (dialog.hasAttribute('data-restoring-find')) {
-      dialog.removeAttribute('data-restoring-find');
-      dialog.close();
-    }
+    finds.restore(find);
+    // A story already loaded tells of its find at once, in the same corner.
+    pick(find.pick.replace(':', ':chart:'));
   });
 }
 
 export function findRoutes(
-  history: History,
+  history: Pick<History, 'back'>,
   store: Store<ViewState>,
   opener: ViewOpener,
-  select: (key: string) => boolean,
+  finds: Finds,
+  pick: (key: string) => boolean,
 ): Pick<Capabilities['cards'], 'branch' | 'cross'> {
   return {
-    branch(pick, group, pbdb) {
+    branch(_pick, group, pbdb) {
       const { ma } = store.get();
       if (ma === null || ma > 540) return;
-      rememberFind(history, pick);
+      // The find stays with the view being left, and Back tells of it again.
       store.set((state) => ({ ...state, lineages: { group, pick: pbdb, at: ma } }));
+      finds.leave();
     },
     cross(journey) {
-      crossFind(history, opener, select, journey);
+      crossFind(history, opener, pick, finds, journey);
     },
   };
 }

@@ -1,19 +1,26 @@
 /**
  * Feature: Back to the water (#1753). Four-limbed animals that returned to the sea, find by find,
  * marked in deep time where the plates had them and coloured by how far back to the sea each went;
- * a find's card says what its paper says, and what is argued.
+ * a find's story says what its paper says, and what is argued.
  */
 
-import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLifeCatalogue,
+  test,
+  readMore,
+} from './support';
 import { stubWikimedia } from './wikimedia';
 
 test.beforeEach(({ page }) => stubWikimedia(page));
 
-test('the Back to the water layer marks Maiacetus, and its card quotes the paper @acceptance', async ({
+test('the Back to the water layer marks Maiacetus, and its story quotes the paper @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given deep time 47.5 million years ago over Maiacetus’s shore as the plates had it, with Back to the water on', async () => {
     await page.goto('./?ma=47.5&scale=all&layers=seaReturns&cam=10,65,2.4');
     await globeRendered(page);
@@ -22,15 +29,16 @@ test('the Back to the water layer marks Maiacetus, and its card quotes the paper
     await expect(page.getByTestId('globe')).not.toHaveAttribute('data-sea-returns', 'off');
     await expect(page.locator('[data-pick="seareturn:maiacetus"]')).toBeAttached();
   });
-  await test.step('When they open it, Then its card gives its stage and its foetus in its paper’s words', async () => {
+  await test.step('When they open it, Then its story gives its stage and its foetus in its paper’s words', async () => {
     await page.locator('[data-pick="seareturn:maiacetus"]').click({ force: true });
     await expect(card).toBeVisible();
     await expect(card).toContainText('Legs, and swam with them');
     await expect(card).toContainText('near-term fetus');
+    await readMore(page);
     await expect(card.getByRole('link', { name: /^Gingerich .+ 2009$/ }).last()).toBeVisible();
   });
   await test.step('And “Returns to the sea” shows above the slider, its key, its rows and its stages', async () => {
-    await page.keyboard.press('Escape');
+    await card.getByRole('button', { name: 'Put away' }).click();
     const figure = page.getByTestId('sea-return-figure');
     await expect(figure).toBeVisible();
     await expect(figure.getByTestId('sea-return-key')).toContainText(

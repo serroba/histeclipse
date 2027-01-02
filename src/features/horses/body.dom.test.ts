@@ -8,6 +8,7 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
 import { mountReefs } from '../reefs/body';
 import { mountHorses } from './body';
+import { fakeFinds } from '../finds.fixture';
 
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
 const on: ViewState = {
@@ -29,7 +30,7 @@ function fakeContext(chartSlot = document.createElement('div')) {
       Promise.resolve(new Response(JSON.stringify(url.endsWith('reefs.json') ? reefSites : sites))),
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify: vi.fn(),
-    cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    cards: { finds: fakeFinds(cards), open: () => true },
     anchors: { open: vi.fn() },
     refresh,
   } as unknown as FeatureContext<Capability>;

@@ -1,5 +1,6 @@
 import type { RelatedStep } from '../ui/markerCard';
 import type { Layer } from '../layers/layers';
+import { AT_FIND } from './findsTold';
 
 interface Stop {
   layer: Layer;
@@ -323,6 +324,9 @@ export interface FindJourney {
   from: Stop;
   to: Stop;
   ma: number;
+  /** The question followed, and why it leads there. */
+  label: string;
+  reason: string;
 }
 
 export function findQuestions(
@@ -349,10 +353,9 @@ export function findQuestions(
     return [
       {
         label,
-        evidenceLayer: to.layer,
         explain: `${reason} ${to.story} · ${when} ${String(ma)} Ma.`,
         run: () => {
-          go({ from, to, ma });
+          go({ from, to, ma, label, reason });
         },
       },
     ];
@@ -368,6 +371,6 @@ export function crossingQuery(current: string, { from, to, ma }: FindJourney): s
   params.set('layers', [...other, to.layer].join(','));
   params.set('ma', String(ma));
   if (previous !== ma) params.delete('dw');
-  params.set('cam', to.centre + ',2.4');
+  params.set('cam', `${to.centre},${String(AT_FIND)}`);
   return params.toString();
 }

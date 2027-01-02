@@ -7,6 +7,7 @@ import type { RecordPin } from '../../atlas/world';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
 import { mountFeathers } from './body';
+import { fakeFinds } from '../finds.fixture';
 
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
 const on: ViewState = { ...off, layers: withLayer(off.layers, 'feathers', true), ma: 150 };
@@ -15,6 +16,7 @@ const JD = 2451545;
 function fakeContext(options: { failing?: boolean } = {}) {
   const drawn: unknown[] = [];
   const cards: MarkerCardContent[] = [];
+  const read: MarkerCardContent[] = [];
   const refresh = vi.fn();
   const opened: unknown[] = [];
   const chartSlot = document.createElement('div');
@@ -34,11 +36,16 @@ function fakeContext(options: { failing?: boolean } = {}) {
         : Promise.resolve(new Response(JSON.stringify(sites))),
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify: vi.fn(),
-    cards: { atlas, show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    cards: {
+      atlas,
+      finds: fakeFinds(cards),
+      // The fossil explorer's own reader.
+      show: (card: MarkerCardContent) => read.push(card),
+    },
     anchors: { open: (anchor: unknown) => opened.push(anchor) },
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { atlas, records: () => records, context, drawn, cards, refresh, chartSlot, opened };
+  return { atlas, records: () => records, context, drawn, cards, read, refresh, chartSlot, opened };
 }
 
 const marked = (drawn: readonly unknown[]) =>
@@ -76,6 +83,9 @@ describe('the feathered animals, the feature’s body', () => {
     const records = fake.records();
     const berlin = records.find((pin) => pin.id === 'feathers:archaeopteryx-berlin');
     berlin?.inspect();
+    expect(fake.read.at(-1)?.title).toContain('Berlin');
+    expect(fake.cards).toEqual([]);
+    shown.pick?.('archaeopteryx-berlin');
     expect(fake.cards.at(-1)?.title).toContain('Berlin');
     expect(fake.atlas.select).toHaveBeenCalledWith('feathers:archaeopteryx-berlin');
   });
@@ -170,12 +180,10 @@ describe('the feathered animals, the feature’s body', () => {
     shown.show?.(on, JD);
     expect(shown.said?.()).toBe('Could not load the feathered finds’ places.');
     expect(shown.load?.()).toMatchObject({ state: 'failed' });
-    const guide = document.createElement('nav');
-    guide.className = 'bird-guide';
-    guide.dataset['stop'] = 'feathers:archaeopteryx-berlin';
     const notice = document.createElement('p');
     notice.className = 'journey-loading';
-    document.body.append(guide, notice);
+    notice.dataset['layer'] = 'feathers';
+    document.body.append(notice);
     try {
       shown.show?.(on, JD);
       expect(notice.textContent).toBe(shown.said?.());
@@ -183,7 +191,6 @@ describe('the feathered animals, the feature’s body', () => {
       shown.show?.(on, JD);
       expect(notice.firstChild).toBe(text);
     } finally {
-      guide.remove();
       notice.remove();
     }
   });

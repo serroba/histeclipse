@@ -1,4 +1,4 @@
-import { expect, globeRendered, test } from './support';
+import { expect, globeRendered, readMore, test } from './support';
 import { stubWikimedia } from './wikimedia';
 
 test.beforeEach(({ page }) => stubWikimedia(page));
@@ -13,13 +13,15 @@ test('Follow Archaeopteryx across specimens and retrace both questions @mobile @
     .getByTestId('feather-figure')
     .locator('[data-find="archaeopteryx-berlin"]')
     .press('Enter');
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await expect(card).toContainText('three other Archaeopteryx specimens');
   await card.getByRole('button', { name: /Could Archaeopteryx/ }).click();
   await expect(card).toContainText('wing bones built for flapping');
   await expect(page).toHaveURL(/ma=147\.1/);
+  await readMore(page);
   await expect(card.getByRole('link', { name: /Voeten/ }).first()).toBeVisible();
   await card.getByRole('button', { name: /Who left/ }).click();
+  await readMore(page);
   await expect(card.getByRole('link', { name: /Kaye/ }).first()).toBeVisible();
   await expect(card.getByRole('link', { name: /Carney/ }).first()).toBeVisible();
   await page.goBack();
@@ -50,17 +52,21 @@ test('Compare limbs across ages and return to the original cursor @mobile', asyn
   } else {
     await dot.press('Enter');
   }
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await expect(card).toContainText('Go to 49 Ma');
   await card.getByRole('button', { name: /How did an early whale/ }).click();
   await expect(card).toContainText('Ambulocetus, the walking');
   await expect(card).toContainText('Go to 361.1 Ma');
   await page.goBack();
-  await expect(page).toHaveURL(/ma=370/);
+  // The tap took the view to the find's own age: Back undoes that too.
+  await expect(page).toHaveURL(/ma=361\.1/);
   await expect(card).toContainText('Eight digits');
+  await page.goBack();
+  await expect(page).toHaveURL(/ma=370/);
+  await expect(card).toBeHidden();
 });
 
-test('The reader restores the feather evidence when wing data is unavailable @mobile', async ({
+test('The corner tells of the feathers again when wing data is unavailable @mobile', async ({
   page,
 }) => {
   await page.route('**/data/flight.json', (route) =>
@@ -72,7 +78,7 @@ test('The reader restores the feather evidence when wing data is unavailable @mo
     .getByTestId('feather-figure')
     .locator('[data-find="archaeopteryx-berlin"]')
     .press('Enter');
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const failed = page.waitForResponse('**/data/flight.json');
   await card.getByRole('button', { name: /Could Archaeopteryx/ }).click();
   await failed;
@@ -92,10 +98,11 @@ test('A landing elsewhere in the Tithonian keeps the cursor and a way back @mobi
     .getByTestId('feather-figure')
     .locator('[data-find="archaeopteryx-berlin"]')
     .press('Enter');
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await card.getByRole('button', { name: /Meanwhile in France/ }).click();
   await expect(card).toContainText('Crayssac: a pterosaur lands');
   await expect(page).toHaveURL(/ma=147\.1/);
+  await readMore(page);
   await expect(card.getByRole('link', { name: /Mazin/ }).first()).toBeVisible();
   await page.goBack();
   await expect(card).toContainText('Berlin specimen');
@@ -107,7 +114,7 @@ test('A dated visit to Blue Beach and Back within the same story @mobile @accept
   await page.goto('./?ma=361.1&scale=all&layers=tetrapods');
   await globeRendered(page);
   await page.getByTestId('tetrapod-figure').locator('[data-find="acanthostega"]').press('Enter');
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await expect(card).toContainText('Go to 352.8 Ma');
   await card.getByRole('button', { name: /What survives in Romer/ }).click();
   await expect(card).toContainText('Limb bones, but no digits counted');
@@ -124,20 +131,16 @@ test('follow the impact boundary into Hell Creek and resume the bird journey @mo
   await page.goto('./?ma=66&scale=all&layers=dinosaurs&projection=map');
   await globeRendered(page);
   await page.getByTestId('dinosaur-figure').locator('[data-find="tanis-spring"]').press('Enter');
-  const card = page.getByTestId('marker-card');
-  const follow = async (name: RegExp) => {
-    await card.getByRole('button', { name: 'Related', exact: true }).click();
-    await card.getByRole('button', { name }).click();
-  };
+  const card = page.getByTestId('thing');
+  const follow = (name: RegExp) => card.getByRole('button', { name }).click();
   await expect(card).toContainText('4 of 6');
-  await card.getByRole('button', { name: 'Expand evidence' }).click();
-  await card.evaluate((dialog) => {
-    dialog.addEventListener('close', () => {
-      dialog.setAttribute('data-closed', 'yes');
-    });
+  // The corner stays as it is from one find to the next, and nothing opens over the view.
+  await card.evaluate((corner) => {
+    corner.setAttribute('data-first', 'yes');
   });
   await follow(/How close to the impact/);
   await expect(card).toContainText('A horn 13 cm');
+  await readMore(page);
   await expect(card.getByRole('link', { name: /Lyson/ }).first()).toBeVisible();
   await expect(page).toHaveURL(/ma=66(&|$)/);
   await follow(/whole skull/);
@@ -146,15 +149,14 @@ test('follow the impact boundary into Hell Creek and resume the bird journey @mo
   await follow(/A young dinosaur/);
   await expect(card).toContainText('Growing up Tyrannosaurus');
   await expect(card).toContainText('Nanotyrannus');
-  await expect(card).not.toHaveAttribute('data-closed', 'yes');
-  await expect(card.getByRole('button', { name: 'Collapse' })).toBeVisible();
+  await expect(card).toHaveAttribute('data-first', 'yes');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(card.getByRole('heading', { name: 'Growing up Tyrannosaurus' })).toBeFocused();
   await expect(page).toHaveURL(/projection=map/);
   await expect(page).toHaveURL(/ma=69\.1/);
   await page.goBack();
   await expect(card).toContainText('Triceratops through');
-  await expect(card).not.toHaveAttribute('data-closed', 'yes');
-  await expect(card.getByRole('button', { name: 'Collapse' })).toBeVisible();
+  await expect(card).toHaveAttribute('data-first', 'yes');
   await follow(/How late do horned/);
   await follow(/season of the impact/);
   await expect(card).toContainText('4 of 6');
@@ -162,7 +164,9 @@ test('follow the impact boundary into Hell Creek and resume the bird journey @mo
   await expect(card.getByRole('button', { name: /Look for birds/ })).toBeVisible();
 });
 
-test('closing while a related fossil loads prevents a late reopening @mobile', async ({ page }) => {
+test('putting a find away while a related fossil loads prevents a late reopening @mobile', async ({
+  page,
+}) => {
   test.slow();
   let release: () => void = () => undefined;
   const gate = new Promise<void>((resolve) => {
@@ -174,7 +178,7 @@ test('closing while a related fossil loads prevents a late reopening @mobile', a
   });
   await page.goto('./?ma=147.1&scale=all&layers=feathers');
   await globeRendered(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await page
     .getByTestId('feather-figure')
     .locator('[data-find="archaeopteryx-berlin"]')
@@ -183,7 +187,7 @@ test('closing while a related fossil loads prevents a late reopening @mobile', a
     await card.getByRole('button', { name: /Could Archaeopteryx/ }).click();
     await expect(card.getByRole('status')).toContainText('Loading evidence');
     await expect(card).toContainText('three other Archaeopteryx specimens');
-    await card.getByRole('button', { name: 'Resume' }).click();
+    await card.getByRole('button', { name: 'Put away' }).click();
     await expect(card).toBeHidden();
   } finally {
     release();

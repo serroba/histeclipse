@@ -1,6 +1,6 @@
 # Stories of finds and their pictures
 
-A story of finds (the feathered animals, the flowering plants, the trees) marks each find on the globe at its moment, and opens a card for it. Every story is built on the same kit, `src/features/findStory.ts`, and keeps the same rules for its pictures (#1689). The compiler enforces most of them, and `src/features/findFigures.rules.test.ts` checks the rest, for every story, including the ones still to come.
+A story of finds (the feathered animals, the flowering plants, the trees) marks each find on the globe at its moment. A tap flies to where and when it lay, and the corner of the view tells of it. Nothing opens over the globe. Every story is built on the same kit, `src/features/findStory.ts`, and keeps the same rules for its pictures (#1689). The compiler enforces most of them, and `src/features/findFigures.rules.test.ts` checks the rest, for every story, including the ones still to come.
 
 ## Retracing a Life journey
 
@@ -51,7 +51,7 @@ These are checks a reviewer can repeat on phone and desktop. The browser scenari
 
    A find with no entry, or an entry for a find that does not exist, does not compile. A story whose ids are plain `string` is refused, because `StoryFigures<string>` is `never`.
 
-3. **Pass them to the kit:** `mountFindStory(context, { figures: MY_FIGURES, … })`. The kit puts each find's picture on every card it opens, so the story's card code doesn't handle pictures.
+3. **Pass them to the kit:** `mountFindStory(context, { figures: MY_FIGURES, … })`. The kit adds each find's picture to what is told of it, so the story's own code doesn't handle pictures.
 
 ## Choosing a picture
 

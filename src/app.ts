@@ -3,6 +3,7 @@ import { mountInterior } from './features/interior';
 import { mountExoplanets } from './features/exoplanets';
 import { mountJourney } from './features/lifeJourney';
 import { findRoutes, followFindHistory } from './features/findHistory';
+import { mountFinds } from './features/findsTold';
 import { retryingFetch } from './util/fetchJson';
 import { startupCatalogues } from './data/startupCatalogues';
 import { createDatingCard } from './ui/datingCard';
@@ -493,12 +494,15 @@ export async function startApp(root: HTMLElement): Promise<void> {
   };
   // What a feature may ask for by name (#909): each is lent only those in its `needs`.
   const earth = earthSurface(globeContainer, globe);
+  const pick = (key: string): boolean => features.pick(key);
+  const finds = mountFinds({ host: window, store, step, globe, tell, features: FEATURES, pick });
   const capabilities: AppCapabilities = {
     cards: {
       show: markerCard.show,
       evidence: explore.evidence,
       unfold: treeOfLife.unfold,
-      ...findRoutes(window.history, store, opener, (key) => features.pick(key)),
+      finds,
+      ...findRoutes(window.history, store, opener, finds, pick),
       open: () => markerCard.dialog.open,
       tell,
       atlas: mountAtlas(store, deepTime, earth, base),
@@ -685,7 +689,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   store.subscribe((state, previous) => {
     drawAll(drawn, state, previous);
   });
-  mountJourney(store, opener, FEATURES, features.pick, markerCard);
+  mountJourney(store, opener, FEATURES, features.pick, finds);
   const drawStart = performance.now();
   drawAll(drawn, store.get(), null);
   performance.measure('viewer.draw', { start: drawStart });
@@ -723,5 +727,5 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   followHistory({ window, store, sync, globe });
   records.followLinks();
-  followFindHistory(window, markerCard.dialog, features.pick);
+  followFindHistory(window, finds, features.pick);
 }

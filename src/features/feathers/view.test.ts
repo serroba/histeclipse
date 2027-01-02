@@ -87,14 +87,15 @@ describe('the feathered animals’ view', () => {
     const card = withFigure(featherCard(found, site), FEATHER_FIGURES.caihong, '/');
     expect(card.title).toBe('Caihong juji');
     expect(card.facts.map(([label]) => label)).toEqual([
+      // What it shows leads its story in the corner.
+      'Feathers',
       'Branch',
       'Specimen',
       'When',
-      'Feathers',
       'Colour',
       'Place',
     ]);
-    expect(card.facts[3]?.[1]).toMatch(/^Asymmetric vanes \(stage V\)\. “Anterior/);
+    expect(card.facts[0]?.[1]).toMatch(/^Asymmetric vanes \(stage V\)\. “Anterior/);
     expect(card.facts.at(-1)).toEqual(['Place', 'Gangou, Qinglong, Hebei, China']);
     expect(card.links.map((link) => link.label)).toEqual([
       'The picture on Wikimedia Commons',

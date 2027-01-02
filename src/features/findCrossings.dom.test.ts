@@ -2,6 +2,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { crossingQuery, findQuestions, type FindJourney } from './findCrossings';
 import { findRoutes, followFindHistory } from './findHistory';
+import { mountFinds } from './findsTold';
+import { fakeFinds } from './finds.fixture';
 import { viewOpener } from '../explore/open';
 import { createStore } from '../state/store';
 import { defaultViewState, type ViewState } from '../state/viewState';
@@ -63,12 +65,10 @@ describe('Questions between stories', () => {
       journeys.set(journey.to.layer, new URLSearchParams(crossingQuery(original, journey)));
     });
     for (const q of questions) q.run();
-    expect(questions.find((q) => q.evidenceLayer === 'reefs')?.explain).toContain(
-      'Stay at 251.9 Ma',
-    );
+    expect(questions.find((q) => q.label.includes('reef'))?.explain).toContain('Stay at 251.9 Ma');
     expect(journeys.get('reefs')?.get('dw')).toBe('253,251');
     expect(journeys.get('reefs')?.get('layers')).toBe('temperature,reefs');
-    expect(questions.find((q) => q.evidenceLayer === 'trees')?.explain).toContain('Go to 252 Ma');
+    expect(questions.find((q) => q.label.includes('forest'))?.explain).toContain('Go to 252 Ma');
     expect(journeys.get('trees')?.has('dw')).toBe(false);
     expect(journeys.get('trees')?.get('ma')).toBe('252');
   });
@@ -121,19 +121,33 @@ describe('Questions between stories', () => {
     });
     const pick = vi.fn(() => false);
     followHistory({ window, store, sync, globe });
-    const dialog = document.createElement('dialog');
-    dialog.close = vi.fn();
-    followFindHistory(window, dialog, pick);
+    const tell = vi.fn();
+    const finds = mountFinds({
+      host: window,
+      store,
+      step: vi.fn(),
+      globe,
+      tell,
+      features: [
+        { id: 'feathers', picks: 'feather' },
+        { id: 'flight', picks: 'flight' },
+      ],
+      pick,
+    });
+    followFindHistory(window, finds, pick);
     for (const state of [null, 42, {}, { storyFind: false }]) {
       window.dispatchEvent(new PopStateEvent('popstate', { state }));
     }
-    expect(pick).not.toHaveBeenCalled();
+    expect(tell).not.toHaveBeenCalled();
+    finds.tell('feathers:archaeopteryx-berlin', { title: 'Berlin', facts: [], links: [] });
     const [q] = findQuestions('feathers', 'archaeopteryx-berlin', 147.1, (j) => {
-      findRoutes(history, store, opener, pick).cross?.(j);
+      findRoutes(history, store, opener, finds, pick).cross?.(j);
     });
     expect(q?.explain).toContain('Stay at 147.1 Ma');
     q?.run();
     expect(pick).toHaveBeenCalledWith('flight:archaeopteryx-flight');
+    expect(finds.told()).toBe('flight:archaeopteryx-flight');
+    expect(history.state).toMatchObject({ storyFind: 'flight:archaeopteryx-flight' });
     expect(store.get().layers).toEqual(new Set(['impacts', 'flight']));
     expect(store.get().ma).toBe(147.1);
     history.back();
@@ -141,6 +155,9 @@ describe('Questions between stories', () => {
       expect(pick).toHaveBeenCalledWith('feather:chart:archaeopteryx-berlin');
     });
     expect(store.get().layers).toEqual(new Set(['feathers', 'impacts']));
+    // Its name is said while its story is fetched again.
+    expect(finds.told()).toBe('feathers:archaeopteryx-berlin');
+    expect(tell.mock.lastCall?.[1]).toMatchObject({ card: { title: 'Berlin' } });
     sync.dispose();
   });
 });
@@ -156,7 +173,7 @@ it('does not carry an old time window into the whale story', () => {
   question?.run();
 });
 
-it('remembers the source find only when its age can be shown on the tree', () => {
+it('leaves a find for its branch only when its age can be shown on the tree', () => {
   const store = createStore<ViewState>(defaultViewState(new Date()));
   const opener = viewOpener({
     store,
@@ -164,31 +181,50 @@ it('remembers the source find only when its age can be shown on the tree', () =>
     globe: { setCamera: vi.fn() },
     deepTime: { stopPlay: vi.fn() },
   });
-  const replaceState = vi.fn();
-  const routes = findRoutes({ replaceState } as unknown as History, store, opener, vi.fn());
+  const finds = fakeFinds([]);
+  const routes = findRoutes({ back: vi.fn() }, store, opener, finds, vi.fn());
+  const card = { title: 'Rex', facts: [], links: [] };
   for (const ma of [null, 541, 70]) {
     store.set((s) => ({ ...s, ma }));
+    finds.tell('dinosaurs:rex', card);
     routes.branch?.('dinosaur:rex', 'dinosaurs', 38613);
     expect(store.get().lineages).toEqual(
       ma === 70 ? { group: 'dinosaurs', pick: 38613, at: 70 } : null,
     );
+    expect(finds.told()).toBe(ma === 70 ? null : 'dinosaurs:rex');
   }
-  expect(replaceState).toHaveBeenCalledExactlyOnceWith({ storyFind: 'dinosaur:rex' }, '');
 });
 
-it('releases a stale modal when history points to a find which cannot open immediately', () => {
+it('says which find Back is on its way to, and puts it away on an entry with none', () => {
   const host = new Window();
-  const dialog = host.document.createElement('dialog');
-  host.document.body.append(dialog);
   const pick = vi.fn(() => false);
-  followFindHistory(host, dialog, pick);
-  dialog.showModal();
-  host.dispatchEvent(new PopStateEvent('popstate', { state: { storyFind: 'flight:missing' } }));
-  expect(pick).toHaveBeenCalledWith('flight:chart:missing');
-  expect(dialog.open).toBe(false);
-  expect(dialog.hasAttribute('data-restoring-find')).toBe(false);
-  dialog.showModal();
+  const finds = fakeFinds([]);
+  const leave = vi.spyOn(finds, 'leave');
+  followFindHistory(host, finds, pick);
+  const state = { storyFind: 'flight:missing', storyTitle: 'Wings' };
+  host.dispatchEvent(new PopStateEvent('popstate', { state }));
+  expect(finds.restore).toHaveBeenCalledWith({ pick: 'flight:missing', title: 'Wings' });
+  expect(pick).toHaveBeenLastCalledWith('flight:chart:missing');
+  expect(leave).not.toHaveBeenCalled();
   host.dispatchEvent(new PopStateEvent('popstate', { state: null }));
-  expect(dialog.open).toBe(false);
-  dialog.remove();
+  expect(leave).toHaveBeenCalledOnce();
+  expect(pick).toHaveBeenLastCalledWith('');
+});
+
+it('gives the way back while the next find is on its way', () => {
+  const back = vi.fn();
+  const finds = fakeFinds([]);
+  const opener = { query: vi.fn() } as unknown as Parameters<typeof findRoutes>[2];
+  const store = createStore<ViewState>(defaultViewState(new Date()));
+  const [question] = findQuestions('feathers', 'archaeopteryx-berlin', 147.1, (journey) => {
+    findRoutes({ back }, store, opener, finds, vi.fn()).cross?.(journey);
+  });
+  question?.run();
+  const guide = vi.mocked(finds.wait).mock.lastCall?.[2] ?? [];
+  expect(guide[0]?.textContent).not.toBe('');
+  const button = guide[1];
+  expect(button?.textContent).toBe('Return to previous fossil');
+  button?.click();
+  button?.click();
+  expect(back).toHaveBeenCalledOnce();
 });

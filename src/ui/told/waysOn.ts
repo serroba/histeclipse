@@ -17,10 +17,22 @@ function go({ label, run }: Pick<RelatedStep, 'label' | 'run'>, className?: stri
   return button;
 }
 
-/** The ways most readers take, side by side. */
-export function firstWays(steps: readonly RelatedStep[]): HTMLElement[] {
+/** A way with what is there under it, if it says so. */
+function explained(step: RelatedStep): HTMLElement {
+  if (step.explain === '') return go(step);
+  return element(
+    'div',
+    { class: 'told-way' },
+    go(step),
+    element('span', {}, ...citedText(step.explain)),
+  );
+}
+
+/** The ways most readers take, side by side: what is there stands under each if they are `told`. */
+export function firstWays(steps: readonly RelatedStep[], told = false): HTMLElement[] {
   if (steps.length === 0) return [];
-  return [element('div', { class: 'sky-actions' }, ...steps.map((step) => go(step)))];
+  const way = told ? explained : go;
+  return [element('div', { class: 'sky-actions' }, ...steps.map((step) => way(step)))];
 }
 
 /** The others, folded away under `Where next?`, unless they are `open`. */
