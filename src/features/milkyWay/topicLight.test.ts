@@ -2,15 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { MILKY_WAY_DISTANCE } from '../../state/viewState';
 import { galaxyNames } from './galaxyPlacement';
-import {
-  haloShown,
-  knownAt,
-  namedUnder,
-  starlight,
-  topicAt,
-  WHOLE_FROM,
-  type TopicShown,
-} from './topicLight';
+import { knownAt, namedUnder, starlight, topicAt, WHOLE_FROM, type TopicShown } from './topicLight';
 
 const named = (topic: TopicShown | null) =>
   galaxyNames(0, true)
@@ -52,14 +44,6 @@ describe('one kind of thing at a time in the Galaxy (#2322)', () => {
     expect(starlight('nebulae').arms).toBeLessThan(1);
     expect(starlight('arms').old).toBeLessThan(1);
     expect(starlight('arms').arms).toBe(1);
-  });
-
-  it('rings the stars with planets only while Planets is open, or on a wide screen', () => {
-    expect(haloShown('planets')).toBe(true);
-    for (const topic of ['rest', 'arms', 'nebulae', 'black-holes'] as const)
-      expect(haloShown(topic)).toBe(false);
-    // A wide screen has no row of topics: every kind is marked at once.
-    expect(haloShown(null)).toBe(true);
   });
 
   it('by how we know it, leaves the other kinds’ colours to their own topics (#2339)', () => {

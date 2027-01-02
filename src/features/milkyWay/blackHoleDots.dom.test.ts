@@ -13,7 +13,7 @@ import data from '../../../public/data/black-holes.json' with { type: 'json' };
 import type { BlackHole } from '../../data/blackHoles';
 import type { LayerHost } from '../../globe/layerHost';
 import { blackHoleDots, namedFrom, type BlackHoleDotsInput } from './blackHoleDots';
-import { ringSizes } from './blackHoleRings';
+import { onBlackHole, ringSizes } from './blackHoleRings';
 import { GLINT } from './topicMarks';
 
 // The rule chooses names a few times a second at most (`nameBoard.ts`): here every frame is late
@@ -79,7 +79,7 @@ function mounted() {
     canvas.dispatchEvent(new MouseEvent('pointerdown', at));
     canvas.dispatchEvent(new MouseEvent('click', at));
   };
-  return { layer, group, names, from, tap, want, pick, holdPoint, camera };
+  return { layer, group, names, from, tap, want, pick, holdPoint, camera, container };
 }
 
 /** Where the scene has a black hole, as the layer holds it when picked. */
@@ -260,6 +260,26 @@ describe('the black holes’ rings in the Galaxy', () => {
     from(2e14);
     tap(x + 5, y);
     expect(pick).toHaveBeenCalledWith('bw-circini');
+  });
+
+  it('says where its marks are, for what else is marked to keep off them, and not as glints', () => {
+    const { layer, from, camera, container } = mounted();
+    const on = () => {
+      const at = sceneOf('bw-circini').project(camera);
+      return onBlackHole(container, (at.x + 1) * 400, (1 - at.y) * 400, 0);
+    };
+    layer.update(seen);
+    from(2e14);
+    expect(on()).toBe(true);
+    layer.update({ ...seen, topic: 'rest' });
+    from(2e14);
+    expect(on()).toBe(false);
+    layer.update(seen);
+    from(2e14);
+    expect(on()).toBe(true);
+    // In deep time they are not drawn.
+    layer.update({ ...seen, ma: 100 });
+    expect(on()).toBe(false);
   });
 
   it('holds the one picked for the camera to turn round', () => {

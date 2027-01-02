@@ -205,12 +205,12 @@ export interface DrawerTopic {
   readonly rows: (() => RowGroup[]) | null;
 }
 
-// The thick rings and the Sun’s fine outline share the sky with the stars themselves.
+// A black hole's mark and a star's orbit differ by shape, and the black holes' kinds by colour.
 // In the neighbourhood, use the same swatches as the lists and name each colour too.
 const NEARBY_KEY: DrawerTopic['key'] = [
-  { kind: 'quiet', text: 'Blue ring · Quiet black hole with a star' },
-  { kind: 'xray', text: 'Orange ring · Feeding black hole (X-rays)' },
-  { kind: 'lone', text: 'Pink ring · Lone black hole' },
+  { kind: 'quiet', text: 'Blue · Quiet black hole with a star' },
+  { kind: 'xray', text: 'Orange · Feeding black hole (X-rays)' },
+  { kind: 'lone', text: 'Pink · Lone black hole' },
   { kind: 'sun-ring', text: 'Thin gold ring · Our Sun' },
   { kind: 'planets', text: 'Orbit with a dot · Star with reported planets' },
   { kind: 'star-dots', text: 'Star colours · Blue is hotter than orange.' },

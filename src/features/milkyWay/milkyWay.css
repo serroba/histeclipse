@@ -204,12 +204,13 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  opacity: calc(0.5 + 0.4 * var(--focus, 1));
+  opacity: calc(0.35 + 0.25 * var(--focus, 1));
 }
 
-/* At rest on a phone nothing is ringed (#2338): a star is its own colour and light. */
-.host-stars.at-rest .host-star:not(:hover, :focus-visible)::before {
-  visibility: hidden;
+/* At rest the marks are quiet, and the stars' own colour and light lead (#2338). */
+.host-stars.is-open .host-star::before,
+.host-star:is(:hover, :focus-visible)::before {
+  opacity: calc(0.5 + 0.4 * var(--focus, 1));
 }
 
 .host-star span {

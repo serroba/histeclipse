@@ -166,6 +166,13 @@
   flex: none;
 }
 
+/* A black hole's mark is wider than the rest: beside one, their words still line up. */
+.galaxy-drawer-key:has([data-kind='quiet'])
+  :is([data-kind='sun-ring'], [data-kind='planets'], [data-kind='star-dots'])
+  > .galaxy-row-mark {
+  margin-inline: 4px;
+}
+
 .galaxy-drawer-said {
   margin: 0 0 4px;
   color: #c7d0e6;
@@ -310,21 +317,15 @@
 [data-nearby]:is([data-topic='black-holes'], [data-topic='planets'])::before {
   display: inline-block;
   box-sizing: border-box;
-  width: 14px;
   height: 14px;
   margin-right: 5px;
   vertical-align: -2px;
-  border-radius: 50%;
   content: '';
 }
 
-[data-topic='black-holes'][data-nearby]::before {
-  border: 2px solid #59d8ff;
-  margin-right: 16px;
-  background: #091020;
-  box-shadow:
-    11px 0 0 -2px #091020,
-    11px 0 #ff9350;
+[data-topic='planets'][data-nearby]::before {
+  width: 14px;
+  border-radius: 50%;
 }
 
 :is(.galaxy-topic-row, .galaxy-panel-topics) [data-nearby][aria-pressed='true'] {
@@ -365,12 +366,8 @@
     margin: -2px 0;
   }
 
-  .galaxy-topic-row [data-topic='planets'][data-nearby]::before {
+  .galaxy-topic-row [data-nearby]::before {
     margin-right: 0;
-  }
-
-  .galaxy-topic-row [data-topic='black-holes'][data-nearby]::before {
-    margin-right: 11px;
   }
 }
 

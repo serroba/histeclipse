@@ -45,7 +45,7 @@ import { chartStars, starFile } from './starFile';
 import { groupNumber } from './starGroups';
 import { starsIn } from './starsLayer';
 import { placeTeller } from './told/placeTeller';
-import { haloShown, knownAt } from './topicLight';
+import { knownAt } from './topicLight';
 
 /** What the pick of a star with planets starts with, before its Hipparcos number. */
 const SYSTEM = 'system-';
@@ -219,11 +219,10 @@ function faceOnFlight(
 function visibleStars(
   state: ViewState,
   sunKm: ReturnType<typeof sunPositionJ2000>,
-  space:
-    (Parameters<typeof starsIn>[1] & { ma: number; topic: Parameters<typeof haloShown>[0] }) | null,
+  space: (Parameters<typeof starsIn>[1] & { readonly ma: number }) | null,
 ) {
   return state.galactic !== 'flare' && state.wave === null && space?.ma === 0
-    ? starsIn(sunKm, space, haloShown(space.topic))
+    ? starsIn(sunKm, space)
     : null;
 }
 

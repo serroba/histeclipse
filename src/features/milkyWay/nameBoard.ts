@@ -114,12 +114,17 @@ function boxesOf(container: HTMLElement): { taken: Box[]; dots: Box[]; markers: 
 }
 
 /** Read a name's size where no reader or test finds it: in a layer of its own, never shown. */
-function measure(source: Source, name: string, probes: HTMLElement): NameSize {
+function measure(
+  source: Source,
+  { name, kind }: Pick<NameAsked, 'name' | 'kind'>,
+  probes: HTMLElement,
+): NameSize {
   const had = source.sizes.get(name);
   if (had !== undefined) return had;
   const probe = document.createElement('button');
   probe.className = `space-name ${source.labelClass}`;
   probe.textContent = name;
+  probe.dataset['nameKind'] = kind;
   probes.append(probe);
   const size = { width: probe.offsetWidth, height: probe.offsetHeight };
   probe.remove();
@@ -136,7 +141,9 @@ function button(source: Source, name: string): HTMLButtonElement {
   return made;
 }
 
-function dress(made: HTMLButtonElement, { name, pick, data, opacity }: Offered): void {
+function dress(made: HTMLButtonElement, { name, kind, pick, data, opacity }: Offered): void {
+  // How far a name stands off its mark depends on what is marked (`blackHoleList.css`).
+  made.dataset['nameKind'] = kind;
   if (made.textContent !== name) made.textContent = name;
   if (pick !== undefined) made.dataset['pick'] = pick;
   for (const [key, value] of Object.entries(data ?? {})) made.dataset[key] = value;
@@ -300,9 +307,7 @@ class Board {
       dots,
       size: (one) => {
         const source = from.get(one.key)?.source;
-        return source === undefined
-          ? { width: 0, height: 0 }
-          : measure(source, one.name, this.#probes);
+        return source === undefined ? { width: 0, height: 0 } : measure(source, one, this.#probes);
       },
     });
     const kept = new Set<HTMLButtonElement>();

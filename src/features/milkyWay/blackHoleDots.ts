@@ -15,7 +15,15 @@ import { Group, Vector3 } from 'three';
 import type { BlackHole } from '../../data/blackHoles';
 import { needing } from '../../globe/layerCapabilities';
 import type { GlobeLayer, LayerFactory, LayerHost } from '../../globe/layerHost';
-import { DOT, GALAXY_ONLY, type Placed, type Rings, rings, sizesByRank } from './blackHoleRings';
+import {
+  DOT,
+  GALAXY_ONLY,
+  keepRoom,
+  type Placed,
+  type Rings,
+  rings,
+  sizesByRank,
+} from './blackHoleRings';
 import { STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
 import { galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
 import { ruledLabels, type RuledName } from './nameBoard';
@@ -100,7 +108,7 @@ function tapped(
 }
 
 /** Rings where there is room, dots where they crowd: whole for the one picked, then those always
- * named. */
+ * named. What else is marked keeps off the rings. */
 function crowding(
   host: LayerHost,
   placed: readonly (Placed & { readonly scene: Vector3 })[],
@@ -108,10 +116,13 @@ function crowding(
 ): number[] {
   const rank = (key: string) =>
     key === selected ? 0 : NAMED_ALREADY.has(key) ? 1 : NAMED_AFAR.includes(key) ? 2 : 3;
-  return sizesByRank(placed, rank, (index) => {
-    const hole = placed[index];
-    return hole === undefined ? null : onScreen(host, hole.scene);
-  });
+  const spots = placed.map(({ scene }) => onScreen(host, scene));
+  const sizes = sizesByRank(placed, rank, (index) => spots[index] ?? null);
+  keepRoom(
+    host.container,
+    spots.flatMap((spot, index) => (spot !== null && (sizes[index] ?? 0) > 0.5 ? [spot] : [])),
+  );
+  return sizes;
 }
 
 /** Each one's size: rings where there is room, or glints with the one picked a whole ring. */
@@ -215,6 +226,7 @@ export function blackHoleDots(
         shown = -1;
         name(false, false);
         said(host, null);
+        keepRoom(host.container, []);
         return;
       }
       if (distance > WANTED_FROM) want();
@@ -231,6 +243,7 @@ export function blackHoleDots(
         drawn.opacity.value = opacity;
         host.requestRender();
       }
+      if (!group.visible || marks !== 'rings') keepRoom(host.container, []);
       if (group.visible && mark(drawn, marks, sizesOf(host, placed, selected, marks)))
         host.requestRender();
       name(group.visible && naming, moved);

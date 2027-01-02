@@ -30,19 +30,20 @@
   margin: auto;
 }
 
-/* A black hole: a dark disc in a bright ring, as its shadow is seen. */
+/* A black hole: a dark disc in a ring of light with a tilted band across it, as in the Milky Way
+   (`galaxyRows.css`). */
 :is(.famous-pin, .famous-mark)[data-kind='black-hole'] {
   --famous: #ffb35c;
 }
 
 .famous-pin[data-kind='black-hole']::before,
 .famous-mark[data-kind='black-hole'] {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #05070d;
-  border: 2px solid var(--famous);
-  box-shadow: 0 0 6px 1px var(--famous);
+  width: 20px;
+  height: 14px;
+  background:
+    radial-gradient(ellipse 10px 1.2px, var(--famous) 75%, transparent),
+    radial-gradient(circle, #05070d 4px, var(--famous) 4.6px 6px, transparent 6.6px);
+  transform: rotate(-20deg);
 }
 
 /* A quasar: a four-pointed spark, a point brighter than its galaxy. */

@@ -37,9 +37,9 @@ export function nearbyLayer(
         zoomOnStars(host.container, flights);
         const systems = systemMarkers(host, points, cloud, flights);
         const names = starNames(host, points, file.names(points.count), flights);
-        return (matrix, halo) => {
+        return (matrix, planets) => {
           if (matrix === null) flights.cancel();
-          systems(matrix, halo);
+          systems(matrix, planets);
           names(matrix);
         };
       },

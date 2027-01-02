@@ -2,6 +2,16 @@
   color: #cfe9f5;
 }
 
+/* Clear of the band across its mark, which reaches 10px to either side (`blackHoleRings.ts`). */
+.space-name[data-name-kind='black-hole'] {
+  padding-left: 14px;
+}
+
+.space-name.is-left[data-name-kind='black-hole'] {
+  padding-right: 14px;
+  padding-left: 0;
+}
+
 .black-holes-order button,
 .black-holes-body p button {
   color: inherit;
