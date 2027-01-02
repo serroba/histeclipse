@@ -6,7 +6,8 @@ import { retryUniverse } from '../../data/scientificSources';
 import type { EarlyStageId } from '../../deepTime/beforeLight';
 import { galaxiesShown, lightConeMly } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
-import { KM_PER_MLY, projection, type Projection } from '../../globe/galaxyProjection';
+import { KM_PER_MLY, behindModel, projection } from '../../globe/galaxyProjection';
+import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { element } from '../../ui/dom';
@@ -382,7 +383,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, goes: SpaceGo
       if (!ctx) return;
       coverage.draw(ctx, view, distance, isolated, ageGyr, webbTarget(key)?.id, following);
       viewer?.draw(ctx, view, surveyOpen(survey, key));
-      const names = sky.draw(ctx, view, distance, key, pictured);
+      const names = sky.draw(ctx, behindModel(view, host.container), distance, key, pictured);
       picture.paint(ctx, view);
       famous.draw(view, range, key, formed, pictured, names);
     },

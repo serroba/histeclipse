@@ -73,6 +73,19 @@ function pixels(points: Record<string, [number, number]>): Projection['project']
   };
 }
 
+it('takes its names and dots away, and answers no tap, when nothing of it is in view', () => {
+  const { draw, hit, name, select, alphas } = fixture();
+  draw(pixels({ home: [400, 300], m31: [200, 100] }));
+  expect(name('m31').style.visibility).not.toBe('hidden');
+  alphas.length = 0;
+  draw(() => null);
+  expect(name('home').style.visibility).toBe('hidden');
+  expect(name('m31').style.visibility).toBe('hidden');
+  expect(alphas).toEqual([]);
+  expect(hit(200, 100)).toBe(false);
+  expect(select).not.toHaveBeenCalled();
+});
+
 it('projects the major axis east of north and scales the marked extent of Andromeda', () => {
   const { draw, hit, name, pen, select } = fixture();
   const m31 = NEIGHBOURS.find((item) => item.id === 'm31');
