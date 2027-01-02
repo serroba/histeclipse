@@ -89,7 +89,8 @@ it('separates two stars along one sightline, including at the zenith', () => {
   }
 });
 
-function open() {
+/** Open Orion; `arrived` ends the flight in from the sky. */
+function open(arrived = true) {
   const go = { sky: vi.fn(), visit: vi.fn(), beside: vi.fn() };
   const close = exploreFigure(
     orion,
@@ -111,7 +112,7 @@ function open() {
     slider.value = value;
     slider.dispatchEvent(new Event('input'));
   }
-  move('0');
+  if (arrived) move('0');
   const click = (selector: string) => {
     required(dialog.querySelector<HTMLButtonElement>(selector)).click();
   };
@@ -139,8 +140,6 @@ it('visits estimated and measured landmarks by HIP without hiding uncertainty', 
   field.dispatchEvent(new MouseEvent('click', { clientX: required(x), clientY: required(y) }));
   expect(dialog.querySelector('.figure-info strong')?.textContent).toBe('Rigel');
   dialog.dispatchEvent(new KeyboardEvent('keydown'));
-  dialog.dispatchEvent(new Event('cancel'));
-  expect(go.sky).toHaveBeenCalledOnce();
   close();
   expect(dialog.isConnected).toBe(false);
 });
@@ -298,6 +297,60 @@ it('holds the sky through entry, follows a wheel zoom and reverses through the o
   expect(go.sky).toHaveBeenCalledOnce();
   close();
   track.returnToFigure();
+  vi.useRealTimers();
+});
+
+it('flies back to the sky on Escape as its button does, from wherever it is', () => {
+  vi.useFakeTimers();
+  const sky = {
+    release: vi.fn(),
+    restore: vi.fn(),
+    box: new DOMRect(0, 0, 390, 840),
+    top: 80,
+    bottom: 160,
+  };
+  const escape = (dialog: HTMLElement) => {
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+  };
+  holdSky(document, sky);
+  const { dialog, move, go, close } = open();
+  vi.advanceTimersByTime(920);
+  move('90');
+  // A star visited from it is over it, and has the Escape to itself.
+  const star = document.createElement('dialog');
+  star.className = 'exo-stage';
+  star.setAttribute('open', '');
+  document.body.append(star);
+  escape(dialog);
+  vi.advanceTimersByTime(3000);
+  expect(go.sky).not.toHaveBeenCalled();
+  star.remove();
+  escape(dialog);
+  vi.advanceTimersByTime(1500);
+  expect(sky.restore).toHaveBeenCalledOnce();
+  expect(go.sky).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(900);
+  expect(go.sky).toHaveBeenCalledOnce();
+  close();
+
+  // On the way in it turns round where it is, and a second Escape changes nothing.
+  holdSky(document, sky);
+  const entering = open(false);
+  vi.advanceTimersByTime(200);
+  const seen = () => Number(entering.dialog.style.opacity);
+  const before = seen();
+  expect(before).toBeGreaterThan(0);
+  expect(before).toBeLessThan(1);
+  escape(entering.dialog);
+  expect(seen()).toBeCloseTo(before, 1);
+  vi.advanceTimersByTime(60);
+  const during = seen();
+  expect(during).toBeLessThan(before);
+  escape(entering.dialog);
+  expect(seen()).toBeLessThanOrEqual(during);
+  vi.advanceTimersByTime(400);
+  expect(entering.go.sky).toHaveBeenCalledOnce();
+  entering.close();
   vi.useRealTimers();
 });
 

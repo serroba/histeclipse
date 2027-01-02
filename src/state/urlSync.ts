@@ -37,6 +37,8 @@ export interface UrlSync {
   flush(): void;
   /** Take `state` as already in the address bar: after Back or Forward, nothing to write. */
   adopt(state: ViewState): void;
+  /** Write `state` into an entry gone back to that names an earlier moment of the same view. */
+  keep(state: ViewState): void;
   dispose(): void;
 }
 
@@ -125,6 +127,14 @@ export function createUrlSync(writer: UrlWriter, intervalMs = 500): UrlSync {
     }
   }
 
+  function adopt(state: ViewState): void {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    pending = null;
+    latest = state;
+    written = serializeViewState(state);
+  }
+
   return {
     update(state) {
       const before = latest;
@@ -154,12 +164,10 @@ export function createUrlSync(writer: UrlWriter, intervalMs = 500): UrlSync {
       if (joined) joinNow();
     },
     flush,
-    adopt(state) {
-      if (timer !== null) clearTimeout(timer);
-      timer = null;
-      pending = null;
-      latest = state;
-      written = serializeViewState(state);
+    adopt,
+    keep(state) {
+      adopt(state);
+      writer.replace(written);
     },
     dispose() {
       if (timer !== null) clearTimeout(timer);

@@ -453,8 +453,22 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
     await expect(page).not.toHaveURL(/constellation=/);
     await page.locator('.sky-label.is-pickable', { hasText: /^Orion$/ }).click();
     await expect(angle).toHaveValue('0');
+    await expect(viewer).not.toHaveAttribute('style', /opacity/);
+    // Escape flies back as the button does: the figure has faded into the sky when it goes.
+    await viewer.evaluate((dialog: HTMLDialogElement) => {
+      function look() {
+        if (!dialog.open) return;
+        const { opacity } = dialog.style;
+        document.body.dataset['figure'] = opacity === '' ? '1' : opacity;
+        requestAnimationFrame(look);
+      }
+      look();
+    });
     await page.keyboard.press('Escape');
     await expect(viewer).toHaveCount(0);
+    await expect(page).toHaveURL(/mode=sky/);
+    const left = await page.locator('body').getAttribute('data-figure');
+    expect(Number(left)).toBeLessThan(0.5);
   });
   expect(problems).toEqual([]);
 });

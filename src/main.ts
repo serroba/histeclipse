@@ -4,11 +4,14 @@ import { SpanStatusCode, trace } from '@opentelemetry/api';
 
 import { startApp } from './app';
 import { telemetryConfig } from './telemetry/config';
+import { followBackSteps } from './ui/backStep';
 import { errorMessage } from './util/errors';
 import { reloadOnStaleBuild } from './util/staleBuild';
 
 // A page opened before a deploy reloads once when a late part of it is gone.
 reloadOnStaleBuild(window);
+// Before the app listens for Back itself.
+followBackSteps();
 
 const root = document.querySelector<HTMLElement>('#app');
 if (root === null) {

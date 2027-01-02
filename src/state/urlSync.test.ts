@@ -127,6 +127,21 @@ describe('createUrlSync', () => {
     expect(writes).toHaveLength(2);
   });
 
+  it('writes the view into an older entry of it, in place of what was still to be written', () => {
+    const writes: string[] = [];
+    const sync = createUrlSync(replacing(writes), 100);
+    sync.update(base);
+    sync.keep(turned);
+    expect(writes).toEqual([serializeViewState(turned)]);
+    vi.runAllTimers();
+    sync.update(turned);
+    vi.runAllTimers();
+    expect(writes).toHaveLength(1);
+    // The entry names an older moment though the same was written last: it is written again.
+    sync.keep(turned);
+    expect(writes).toHaveLength(2);
+  });
+
   it('counts views, eclipses and entering deep time as steps, not turning the globe', () => {
     const cosmic = { ...base, cosmos: 'jades-gs-z14-0' };
     expect(isStep(base, cosmic)).toBe(true);

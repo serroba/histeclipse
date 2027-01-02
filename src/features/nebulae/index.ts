@@ -2,12 +2,13 @@ import { formation } from './chapters';
 import { playback } from './playback';
 import { nebulaDrawer } from './drawer';
 import { stellarFilms } from './films';
+import { backStep } from '../../ui/backStep';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { mountTermTips } from '../../ui/terms';
 import { nebulae, type Nebula } from './catalogue';
 import type { Model } from './scene';
-import { centred, journey, type Passage } from './journey';
+import { centred, journey, type Journey, type Passage } from './journey';
 import './nebulae.css';
 import './playback.css';
 export { nebulae, type Nebula } from './catalogue';
@@ -135,11 +136,24 @@ function viewButtons(active: () => Model | undefined) {
   );
 }
 
-function listen(dialog: HTMLDialogElement, cleanup: () => void) {
+/** Open it, with a step of its own for the browser's Back: it zooms out as Escape does. */
+function enter(dialog: HTMLDialogElement, trip: Journey, cleanup: () => void) {
   dialog.addEventListener('keydown', (event) => {
     event.stopPropagation();
   });
-  dialog.addEventListener('close', cleanup, { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
+  const undo = backStep(() => {
+    trip.leave();
+  });
+  dialog.addEventListener(
+    'close',
+    () => {
+      undo();
+      cleanup();
+    },
+    { once: true },
+  );
 }
 
 /** What the other view is called, and how to use this one. */
@@ -252,14 +266,12 @@ export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = cen
     drawer.root,
     mountTermTips(dialog),
   );
-  listen(dialog, () => {
-    films.dispose();
+  enter(dialog, trip, () => {
+    films.end();
     story.end();
     current = undefined;
     model?.dispose();
     dialog.remove();
   });
-  document.body.append(dialog);
-  dialog.showModal();
   trip.arrive(show(initial));
 }

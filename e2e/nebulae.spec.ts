@@ -158,6 +158,64 @@ async function foldPillars(page: Page) {
   await expect(title).toHaveText('Pillars of Creation');
 }
 
+/** Whether the nebula is all the way out when it goes: closed with a cut, it is still whole. */
+async function watchLeaving(page: Page) {
+  const viewer = page.locator('dialog.nebulae');
+  await viewer.evaluate((dialog: HTMLDialogElement) => {
+    delete document.body.dataset['leftOpen'];
+    dialog.addEventListener('close', () => {
+      document.body.dataset['leftOpen'] = dialog.style.getPropertyValue('--neb-open');
+    });
+  });
+  return async () => {
+    await expect(viewer).toBeHidden();
+    await expect(page.locator('body')).toHaveAttribute('data-left-open', '0');
+  };
+}
+
+test('the browser’s Back zooms out of a nebula to the map it was opened from @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  await page.goto(mapUrl);
+  const pillars = await nebula(page, 'pillars');
+  await expect(pillars).toBeVisible();
+  const viewer = page.locator('dialog.nebulae');
+  const arrived = async () => {
+    await expect(viewer.locator('canvas')).toBeVisible({ timeout: 30000 });
+    await expect(viewer).not.toHaveClass(/neb-passage/);
+  };
+  await test.step('Back zooms out, and the map is where it was', async () => {
+    const camera = () => (new URL(page.url()).searchParams.get('cam') ?? '').split(',').map(Number);
+    const [latitude, longitude, distance = 0] = camera();
+    await pillars.click();
+    await arrived();
+    const left = await watchLeaving(page);
+    await page.goBack();
+    await left();
+    const [lat, lon, range = 0] = camera();
+    expect([lat, lon]).toEqual([latitude, longitude]);
+    // The camera's distance, this far out, is rounded a little at every frame.
+    expect(range / distance).toBeCloseTo(1, 9);
+  });
+  await test.step('Escape leaves no step behind: the next Back is the map’s own', async () => {
+    await pillars.click();
+    await arrived();
+    const entries = await page.evaluate(() => history.length);
+    const left = await watchLeaving(page);
+    await page.keyboard.press('Escape');
+    await left();
+    // The step is gone back from, so opening it again takes its place.
+    await pillars.click();
+    await arrived();
+    expect(await page.evaluate(() => history.length)).toBe(entries);
+    await page.goBack();
+    await expect(viewer).toBeHidden();
+    await expect(pillars).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
+
 test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', async ({
   page,
   isMobile,
@@ -188,8 +246,8 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
     await expect(carina).toBeVisible();
     const [lat, lon, range] = camera();
     expect([lat, lon]).toEqual([latitude, longitude]);
-    // Round-tripping the camera vector at galactic distances can shift its length by one ULP.
-    expect(Number(range)).toBeCloseTo(Number(distance), 0);
+    // The camera's distance, this far out, is rounded a little at every frame.
+    expect(Number(range) / Number(distance)).toBeCloseTo(1, 9);
   }
   await page.getByRole('button', { name: 'Explore', exact: true }).click();
   await page.locator('[data-destination="nebulae"]').click();
@@ -210,18 +268,13 @@ async function escapeFromStarLives(page: Page) {
   await viewer.locator('.neb-watch').click();
   await lives.click();
   await expect(lives).toBeHidden();
-  await viewer.evaluate((dialog: HTMLDialogElement) => {
-    dialog.addEventListener('close', () => {
-      document.body.dataset['leftOpen'] = dialog.style.getPropertyValue('--neb-open');
-    });
-  });
+  const left = await watchLeaving(page);
   await page.keyboard.press('Escape');
   await expect(lives).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(viewer.locator('.neb-watch')).toBeVisible();
   for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
-  await expect(viewer).toBeHidden();
-  await expect(page.locator('body')).toHaveAttribute('data-left-open', '0');
+  await left();
 }
 
 test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ page }) => {
