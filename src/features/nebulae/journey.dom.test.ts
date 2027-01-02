@@ -202,6 +202,13 @@ describe('the way into a nebula and back as one zoom (#1919)', () => {
     still.dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
     expect(still.dialog.open).toBe(false);
   });
+
+  it('closes on Escape while what it flies to is still loading', () => {
+    const { dialog, trip } = setup();
+    trip.arrive(new Promise(() => undefined));
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(dialog.open).toBe(false);
+  });
 });
 
 describe('the way out of the middle of the stage, from Explore', () => {
