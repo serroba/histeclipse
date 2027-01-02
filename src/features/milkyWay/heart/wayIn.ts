@@ -129,6 +129,9 @@ export interface Weighing<M extends MassToPick> {
   readonly more: string;
   /** Cited, a paragraph each. */
   readonly why: readonly string[];
+  /** The one picked from the start, where the view always draws one: then there is no picking
+   * none. */
+  readonly first?: M | undefined;
   /** One picked, or none. */
   readonly pick: (mass: M | null) => void;
 }
@@ -145,16 +148,21 @@ export function weighing<M extends MassToPick>(of: Weighing<M>): HTMLElement {
       mass.button,
     );
     button.setAttribute('aria-label', mass.label);
-    button.onclick = () => {
-      const on = picked !== button;
+    const press = (on: boolean) => {
       picked?.setAttribute('aria-pressed', 'false');
       picked = on ? button : null;
       button.setAttribute('aria-pressed', String(on));
       told.replaceChildren(
         ...(on ? [element('strong', {}, mass.label), ...citedText(mass.told)] : []),
       );
+    };
+    button.onclick = () => {
+      const on = picked !== button;
+      if (!on && of.first !== undefined) return;
+      press(on);
       of.pick(on ? mass : null);
     };
+    if (mass === of.first) press(true);
     row.append(button);
   }
   return element(

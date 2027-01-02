@@ -247,6 +247,8 @@ describe('what the camera centres on (#796)', () => {
     expect(closeFocus({ kind: 'galaxy', id: 'm87' })).toBe('heart');
     expect(closeFocus({ kind: 'galaxy', id: 'm51' })).toBe('close');
     expect(closeFocus({ kind: 'famous', id: 'm87' })).toBe('close');
+    // A giant black hole modelled is gone in to as well.
+    expect(closeFocus({ kind: 'famous', id: 'ton-618' })).toBe('heart');
     expect(isPoint('heart')).toBe(true);
     expect(nearest('earth', true)).toBeLessThan(nearest('earth', false));
   });

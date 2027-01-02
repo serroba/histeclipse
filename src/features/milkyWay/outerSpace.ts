@@ -244,6 +244,7 @@ function landmarks(
       toFront,
     ),
     sight: sightLine('Go to NGC 7320', toFront),
+    entrance: picture.entrance,
   });
   return { sky, info, famous, picture, into: (key: string | null) => wayInTo(key, visit, focus) };
 }

@@ -29,7 +29,7 @@ export interface CentralBlackHole {
 }
 
 /** Kilometres from the centre of a black hole of one Sun's mass to GM/c². */
-const GRAVITATIONAL_RADIUS_KM = 1.476_625;
+export const GRAVITATIONAL_RADIUS_KM = 1.476_625;
 const KM_PER_AU = 149_597_870.7;
 
 /**

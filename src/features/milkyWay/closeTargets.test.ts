@@ -25,12 +25,22 @@ describe('the bodies beyond the Galaxy the camera can turn round (#2036)', () =>
     expect(closeTarget(famousClose(item))).toEqual(famousCloseTarget(item));
   });
 
-  it.each(FAMOUS.filter((item) => famousInSpace(item) === null))(
+  it.each(FAMOUS.filter((item) => famousInSpace(item) === null && item.id !== 'phoenix-a'))(
     'stands beyond $name, with no picture in space, as its view from Earth does',
     (item) => {
       expect(famousCloseTarget(item)).toEqual(famousTarget(item));
     },
   );
+
+  it('faces a giant black hole itself, as the camera goes on in to it', () => {
+    for (const id of ['ton-618', 'phoenix-a', 'holmberg-15a']) {
+      const item = FAMOUS.find((one) => one.id === id);
+      if (!item) throw new Error(id);
+      const { ra, dec, standOff, facing } = famousCloseTarget(item);
+      expect({ ra, dec, facing }, id).toEqual({ ra: item.ra, dec: item.dec, facing: true });
+      expect(standOff, id).toBeLessThan(65);
+    }
+  });
 
   it('faces a picture in space from Earth’s side, its middle held, framed to fill the view', () => {
     const item = famousByKey('famous-cartwheel');
@@ -111,8 +121,9 @@ describe('the bodies beyond the Galaxy the camera can turn round (#2036)', () =>
       if (target === undefined) throw new Error(close.id);
       return closeNearest(close, target) / (target.standOff * 1e6 * RADII_PER_LIGHT_YEAR);
     };
-    expect(nearestTo({ kind: 'famous', id: 'ton-618' })).toBeCloseTo(1 / 6);
-    expect(nearestTo({ kind: 'famous', id: 'holmberg-15a' })).toBeCloseTo(1 / 6);
+    expect(nearestTo({ kind: 'famous', id: 'oj-287' })).toBeCloseTo(1 / 6);
+    for (const id of ['ton-618', 'phoenix-a', 'holmberg-15a'])
+      expect(nearestTo({ kind: 'famous', id }), id).toBeLessThan(1e-6);
     expect(nearestTo({ kind: 'galaxy', id: 'ngc253' })).toBeCloseTo(1 / 6);
     expect(nearestTo({ kind: 'galaxy', id: 'm51' })).toBeLessThan(0.06);
     expect(nearestTo({ kind: 'famous', id: 'stephans-quintet' })).toBeLessThan(0.01);

@@ -107,6 +107,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/2021032b0"
   },
+  "akahori2020Phoenix": {
+    "name": "Akahori et al. 2020, radio jets at the centre of the Phoenix Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/pasj/psaa039"
+  },
   "akhmetev2011": {
     "name": "Akhmet’ev 2011",
     "kind": "paper",
@@ -861,6 +866,11 @@
     "name": "Benton & Newell 2014",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gr.2012.12.010"
+  },
+  "bentz2013Radius": {
+    "name": "Bentz et al. 2013, how far out an active black hole’s fast gas lies",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/767/2/149"
   },
   "bereiter": {
     "name": "Bereiter et al. 2015",
@@ -5725,6 +5735,11 @@
     "url": "https://doi.org/10.1038/nature24011",
     "licence": "© 2017 Macmillan Publishers Limited, all rights reserved, as printed; cited only"
   },
+  "laorDavis2011": {
+    "name": "Laor & Davis 2011, how hot a black hole’s disc of gas is",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2011.19310.x"
+  },
   "laskar1993": {
     "name": "Laskar, Joutel & Robutel 1993",
     "kind": "paper",
@@ -5841,6 +5856,12 @@
     "name": "Li et al. 2020, a harmonised record of night lights",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41597-020-0510-y",
+    "licence": "CC BY 4.0"
+  },
+  "li2021Ton618": {
+    "name": "Li et al. 2021, gas round TON 618 and its radio jet",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ac390d",
     "licence": "CC BY 4.0"
   },
   "li2023": {
@@ -6309,6 +6330,11 @@
     "url": "https://doi.org/10.34894/INZBF2",
     "licence": "CC BY 4.0; all original papers to be cited when shown in a graph"
   },
+  "madrid2021Holm15A": {
+    "name": "Madrid 2021, the jets of Holmberg 15A",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/1538-3873/abc901"
+  },
   "magellanVenus": {
     "name": "Magellan map of Venus",
     "kind": "imagery",
@@ -6622,6 +6648,11 @@
     "name": "McDonald et al. 2012, the Phoenix Cluster’s starburst",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature11379"
+  },
+  "mcdonald2019Phoenix": {
+    "name": "McDonald et al. 2019, the cooling heart of the Phoenix Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ab464c"
   },
   "mcelwain2026": {
     "name": "McElwain et al. 2026",
@@ -8789,6 +8820,12 @@
     "url": "https://doi.org/10.1038/s41467-021-22074-7",
     "licence": "CC BY 4.0"
   },
+  "reefe2025PhoenixCore": {
+    "name": "Reefe et al. 2025, the Phoenix Cluster’s cold gas and young stars with Webb",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/aded90",
+    "licence": "CC BY 4.0"
+  },
   "regaladoWerneburg2022": {
     "name": "Regalado Fernández & Werneburg 2022",
     "kind": "paper",
@@ -9059,6 +9096,11 @@
     "name": "Ruhl et al. 2011",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1204255"
+  },
+  "russell2013Radiative": {
+    "name": "Russell et al. 2013, X-rays from the black holes of the brightest cluster galaxies",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stt490"
   },
   "russo2005": {
     "name": "Russo 2005",
@@ -10473,6 +10515,11 @@
     "kind": "reference",
     "url": "https://yerkesobservatory.org/"
   },
+  "ueda2013Phoenix": {
+    "name": "Ueda et al. 2013, the hidden quasar of the Phoenix Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/778/1/33"
+  },
   "ukraineBenchmark": {
     "name": "Dolishniy Institute · Population in government-controlled Ukraine",
     "kind": "reference",
@@ -11330,6 +11377,11 @@
     "name": "Yuan et al. 2023",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-023-06589-1"
+  },
+  "yuanNarayan2014": {
+    "name": "Yuan & Narayan 2014, hot gas falling into starved black holes",
+    "kind": "paper",
+    "url": "https://doi.org/10.1146/annurev-astro-082812-141003"
   },
   "yun2022": {
     "name": "Yun et al. 2022",

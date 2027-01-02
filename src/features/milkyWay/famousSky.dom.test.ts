@@ -10,13 +10,13 @@ const first = FAMOUS[0];
 const second = FAMOUS[1];
 if (!first || !second) throw new Error('needs two famous objects');
 
-function fixture() {
+function fixture(more?: Parameters<typeof famousSky>[5]) {
   const root = document.createElement('div');
   const notes = document.createElement('section');
   const select = vi.fn<(key: string | null) => void>();
   const focus = vi.fn();
   const compare = vi.fn();
-  const sky = famousSky(root, notes, select, focus, compare);
+  const sky = famousSky(root, notes, select, focus, compare, more);
   const pin = (name: string) => {
     const found = [...root.querySelectorAll<HTMLButtonElement>('.famous-pin')].find(
       (button) => button.title === name,
@@ -78,6 +78,25 @@ describe('famous objects on the sky', () => {
     expect(chips()?.hidden).toBe(false);
     sky.show(null);
     expect(chips()).toBeNull();
+  });
+
+  it('leads on in to a black hole from its card, only while the camera turns round it', () => {
+    const way = document.createElement('button');
+    const entrance = vi.fn((id: string) => (id === 'ton-618' ? way : null));
+    const { sky, notes } = fixture({
+      controls: document.createElement('div'),
+      sight: document.createElement('div'),
+      entrance,
+    });
+    sky.show('famous-ton-618');
+    expect(notes.contains(way)).toBe(true);
+    expect(way.hidden).toBe(true);
+    sky.show('famous-ton-618', true);
+    expect(way.hidden).toBe(false);
+    sky.show('famous-oj-287', true);
+    expect(notes.contains(way)).toBe(false);
+    sky.show(null);
+    expect(entrance.mock.calls.flat()).toEqual(['ton-618', 'oj-287']);
   });
 
   it('says in millions how far the nearest are, and in billions the rest', () => {

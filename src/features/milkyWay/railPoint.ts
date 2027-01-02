@@ -21,6 +21,7 @@ import { famousByKey } from './famousObjects';
 import { vantage, type FigureInSpace } from './figureInSpace';
 import { figureView, type FigureView } from './figureView';
 import { RADII_PER_LIGHT_YEAR } from './galaxyViews';
+import { type GiantStretch, giantStop, giantStops } from './giants/giantStretches';
 import { heartStop } from './heart/heartStop';
 import { M87_WAY_IN } from './heart/m87Story';
 import { NEIGHBOURS } from './neighbours';
@@ -49,9 +50,9 @@ const CLUSTER: readonly ZoomStop[] = CLUSTER_WAY_IN.map((stretch) => ({
   title: stretch.title,
 })).toReversed();
 
-/** The view of one thing, by name. */
-const whole = (name: string, distance: number): ZoomStop[] => [
-  { distance, label: name, title: name },
+/** The view of one thing, by name; lit from `reached` on the way out, where that is said. */
+const whole = (name: string, distance: number, reached?: number): ZoomStop[] => [
+  { distance, label: name, title: name, ...(reached === undefined ? {} : { reached }) },
 ];
 
 function galactic(id: string): Pick<RailPoint, 'name' | 'own'> | null {
@@ -68,22 +69,41 @@ function closeName(close: CloseTarget): string | undefined {
     : NEIGHBOURS.find(({ id }) => id === close.id)?.name;
 }
 
+/** The stops on the way on in to the black hole of a body gone to, nearest it first. */
+function inward(close: CloseTarget, distanceMly: number): ZoomStop[] {
+  if (closeFocus(close) !== 'heart') return [];
+  if (close.kind === 'galaxy')
+    return HEART_STOPS.map((stretch) => ({
+      distance: heartStop(stretch, distanceMly),
+      label: stretch.name,
+      title: stretch.title,
+    }));
+  const stops = giantStops(close.id).toReversed();
+  return stops.map(({ stop, name, title }, k) => ({
+    distance: giantStop(stop),
+    label: name,
+    title,
+    reached: leaves(stops[k - 1]),
+  }));
+}
+
+/** Each stop's name is lit for as long as the story tells of it: from where the next one in
+ * starts. */
+function leaves(next: GiantStretch | undefined): number {
+  return next === undefined ? 0 : giantStop(next.from);
+}
+
 function beyondGalaxy(close: CloseTarget): RailPoint | null {
   const [target, name] = [closeTarget(close), closeName(close)];
   if (target === undefined || name === undefined) return null;
-  const { distanceMly } = target;
-  const inward: ZoomStop[] =
-    closeFocus(close) === 'heart'
-      ? HEART_STOPS.map((stretch) => ({
-          distance: heartStop(stretch, distanceMly),
-          label: stretch.name,
-          title: stretch.title,
-        }))
-      : [];
+  const first = close.kind === 'famous' ? giantStops(close.id)[0] : undefined;
   return {
     near: closeNearest(close, target),
     name,
-    own: [...inward, ...whole(name, target.standOff * RADII_PER_MLY)],
+    own: [
+      ...inward(close, target.distanceMly),
+      ...whole(name, target.standOff * RADII_PER_MLY, first && leaves(first)),
+    ],
     off: target.distanceMly * RADII_PER_MLY,
   };
 }

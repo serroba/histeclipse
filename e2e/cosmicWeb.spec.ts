@@ -166,12 +166,12 @@ test('zooming to a famous object turns round its picture in space, and Back retu
 test('zooming in with a quasar picked goes to it and stops at its picture, and Back returns @mobile', async ({
   page,
 }, { project }) => {
-  await page.goto('./?cosmos=famous-ton-618');
+  await page.goto('./?cosmos=famous-s5-0014-81');
   const params = () => new URL(page.url()).searchParams;
   const distance = () => Number(params().get('cam')?.split(',')[2]);
   const globe = page.getByTestId('globe');
   await expect.poll(distance, { timeout: 15_000 }).toBeGreaterThan(1e19);
-  await expect(page.locator('.famous-card').first()).toContainText('TON 618');
+  await expect(page.locator('.famous-card').first()).toContainText('S5 0014+81');
   const box = await globe.boundingBox();
   if (box === null) throw new Error('no globe');
   const [x, y] = [box.x + box.width * 0.4, box.y + box.height * 0.3];
@@ -181,21 +181,21 @@ test('zooming in with a quasar picked goes to it and stops at its picture, and B
     await page.mouse.wheel(0, -600);
   };
   await zoomIn();
-  await expect.poll(() => params().get('close')).toBe('famous:ton-618');
-  await expect(globe).toHaveAttribute('data-picture-in-space', 'ton-618', { timeout: 20_000 });
+  await expect.poll(() => params().get('close')).toBe('famous:s5-0014-81');
+  await expect(globe).toHaveAttribute('data-picture-in-space', 's5-0014-81', { timeout: 20_000 });
   await expect(globe).toHaveAttribute('data-framed', 'close');
-  await expect.poll(distance).toBeLessThan(1e17);
+  await expect.poll(distance).toBeLessThan(1.7e17);
   await expect(async () => {
     await zoomIn();
-    expect(distance()).toBeLessThan(1.6e16);
+    expect(distance()).toBeLessThan(2.7e16);
   }).toPass();
   await zoomIn();
-  expect(distance()).toBeGreaterThan(1.5e16);
-  expect(params().get('cosmos')).toBe('famous-ton-618');
+  expect(distance()).toBeGreaterThan(2.5e16);
+  expect(params().get('cosmos')).toBe('famous-s5-0014-81');
   await page.goBack();
   await expect.poll(() => params().has('close')).toBe(false);
   await expect(globe).toHaveAttribute('data-framed', 'earth');
-  expect(params().get('cosmos')).toBe('famous-ton-618');
+  expect(params().get('cosmos')).toBe('famous-s5-0014-81');
 });
 
 /** The close-ups' pinned release, from its fixtures. */
@@ -326,6 +326,31 @@ test('M87’s zoom goes on in to its black hole, told on the way, and back out @
   await story.getByRole('button', { name: 'Whole galaxy' }).click();
   await expect(story).toBeHidden({ timeout: 20_000 });
   await expect(globe).toHaveAttribute('data-picture-in-space', 'm87');
+});
+
+// No telescope has shown it: the same zoom goes on in to a model of it, worked out from its mass.
+test('TON 618’s zoom goes on in to a model of its black hole, and Back returns @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?cosmos=famous-ton-618');
+  const globe = page.getByTestId('globe');
+  const wayIn = page.getByRole('button', { name: 'Zoom in to its black hole' });
+  await expect(wayIn).toBeHidden();
+  await page.getByRole('button', { name: 'Zoom to it' }).click();
+  await expect(globe).toHaveAttribute('data-picture-in-space', 'ton-618', { timeout: 20_000 });
+  await wayIn.click();
+  await expect(globe).toHaveAttribute('data-heart', 'hole', { timeout: 20_000 });
+  await expect(globe).toHaveAttribute('data-modelled');
+  const story = page.getByRole('region', { name: 'The way in to TON 618' });
+  await expect(story.getByRole('heading')).toHaveText('The black hole');
+  const lighter = story.getByRole('button', { name: 'about 41 billion Suns' });
+  await lighter.click();
+  await expect(lighter).toHaveAttribute('aria-pressed', 'true');
+  await expect(story).toContainText('24 light-days wide');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goBack();
+  await expect(story).toBeHidden();
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
 });
 
 // Apart from the way there and back, which took the time of one test between them (#2432).

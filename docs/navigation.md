@@ -431,8 +431,9 @@ The inspector shows the selected object. Use browser Back to restore the previou
 Zooming in goes to what is picked: a wheel, two fingers or the ruler's **+** starts the same step as
 **Zoom to it**, so Back returns (`src/features/milkyWay/pickedZoom.ts`). Until then the camera turns
 about us. It comes six times nearer than where it arrives and stops, before a flat picture is one
-colour (`closeNearest` in `closeTargets.ts`). M87 goes on in to its black hole, and what is drawn in
-depth can be gone into. The Magellanic Clouds are seen from about Earth.
+colour (`closeNearest` in `closeTargets.ts`). M87 goes on in to its black hole, and so do
+TON 618, Phoenix A and Holmberg 15A, which are [modelled](giants.md). What is drawn in depth can be
+gone into. The Magellanic Clouds are seen from about Earth.
 
 Two fingers zoom even where one lands on a name or the ruler's distance
 (`src/ui/fingersOnNames.ts`), here and round every body.

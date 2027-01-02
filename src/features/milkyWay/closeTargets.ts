@@ -13,6 +13,7 @@ import { type FamousObject, famousByKey, famousDistanceMly, famousTarget } from 
 import { famousPicture, famousPictureSky } from './famousPictures';
 import type { PictureSky } from './famousPictureSources';
 import { RADII_PER_LIGHT_YEAR, type Target } from './galaxyViews';
+import { giantOf, nearestTo } from './giants/giants';
 import { M87_NUCLEUS } from './heart/m87Pictures';
 import { nearbyPicture, nearbyPictureSky } from './nearbyPictures';
 import { NEIGHBOURS, neighbourColour, type Neighbour } from './neighbours';
@@ -46,14 +47,17 @@ export function famousInSpace(item: FamousObject): Shown | null {
  * A famous object's view: where it has a picture in space, facing the picture's middle from
  * Earth's side, the picture filling most of the view (the object's own place is in it, or by
  * it: Earendel's is its lensing cluster's, just past its picture's edge); otherwise a third of
- * its distance beyond it.
+ * its distance beyond it. One whose black hole is modelled is faced too, and turned round itself,
+ * as the camera goes on in to it: with no picture, from where its marker is still alone.
  */
 export function famousCloseTarget(item: FamousObject): Target {
   const target = famousTarget(item);
+  const giant = giantOf(item);
   const sky = famousPictureSky(item.id);
   const shown = famousInSpace(item);
-  if (sky === undefined || shown === null) return target;
-  const { ra, dec } = sky;
+  if (sky === undefined || shown === null)
+    return giant === undefined ? target : { ...target, standOff: UNPICTURED_MLY, facing: true };
+  const { ra, dec } = giant === undefined ? sky : item;
   return { ...target, ra, dec, standOff: pictureStandOff(shown.placed), facing: true };
 }
 
@@ -125,12 +129,17 @@ export function closeTarget(close: CloseTarget): Target | undefined {
  * `andromedaVolume.ts`): there is more of them to see from among their stars. */
 const IN_DEPTH: ReadonlySet<string> = new Set(['m31', 'm51', 'm104', 'stephans-quintet']);
 
+/** How far off a giant with no picture is first seen from, millions of light-years. */
+const UNPICTURED_MLY = 60;
+
 /** How many times nearer a flat picture is worth seeing than where the view arrives, the whole
  * of it in view: past this a pixel of it is a blot, and soon the whole screen one colour. */
 const WORTH = 6;
 
 /** The nearest the camera comes to a body beyond the Galaxy, in Earth radii. */
 export function closeNearest(close: CloseTarget, target: Target): number {
+  const giant = close.kind === 'famous' ? giantOf(close) : undefined;
+  if (giant !== undefined) return nearestTo(giant) * RADII_PER_LIGHT_YEAR;
   const least = nearest(closeFocus(close), false);
   if (closeFocus(close) === 'heart' || IN_DEPTH.has(close.id)) return least;
   return Math.max(least, (target.standOff * 1e6 * RADII_PER_LIGHT_YEAR) / WORTH);

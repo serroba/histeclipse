@@ -179,7 +179,7 @@ export const FAMOUS: readonly FamousObject[] = (
         },
       ],
       tryIt:
-        'Zoom to it, then out until the survey’s galaxies fill the screen: a whole cluster of galaxies, around the heaviest black hole guessed at here, is one point among them.',
+        'Zoom to it, then keep zooming, past its jets and through its dust, in to a model of the black hole. Or zoom out until the survey’s galaxies fill the screen: its whole cluster is one point among them.',
     },
     {
       id: 'twin-quasar',
@@ -227,7 +227,7 @@ export const FAMOUS: readonly FamousObject[] = (
         },
       ],
       tryIt:
-        'Zoom to it, then pick Phoenix A from the list: two of the heaviest black holes here, guessed at in different ways.',
+        'Zoom to it, then keep zooming, in to a model of its black hole. Or pick Phoenix A from the list: two of the heaviest black holes here, guessed at in different ways.',
     },
     {
       id: 'apm-08279-5255',
