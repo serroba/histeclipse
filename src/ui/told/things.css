@@ -19,6 +19,19 @@
   }
 }
 
+/* The layers' panels lie where it does, and wait while it is read. A column the reader has moved
+   stays where they put it. */
+:where([id='app']:has(.thing-notes[data-open])) .globe-panels:not(.is-moved) {
+  display: none;
+}
+
+/* Folded to its name, it has them stand above it, and under the Globe and Map switch. */
+:where([id='app']:has(.thing-notes:not([data-open])))
+  .globe-panels:not(.is-moved, [data-position]) {
+  bottom: calc(var(--free-bottom, 0px) + 78px);
+  max-height: calc(100dvh - var(--free-bottom, 0px) - var(--hud-bottom, 0px) - 150px);
+}
+
 /* Its name, and the way to put it away, stay in reach while the rest is read. */
 .thing-name {
   position: sticky;
@@ -149,8 +162,8 @@
   background: none;
 }
 
-/* On a phone it stands across the foot of the screen. The year's bar and the layers' panels wait
-   under it, so that the place it tells of stays in view above it. */
+/* On a phone it stands across the foot of the screen. The year's bar waits under it too, so that
+   the place it tells of stays in view above it. */
 @media (width <= 740px) {
   [id='app']:has(.thing-notes[data-open]) :is(.bottom, .globe-panels) {
     display: none;
