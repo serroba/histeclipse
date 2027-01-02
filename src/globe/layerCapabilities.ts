@@ -20,8 +20,9 @@ export interface LayerCapabilities {
   /** Hold a craft where it is now for the camera to orbit (#796), or none. */
   holdCraft(craft: CraftFrame | null): void;
   /** Hold a point where it is now, in the scene, for the camera to orbit: a constellation's
-   * middle, or the black hole at the Galaxy's centre; null for none. */
-  holdPoint(focus: PointFocus, at: Vector3 | null): void;
+   * middle, or the black hole at the Galaxy's centre; null for none. `least`: the nearest the
+   * camera comes to it, in Earth radii, where that is its own. */
+  holdPoint(focus: PointFocus, at: Vector3 | null, least?: number): void;
   /** The scene point the camera is approaching, or null after it lands. */
   approaching(): Vector3 | null;
   /** Say where the Galaxy is drawn, its model's matrix in the scene, or null for nowhere: far

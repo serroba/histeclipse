@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { test, expect } from './support';
+import { pinch } from './touch';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 
 test('the cosmic web loads on demand and keeps globe navigation available during a survey outage @mobile @acceptance', async ({
@@ -158,6 +159,43 @@ test('zooming to a famous object turns round its picture in space, and Back retu
   await expect(globe).toHaveAttribute('data-framed', 'earth');
   await expect(globe).not.toHaveAttribute('data-picture-in-space');
   expect(params().get('cosmos')).toBe('famous-stephans-quintet');
+});
+
+// Zooming in goes to what is picked, as "Zoom to it" does, and no nearer than its picture is worth
+// seeing. The camera turned about Earth until then: a wheel stuck, and a pinch went home.
+test('zooming in with a quasar picked goes to it and stops at its picture, and Back returns @mobile', async ({
+  page,
+}, { project }) => {
+  await page.goto('./?cosmos=famous-ton-618');
+  const params = () => new URL(page.url()).searchParams;
+  const distance = () => Number(params().get('cam')?.split(',')[2]);
+  const globe = page.getByTestId('globe');
+  await expect.poll(distance, { timeout: 15_000 }).toBeGreaterThan(1e19);
+  await expect(page.locator('.famous-card').first()).toContainText('TON 618');
+  const box = await globe.boundingBox();
+  if (box === null) throw new Error('no globe');
+  const [x, y] = [box.x + box.width * 0.4, box.y + box.height * 0.3];
+  const zoomIn = async () => {
+    if (project.name === 'mobile') return pinch(page, x, y, 40, 200);
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, -600);
+  };
+  await zoomIn();
+  await expect.poll(() => params().get('close')).toBe('famous:ton-618');
+  await expect(globe).toHaveAttribute('data-picture-in-space', 'ton-618', { timeout: 20_000 });
+  await expect(globe).toHaveAttribute('data-framed', 'close');
+  await expect.poll(distance).toBeLessThan(1e17);
+  await expect(async () => {
+    await zoomIn();
+    expect(distance()).toBeLessThan(1.6e16);
+  }).toPass();
+  await zoomIn();
+  expect(distance()).toBeGreaterThan(1.5e16);
+  expect(params().get('cosmos')).toBe('famous-ton-618');
+  await page.goBack();
+  await expect.poll(() => params().has('close')).toBe(false);
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+  expect(params().get('cosmos')).toBe('famous-ton-618');
 });
 
 /** The close-ups' pinned release, from its fixtures. */

@@ -12,12 +12,12 @@ import { DEFAULT_CAMERA, type GlobeCamera, type ViewState } from '../../state/vi
 import { closeKey, followsLight, GALAXY_VIEW } from '../../state/slices/display';
 import type { FeatureContext } from '../feature';
 import { famousByKey, famousDistanceMly, famousTarget } from './famousObjects';
-import { closeTarget } from './closeTargets';
+import { closeNearest, closeTarget } from './closeTargets';
 import { cameraAlong, closeCamera, targetCamera, targetKm } from './galaxyViews';
 import { lightCamera } from './light/lightCamera';
 import type { outerSpace, SpaceGoes } from './outerSpace';
 
-export type SpaceContext = FeatureContext<'cards' | 'camera'>;
+export type SpaceContext = FeatureContext<'cards' | 'camera' | 'zoomRail'>;
 interface Input {
   state: ViewState;
   available: boolean;
@@ -173,7 +173,8 @@ function holdClose(host: LayerHost<'holdPoint'>, context: SpaceContext, input: I
   }
   const focus = closeFocus(close);
   host.holdPoint(focus === 'heart' ? 'close' : 'heart', null);
-  host.holdPoint(focus, new Vector3(...toScene(targetKm(target))));
+  const at = new Vector3(...toScene(targetKm(target)));
+  host.holdPoint(focus, at, closeNearest(close, target));
 }
 
 /** Hold no body beyond the Galaxy. */

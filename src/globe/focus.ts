@@ -123,6 +123,15 @@ export function nearest(focus: Focus, tiled: boolean): number {
   return isCraft(focus) ? CRAFT_NEAREST : nearestDistance(focus, tiled);
 }
 
+/** The nearest the camera comes to `focus` in `world`: what holds it may say (`holdPoint`). */
+export function nearestIn(
+  world: Partial<Pick<FocusFrames, 'least'>>,
+  focus: Focus,
+  tiled: boolean,
+): number {
+  return world.least?.(focus) ?? nearest(focus, tiled);
+}
+
 /** The scene's usual near plane (Earth radii, 638 m), which a craft close up comes inside. */
 const NEAR_PLANE = 1e-4;
 
@@ -168,8 +177,11 @@ export interface FocusFrames {
   readonly body: (focus: Focus) => Body;
   /** Hold a craft where it is now, or none: `moved` carries what rides with it along. */
   readonly hold: (craft: CraftFrame | null) => void;
-  /** Hold a point where it is now, in the scene, or none; as `hold` does. */
-  readonly holdPoint: (focus: PointFocus, at: Vector3 | null) => void;
+  /** Hold a point where it is now, in the scene, or none; as `hold` does. `least`: the nearest
+   * the camera comes to this one, in Earth radii, where that is its own. */
+  readonly holdPoint: (focus: PointFocus, at: Vector3 | null, least?: number) => void;
+  /** The nearest the camera comes to a point held, where that is its own. */
+  readonly least: (focus: Focus) => number | undefined;
 }
 
 /** The bodies' frames as the scene has them, and the one craft and the points held, if any. */
@@ -180,12 +192,12 @@ export function focusFrames(
   },
 ): FocusFrames {
   let held: CraftFrame | null = null;
-  const points = new Map<PointFocus, Vector3>();
+  const points = new Map<PointFocus, { readonly at: Vector3; readonly least?: number }>();
   const craftOf = (focus: CraftFocus): CraftFrame | null =>
     held !== null && craftFocus(held.id) === focus ? held : null;
   // A point is orbited in J2000 axes, the Sun's, so the camera does not spin with Earth.
   const pointFrame = (focus: PointFocus): FocusFrame => {
-    const at = points.get(focus);
+    const at = points.get(focus)?.at;
     return at === undefined
       ? bodies.frame('earth')
       : { position: at, rotation: bodies.frame('sun').rotation };
@@ -212,11 +224,12 @@ export function focusFrames(
         held = craft;
       });
     },
-    holdPoint(focus, at) {
+    holdPoint(focus, at, least) {
       moved(() => {
         if (at === null) points.delete(focus);
-        else points.set(focus, at);
+        else points.set(focus, { at, ...(least !== undefined && { least }) });
       });
     },
+    least: (focus) => (isPoint(focus) ? points.get(focus)?.least : undefined),
   };
 }

@@ -7,11 +7,12 @@
  * Pure: no DOM.
  */
 
+import { closeFocus, nearest } from '../../globe/focus';
 import type { CloseTarget } from '../../state/slices/display';
 import { type FamousObject, famousByKey, famousDistanceMly, famousTarget } from './famousObjects';
 import { famousPicture, famousPictureSky } from './famousPictures';
 import type { PictureSky } from './famousPictureSources';
-import type { Target } from './galaxyViews';
+import { RADII_PER_LIGHT_YEAR, type Target } from './galaxyViews';
 import { M87_NUCLEUS } from './heart/m87Pictures';
 import { nearbyPicture, nearbyPictureSky } from './nearbyPictures';
 import { NEIGHBOURS, neighbourColour, type Neighbour } from './neighbours';
@@ -118,4 +119,19 @@ export function closeTarget(close: CloseTarget): Target | undefined {
   return item === undefined || neighbourClose(item) === null
     ? undefined
     : neighbourCloseTarget(item);
+}
+
+/** Built in depth from their pictures (`galaxyVolumes.ts`, `quintetVolumes.ts`,
+ * `andromedaVolume.ts`): there is more of them to see from among their stars. */
+const IN_DEPTH: ReadonlySet<string> = new Set(['m31', 'm51', 'm104', 'stephans-quintet']);
+
+/** How many times nearer a flat picture is worth seeing than where the view arrives, the whole
+ * of it in view: past this a pixel of it is a blot, and soon the whole screen one colour. */
+const WORTH = 6;
+
+/** The nearest the camera comes to a body beyond the Galaxy, in Earth radii. */
+export function closeNearest(close: CloseTarget, target: Target): number {
+  const least = nearest(closeFocus(close), false);
+  if (closeFocus(close) === 'heart' || IN_DEPTH.has(close.id)) return least;
+  return Math.max(least, (target.standOff * 1e6 * RADII_PER_LIGHT_YEAR) / WORTH);
 }

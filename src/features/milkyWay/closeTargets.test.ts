@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import type { CloseTarget } from '../../state/slices/display';
 import {
+  closeNearest,
   closeTarget,
   famousClose,
   famousCloseTarget,
@@ -13,6 +15,7 @@ import {
 } from './closeTargets';
 import { FAMOUS, famousByKey, famousTarget } from './famousObjects';
 import { famousPicture, famousPictureSky } from './famousPictures';
+import { RADII_PER_LIGHT_YEAR } from './galaxyViews';
 import { nearbyPicture, nearbyPictureSky } from './nearbyPictures';
 import { NEIGHBOURS } from './neighbours';
 import { GLOW_REACH, pictureStandOff } from './pictureInSpace';
@@ -100,6 +103,22 @@ describe('the bodies beyond the Galaxy the camera can turn round (#2036)', () =>
       expect(neighbourInSpace(item)).toBeNull();
       expect(neighbourCloseTarget(item)).toEqual(neighbourTarget(item));
     }
+  });
+
+  it('stops before a flat picture is one colour, but goes on in to what is drawn in depth', () => {
+    const nearestTo = (close: CloseTarget) => {
+      const target = closeTarget(close);
+      if (target === undefined) throw new Error(close.id);
+      return closeNearest(close, target) / (target.standOff * 1e6 * RADII_PER_LIGHT_YEAR);
+    };
+    expect(nearestTo({ kind: 'famous', id: 'ton-618' })).toBeCloseTo(1 / 6);
+    expect(nearestTo({ kind: 'famous', id: 'holmberg-15a' })).toBeCloseTo(1 / 6);
+    expect(nearestTo({ kind: 'galaxy', id: 'ngc253' })).toBeCloseTo(1 / 6);
+    expect(nearestTo({ kind: 'galaxy', id: 'm51' })).toBeLessThan(0.06);
+    expect(nearestTo({ kind: 'famous', id: 'stephans-quintet' })).toBeLessThan(0.01);
+    expect(nearestTo({ kind: 'galaxy', id: 'm87' })).toBeLessThan(1e-5);
+    // The smallest nearby: no nearer than any other.
+    expect(nearestTo({ kind: 'galaxy', id: 'm32' })).toBeCloseTo(1 / 2.6, 1);
   });
 
   it('knows no body it has not got', () => {

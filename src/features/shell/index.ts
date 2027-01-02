@@ -4,6 +4,7 @@
  * here only (#487).
  */
 
+export { firstDraw } from './firstDraw';
 export { openOverRegion } from './firstView';
 export { followHistory } from './history';
 export { foldForSky } from './hudFold';
