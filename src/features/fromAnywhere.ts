@@ -16,8 +16,12 @@ export function fromAnywhere({ cards, camera, change }: Ways): Ways {
     cards,
     camera,
     change(update: (state: ViewState) => ViewState, history) {
-      // The teller brings the view back over Earth itself.
-      change((state) => update({ ...state, focus: 'moon' }), history);
+      change((state) => {
+        // The teller brings the view back over Earth itself.
+        const there = update({ ...state, focus: 'moon' });
+        // From nearer than a tap goes, it is for the teller to say whether to stay as near.
+        return state.camera.distance < there.camera.distance ? update(state) : there;
+      }, history);
     },
   };
 }
