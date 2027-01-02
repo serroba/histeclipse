@@ -13,7 +13,6 @@ import { wavePlaces, waveScreen } from './wavePlaces';
 import type { Globe } from '../../globe/globe';
 import type { Wave, WaveChapter } from '../../state/slices/display';
 import type { ViewState } from '../../state/viewState';
-import type { MarkerCardContent } from '../../ui/markerCard';
 import { element } from '../../ui/dom';
 import { errorMessage } from '../../util/errors';
 import { getJson } from '../../util/fetchJson';
@@ -34,8 +33,6 @@ export interface WaveContext extends PartContext {
   readonly globe: Pick<Globe, 'controlShower' | 'setCamera' | 'addLayer'>;
   readonly stop: () => void;
   readonly sync: { step(joined?: boolean): void };
-  /** Open a card with an event's facts. */
-  readonly showCard: (card: MarkerCardContent) => void;
   /** Loads the 3D view: its own chunk, or a stand-in in the tests. */
   readonly loadView?: () => Promise<{
     mountWaveView(host: HTMLElement, options: WaveViewOptions): WaveView;
@@ -184,21 +181,9 @@ function stageFor(
         session.view()?.setPlaying(true);
       },
       close: session.close,
-      about: () => {
-        context.showCard({
-          ...session.event().card,
-          action: {
-            label: 'Play the story from its start',
-            run: () => {
-              session.goTo('source');
-              session.view()?.restart();
-            },
-          },
-        });
-      },
-      more: () => {
-        const { more } = session.event();
-        if (more !== undefined) context.showCard(more.card);
+      fromStart: () => {
+        session.goTo('source');
+        session.view()?.restart();
       },
       chapter: session.goTo,
       step: session.step,

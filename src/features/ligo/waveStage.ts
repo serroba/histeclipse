@@ -10,6 +10,7 @@
 
 import { dragSheet } from '../../ui/mobileSheet';
 import { glowClock } from './glowClock';
+import { createKnown, type Known } from './known';
 import { atMerger } from './kilonova';
 import { flightControls } from './flightControls';
 import { citedText } from '../../ui/citedText';
@@ -34,9 +35,8 @@ export interface StageControls {
   readonly toggleJourney: () => void;
   readonly restart: () => void;
   readonly close: () => void;
-  readonly about: () => void;
-  /** Open the wave's second card, if it has one. */
-  readonly more: () => void;
+  /** Play the story from its first chapter. */
+  readonly fromStart: () => void;
   readonly chapter: (chapter: WaveChapter) => void;
   /** Step to the chapter before or after the one shown. */
   readonly step: (direction: -1 | 1) => void;
@@ -65,10 +65,10 @@ function button(label: string, run: () => void): HTMLButtonElement {
   return made;
 }
 
-/** What the stage says that is the wave's own: its title, scale, sound and cards' buttons. */
+/** What the stage says that is the wave's own: its title, scale and sound, and what is known. */
 function eventWords(
-  about: () => void,
-  more: () => void,
+  known: Known,
+  fromStart: () => void,
 ): {
   readonly title: HTMLElement;
   readonly scale: HTMLElement;
@@ -77,13 +77,34 @@ function eventWords(
   readonly moreButton: HTMLButtonElement;
   readonly tell: (event: WaveEvent) => void;
 } {
+  let told: WaveEvent | null = null;
+  const again = button('Play the story from its start', () => {
+    known.close();
+    fromStart();
+  });
+  const opener = (open: (by: HTMLElement) => void): HTMLButtonElement => {
+    const made = button('', () => {
+      open(made);
+    });
+    made.setAttribute('aria-expanded', 'false');
+    return made;
+  };
   const words = {
     title: element('h2', { class: 'wave-title' }),
     scale: element('p', { class: 'wave-scale', 'data-testid': 'wave-scale' }),
     soundNote: element('p', { class: 'wave-sound-note' }),
-    aboutButton: button('About', about),
-    moreButton: Object.assign(button('', more), { hidden: true }),
+    aboutButton: opener((by) => {
+      if (told !== null) known.toggle(by, told.card, again);
+    }),
+    moreButton: Object.assign(
+      opener((by) => {
+        if (told?.more !== undefined) known.toggle(by, told.more.card);
+      }),
+      { hidden: true },
+    ),
     tell: (event: WaveEvent): void => {
+      told = event;
+      known.close();
       words.title.textContent = event.title;
       words.aboutButton.textContent = `About ${event.name}`;
       words.moreButton.textContent = event.more?.label ?? '';
@@ -158,6 +179,7 @@ function stageKeys(
   expand: HTMLElement,
   play: StoryPlay,
   controls: StageControls,
+  known: Known,
 ) {
   dragSheet({
     root,
@@ -176,7 +198,7 @@ function stageKeys(
   document.addEventListener('keydown', (event) => {
     if (root.hasAttribute('hidden') || event.defaultPrevented || event.key !== 'Escape') return;
     event.preventDefault();
-    controls.close();
+    if (!known.close()) controls.close();
   });
 }
 
@@ -216,7 +238,8 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
   const flight = flightControls(controls);
   const glow = glowClock(controls, () => root.dataset['chapter'], play, button);
   const chapters = chapterButtons(controls.chapter);
-  const words = eventWords(controls.about, controls.more);
+  const known = createKnown();
+  const words = eventWords(known, controls.fromStart);
   const { title, scale, soundNote, moreButton, tell } = words;
   let told: WaveEvent | null = null;
   const expand = detailsButton(() => root);
@@ -235,10 +258,11 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     flight.visits,
     about,
     scale,
+    known.root,
     row,
     soundNote,
   );
-  stageKeys(root, expand, play, controls);
+  stageKeys(root, expand, play, controls, known);
   return {
     root,
     moment,
@@ -264,6 +288,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
       }
       plotSlot.hidden = shown !== 'detector' || plotSlot.childElementCount === 0;
       moreButton.hidden = told?.more?.chapter !== shown;
+      if (moreButton.hidden) known.close(moreButton);
       journeyButton.hidden = shown !== 'journey';
       chapterNotes(shown, told, root, scale, soundNote);
       root.dataset['chapter'] = shown;
