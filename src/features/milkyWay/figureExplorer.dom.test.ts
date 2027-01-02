@@ -92,7 +92,7 @@ it('separates two stars along one sightline, including at the zenith', () => {
 /** Open Orion; `arrived` ends the flight in from the sky. */
 function open(arrived = true) {
   const go = { sky: vi.fn(), visit: vi.fn(), beside: vi.fn() };
-  const close = exploreFigure(
+  const { close, leave } = exploreFigure(
     orion,
     state,
     momentJulianDay(state.time),
@@ -116,7 +116,7 @@ function open(arrived = true) {
   const click = (selector: string) => {
     required(dialog.querySelector<HTMLButtonElement>(selector)).click();
   };
-  return { go, dialog, field, slider, move, close, click };
+  return { go, dialog, field, slider, move, close, leave, click };
 }
 
 it('visits estimated and measured landmarks by HIP without hiding uncertainty', () => {
@@ -351,6 +351,53 @@ it('flies back to the sky on Escape as its button does, from wherever it is', ()
   vi.advanceTimersByTime(400);
   expect(entering.go.sky).toHaveBeenCalledOnce();
   entering.close();
+  vi.useRealTimers();
+});
+
+it('flies out over the sky when Back has shown it already, and only then closes', () => {
+  vi.useFakeTimers();
+  const sky = {
+    release: vi.fn(),
+    restore: vi.fn(),
+    box: new DOMRect(0, 0, 390, 840),
+    top: 80,
+    bottom: 160,
+  };
+  const opacity = ({ dialog }: ReturnType<typeof open>) => Number(dialog.style.opacity || 1);
+  holdSky(document, sky);
+  const held = open();
+  vi.advanceTimersByTime(920);
+  held.leave();
+  expect(held.dialog.isConnected).toBe(true);
+  // No tap can stop it half-way, over a view that has gone.
+  expect(held.dialog.inert).toBe(true);
+  vi.advanceTimersByTime(600);
+  expect(opacity(held)).toBeLessThan(1);
+  // Escape on the way out changes nothing: it is the same way.
+  held.dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+  vi.advanceTimersByTime(300);
+  expect(held.dialog.isConnected).toBe(false);
+  expect(sky.release).toHaveBeenCalled();
+  expect(held.go.sky).not.toHaveBeenCalled();
+  held.close();
+
+  // Flown out already, as its button does, it closes with nothing more to see.
+  holdSky(document, sky);
+  const flown = open();
+  flown.go.sky.mockImplementation(flown.leave);
+  flown.click('header button');
+  vi.advanceTimersByTime(900);
+  expect(flown.go.sky).toHaveBeenCalledOnce();
+  expect(flown.dialog.isConnected).toBe(false);
+
+  // Come to by a link, there is no sky to fly back to: it fades over it.
+  const linked = open();
+  linked.leave();
+  vi.advanceTimersByTime(200);
+  expect(opacity(linked)).toBeGreaterThan(0);
+  expect(opacity(linked)).toBeLessThan(1);
+  vi.advanceTimersByTime(200);
+  expect(linked.dialog.isConnected).toBe(false);
   vi.useRealTimers();
 });
 

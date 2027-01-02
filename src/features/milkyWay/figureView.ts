@@ -17,6 +17,7 @@ import type { GlobeCamera, ViewState } from '../../state/viewState';
 import type { Fetch } from '../../util/fetchJson';
 import type { FeatureContext } from '../feature';
 import { figureCard, type FigureGoes } from './figureCard';
+import type { FigureExplorer } from './figureExplorer';
 import { cultureFigure, modernFigure, vantage, type FigureInSpace } from './figureInSpace';
 import type { StarFile } from './starFile';
 import { figureLayer } from './figureLayer';
@@ -101,7 +102,9 @@ export function figureView(
   const teller = figureTeller(context);
   const find = figureSource(context.base, context.fetchJson);
   let figure: FigureInSpace | null = null;
-  let dismiss: (() => void) | undefined;
+  let open: FigureExplorer | undefined;
+  /** One on its way out, over the sky it goes back to. */
+  let leaving: FigureExplorer | undefined;
   let wanted: { key: string | null } = { key: null };
   const sky = skyReturn(context);
   return {
@@ -112,8 +115,11 @@ export function figureView(
         if (figure) shape.update({ figure, sunKm });
         return;
       }
-      dismiss?.();
-      dismiss = undefined;
+      leaving?.close();
+      leaving = state.mode === 'sky' ? open : undefined;
+      if (leaving) leaving.leave();
+      else open?.close();
+      open = undefined;
       figure = null;
       wanted = { key: null };
       inView(null);
@@ -141,13 +147,13 @@ export function figureView(
           inView(found);
           shape.update({ figure: found, sunKm });
           const go = figureGoes(context, fly, found);
-          dismiss = exploreFigure(found, state, jdTT, names, {
+          open = exploreFigure(found, state, jdTT, names, {
             load,
             request: context.fetchJson,
             gaia: () => gaiaSample(context.fetchJson),
             sky,
             beside: () => {
-              dismiss = undefined;
+              open = undefined;
               go.beside();
               teller.tell({ key, figure: found, told: figureCard(found, go) });
             },
@@ -164,7 +170,7 @@ export function figureView(
         });
     },
     pick() {
-      if (figure !== null && dismiss === undefined) figureGoes(context, fly, figure).beside();
+      if (figure !== null && open === undefined) figureGoes(context, fly, figure).beside();
     },
   };
 }

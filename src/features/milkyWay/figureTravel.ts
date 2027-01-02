@@ -8,6 +8,8 @@ import { approachCamera, ease, skyCamera, type Move } from './figureCamera';
 interface Travel {
   enter: () => void;
   back: (leave: () => void) => void;
+  /** Out to the view under it, where no way back to the sky was flown. */
+  fade: (leave: () => void) => void;
   track: (star: DepthStar) => StarTrack;
   move: () => Move | undefined;
   cancel: () => void;
@@ -53,37 +55,18 @@ function followStar(
     },
   };
 }
-export function figureTravel(
-  dialog: HTMLDialogElement,
-  field: HTMLElement,
-  horizon: Matrix3,
-  look: SkyLook,
-  draw: () => void,
-): Travel {
-  const sky = takeSky(dialog.ownerDocument);
+/** One flight at a time, drawn at every frame; `reset` puts everything back once it is over. */
+function flights(draw: () => void, reset: () => void) {
   let frame = 0;
-  let move: Move | undefined;
-  /** How much of the way from the sky is behind: 1 once among the stars. */
-  let along = 1;
-  function setMove(motion: Move) {
-    move = motion;
-  }
-
-  function reset() {
+  function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
-    move = undefined;
-    along = 1;
-    dialog.style.removeProperty('opacity');
-    dialog.style.removeProperty('--context');
-    field.style.removeProperty('--disc');
-    dialog.classList.remove('in-flight');
-    sky?.release();
+    reset();
   }
   function run(duration: number, paint: (t: number) => void, done: () => void) {
     cancelAnimationFrame(frame);
     if (duration === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      reset();
+      stop();
       done();
       return;
     }
@@ -94,12 +77,38 @@ export function figureTravel(
       draw();
       if (t < 1) frame = requestAnimationFrame(tick);
       else {
-        reset();
+        stop();
         done();
       }
     }
     tick(start);
   }
+  return { run, stop, flying: () => frame !== 0 };
+}
+
+export function figureTravel(
+  dialog: HTMLDialogElement,
+  field: HTMLElement,
+  horizon: Matrix3,
+  look: SkyLook,
+  draw: () => void,
+): Travel {
+  const sky = takeSky(dialog.ownerDocument);
+  let move: Move | undefined;
+  /** How much of the way from the sky is behind: 1 among the stars, 0 once back. */
+  let along = 1;
+  function setMove(motion: Move) {
+    move = motion;
+  }
+
+  const { run, stop, flying } = flights(draw, () => {
+    move = undefined;
+    dialog.style.removeProperty('opacity');
+    dialog.style.removeProperty('--context');
+    field.style.removeProperty('--disc');
+    dialog.classList.remove('in-flight');
+    sky?.release();
+  });
   function fromSky(t: number) {
     along = t;
     if (sky) move = skyCamera(sky, horizon, look, ease(t));
@@ -121,16 +130,29 @@ export function figureTravel(
         leave,
       );
     },
+    fade(leave) {
+      const from = along;
+      run(
+        340 * from,
+        (t) => {
+          along = from * (1 - t);
+          dialog.style.opacity = String(ease(along));
+        },
+        leave,
+      );
+    },
     track(star) {
+      along = 1;
       return followStar(dialog, field, star, draw, setMove, run);
     },
     move: () => move,
     cancel() {
-      if (frame) {
-        reset();
+      if (flying()) {
+        stop();
+        along = 1;
         draw();
       }
     },
-    dispose: reset,
+    dispose: stop,
   };
 }

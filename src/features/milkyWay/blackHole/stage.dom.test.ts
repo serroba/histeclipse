@@ -77,7 +77,7 @@ function open(key: string) {
   const hole = holes.find((each) => each.key === key);
   if (hole === undefined) throw new Error(key);
   const closed = vi.fn();
-  const close = openHole({ hole, jd: JD, passage: centred, closed });
+  const { close } = openHole({ hole, jd: JD, passage: centred, closed });
   resized.forEach((run) => {
     run();
   });
@@ -378,6 +378,11 @@ describe('the way in', () => {
   const hole = holes.find(({ key }) => key === 'gaia-bh15') ?? holes[0];
   if (hole === undefined) throw new Error('no black holes');
   const stage = () => document.querySelector<HTMLDialogElement>('.hole-stage');
+  const there = vi.fn(() => true);
+  beforeEach(() => {
+    there.mockReturnValue(true);
+  });
+  const opacity = () => Number(stage()?.style.getPropertyValue('--neb-sky'));
 
   it('keeps the Galaxy in view through the approach, then flies into the full-size orbit', async () => {
     still = false;
@@ -385,7 +390,7 @@ describe('the way in', () => {
     // The Galaxy's own controls stay away until the trip is over (`milkyWay.css`).
     const travelling = () => container.classList.contains('hole-travelling');
     approaching.mockReturnValue(new Vector3());
-    layer.update({ hole, jd: JD });
+    layer.update({ hole, jd: JD, there });
     await vi.dynamicImportSettled();
     draw();
     expect(stage()).toBeNull();
@@ -410,10 +415,62 @@ describe('the way in', () => {
     layer.update(null);
   });
 
+  /** One flown into, all the way. */
+  const entered = async () => {
+    still = false;
+    const opened = door(true);
+    opened.layer.update({ hole, jd: JD, there });
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(1800);
+    expect(opened.rings.parent).toBe(opened.scene);
+    return opened;
+  };
+
+  it('flies back out to its ring when the view has left it', async () => {
+    const { layer, left, scene, rings } = await entered();
+    layer.update(null);
+    expect(stage()).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(500);
+    // The Galaxy moves back with it, as on the way in.
+    expect(rings.parent).not.toBe(scene);
+    expect(opacity()).toBeGreaterThan(0);
+    expect(opacity()).toBeLessThan(1);
+    await vi.advanceTimersByTimeAsync(700);
+    expect(stage()).toBeNull();
+    expect(rings.parent).toBe(scene);
+    expect(left).not.toHaveBeenCalled();
+  });
+
+  it('fades into the camera’s own flight when the view has gone somewhere else', async () => {
+    const { layer, scene, rings, container } = await entered();
+    there.mockReturnValue(false);
+    layer.update(null);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(rings.parent).toBe(scene);
+    expect(container.classList.contains('hole-travelling')).toBe(false);
+    expect(opacity()).toBeGreaterThan(0);
+    expect(opacity()).toBeLessThan(1);
+    await vi.advanceTimersByTimeAsync(700);
+    expect(stage()).toBeNull();
+  });
+
+  it('gives way on its way out to the next one opened', async () => {
+    const { layer, left } = await entered();
+    layer.update(null);
+    await vi.advanceTimersByTimeAsync(300);
+    layer.update({ hole, jd: JD, there });
+    expect(stage()).toBeNull();
+    await vi.dynamicImportSettled();
+    expect(document.querySelectorAll('.hole-stage')).toHaveLength(1);
+    layer.update(null);
+    await vi.advanceTimersByTimeAsync(1800);
+    expect(left).not.toHaveBeenCalled();
+  });
+
   it.each([true, false])('opens and closes with the link, the Galaxy drawn: %s', async (seen) => {
     const { layer, left, scene, rings } = door(seen);
-    layer.update({ hole, jd: JD });
-    layer.update({ hole, jd: JD });
+    layer.update({ hole, jd: JD, there });
+    layer.update({ hole, jd: JD, there });
     await vi.dynamicImportSettled();
     expect(document.querySelectorAll('.hole-stage')).toHaveLength(1);
     layer.update(null);
@@ -425,11 +482,11 @@ describe('the way in', () => {
 
   it('says when the reader has left, and opens nothing given up before it loaded', async () => {
     const { layer, left } = door(true);
-    layer.update({ hole, jd: JD });
+    layer.update({ hole, jd: JD, there });
     layer.update(null);
     await vi.dynamicImportSettled();
     expect(stage()).toBeNull();
-    layer.update({ hole, jd: JD });
+    layer.update({ hole, jd: JD, there });
     await vi.dynamicImportSettled();
     stage()?.close();
     expect(left).toHaveBeenCalledOnce();

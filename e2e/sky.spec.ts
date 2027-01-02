@@ -455,23 +455,39 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
     await expect(angle).toHaveValue('0');
     await expect(viewer).not.toHaveAttribute('style', /opacity/);
     // Escape flies back as the button does: the figure has faded into the sky when it goes.
-    await viewer.evaluate((dialog: HTMLDialogElement) => {
-      function look() {
-        if (!dialog.open) return;
-        const { opacity } = dialog.style;
-        document.body.dataset['figure'] = opacity === '' ? '1' : opacity;
-        requestAnimationFrame(look);
-      }
-      look();
-    });
+    const left = await watchFading(page, viewer);
     await page.keyboard.press('Escape');
     await expect(viewer).toHaveCount(0);
     await expect(page).toHaveURL(/mode=sky/);
-    const left = await page.locator('body').getAttribute('data-figure');
-    expect(Number(left)).toBeLessThan(0.5);
+    expect(await left()).toBeLessThan(0.5);
+  });
+  await test.step('And so does the browser’s Back', async () => {
+    await page.locator('.sky-label.is-pickable', { hasText: /^Orion$/ }).click();
+    await expect(angle).toHaveValue('0');
+    await expect(viewer).not.toHaveAttribute('style', /opacity/);
+    const left = await watchFading(page, viewer);
+    await page.goBack();
+    await expect(viewer).toHaveCount(0);
+    await expect(page).toHaveURL(/mode=sky/);
+    await expect(page).not.toHaveURL(/constellation=/);
+    expect(await left()).toBeLessThan(0.5);
   });
   expect(problems).toEqual([]);
 });
+
+/** Watch how solid the constellation's figure is, for how solid it was when it went. */
+async function watchFading(page: Page, viewer: Locator) {
+  await viewer.evaluate((dialog: HTMLDialogElement) => {
+    function look() {
+      if (!dialog.open) return;
+      const { opacity } = dialog.style;
+      document.body.dataset['figure'] = opacity === '' ? '1' : opacity;
+      requestAnimationFrame(look);
+    }
+    look();
+  });
+  return async () => Number(await page.locator('body').getAttribute('data-figure'));
+}
 
 async function unavailableSurveys(page: Page) {
   await page.route(
