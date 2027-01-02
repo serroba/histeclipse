@@ -7,6 +7,7 @@ import type { loadLandmarks } from '../../data/scientificSources';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { REVISED_REDSHIFTS, REVISION_SOURCE } from './distantRevisions';
+import { webbSeen } from './webbSeen';
 import './distantReading.css';
 
 export type Landmarks = Awaited<ReturnType<typeof loadLandmarks>>;
@@ -66,6 +67,7 @@ export function distantReading(
     'div',
     { class: 'distant-reading' },
     element('strong', {}, item.name + ' · z = ' + String(item.redshift)),
+    ...webbSeen(item.id),
     element(
       'p',
       {},

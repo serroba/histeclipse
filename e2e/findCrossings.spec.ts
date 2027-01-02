@@ -40,7 +40,10 @@ test('Compare limbs across ages and return to the original cursor @mobile', asyn
     const box = await dot.boundingBox();
     if (!box) throw new Error('Missing Acanthostega dot');
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    const choices = page.getByRole('dialog', { name: 'Choose a find' });
+    // Their names stand in the chart's own place, with nothing over the view.
+    const choices = page.getByRole('group', { name: 'Choose a find' });
+    await expect(choices).toContainText(/\d finds here/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(choices.getByRole('button', { name: /Strud jaw/ })).toBeVisible();
     await choices.getByRole('button', { name: /Acanthostega.*361.1 Ma/ }).tap();
     await expect(choices).toBeHidden();

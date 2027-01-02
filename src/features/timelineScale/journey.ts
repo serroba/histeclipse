@@ -1,4 +1,4 @@
-import { webbTarget } from '../../data/webbGalaxies';
+import { WEBB_GALAXIES, webbTarget } from '../../data/webbGalaxies';
 import { COSMIC_END } from '../../deepTime/cosmicTime';
 import { followsLight, GALAXY_VIEW } from '../../state/slices/display';
 import type { Store } from '../../state/store';
@@ -353,9 +353,9 @@ export function journey(
   const start = action('Big Bang', () => {
     story.start(0, false);
   });
+  // To the farthest, where it is in the sky: the view tells of it there, and lists the others.
   const galaxies = action('Webb galaxies', () => {
-    story.start(GALAXIES, false);
-    story.read('observed');
+    navigate(store, 'webb-' + WEBB_GALAXIES[0].id, null);
   });
   const today = action('Observations', () => {
     story.start(REVEAL + TRAVEL, false);

@@ -2,7 +2,7 @@ import { earlyStage, MODELLED_NOTE } from '../../deepTime/beforeLight';
 import { cosmicMarkAt } from '../../deepTime/cosmicTime';
 import { SOURCES } from '../../sources/registry';
 import { citedParagraph } from '../../ui/citedText';
-import { link, licence } from './observationMedia';
+import { link, licence } from '../../ui/exposure';
 import { element } from '../../ui/dom';
 import type { JourneyMoment } from './journeyTime';
 

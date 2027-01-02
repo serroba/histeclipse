@@ -28,13 +28,21 @@ function candidates(stage: HTMLElement, event: MouseEvent): Candidate[] {
   return nearby.sort((a, b) => a.distance - b.distance);
 }
 
+/** Finds too close together to tell apart: their names, in the chart's own place until one is picked. */
 function choose(stage: HTMLElement, hits: Candidate[], pick: (id: string) => void): void {
-  const close = element('button', { type: 'button', class: 'finds-choose-cancel' }, 'Cancel');
-  const dialog = element(
-    'dialog',
-    { class: 'finds-choose', 'aria-label': 'Choose a find' },
-    element('h3', {}, 'Choose a find'),
+  const back = element('button', { type: 'button', class: 'finds-choose-back' }, '← The chart');
+  const list = element('ul');
+  const place = element(
+    'div',
+    { class: 'finds-choose', role: 'group', 'aria-label': 'Choose a find' },
+    // Few fit in the chart's place: how many there are to scroll through.
+    element('div', { class: 'finds-choose-top' }, back, `${String(hits.length)} finds here`),
+    list,
   );
+  function close(): void {
+    place.remove();
+    stage.classList.remove('is-choosing');
+  }
   for (const { button, id, age } of hits) {
     const option = element(
       'button',
@@ -44,20 +52,24 @@ function choose(stage: HTMLElement, hits: Candidate[], pick: (id: string) => voi
       element('small', {}, age + ' Ma'),
     );
     option.addEventListener('click', () => {
-      dialog.close();
+      close();
       pick(id);
     });
-    dialog.append(option);
+    list.append(element('li', {}, option));
   }
-  dialog.append(close);
-  close.addEventListener('click', () => {
-    dialog.close();
+  const leave = (): void => {
+    close();
+    hits[0]?.button.focus();
+  };
+  back.addEventListener('click', leave);
+  place.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    leave();
   });
-  dialog.addEventListener('close', () => {
-    dialog.remove();
-  });
-  stage.append(dialog);
-  dialog.showModal();
+  stage.append(place);
+  stage.classList.add('is-choosing');
+  list.querySelector('button')?.focus({ preventScroll: true });
 }
 
 /** Keyboard and assistive clicks already identify a particular find. */
