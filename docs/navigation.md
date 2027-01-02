@@ -650,6 +650,12 @@ where it lay then and the genera found most are in sight; its picture, records a
 **Enter the tree** from it leaves the corner to the tree. With a genus's tree raised over Earth, a
 tap alone tells of a cell. The full-screen fossil explorer keeps a reader of its own.
 
+The finds of ancient people, the places where their DNA was read and the routes argued for are told of
+the same way (`src/features/humans/told.ts`): a route from as far as it takes to see the whole of it.
+A find not marked at the moment shown is gone to at its own date. What has no place of its own, such
+as a species, an interbreeding or an answer argued for, is told in the corner over the view as it is;
+asked for from a find, it is a step within the find's story.
+
 The sources of Extraction's curves and of Metals are told in the same corner, beside the curve or the
 cube they are of.
 

@@ -120,7 +120,7 @@ test('“Show only what U–Th dated” leaves La Pasiega among the finds, and t
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await page.route('https://volcano.si.edu/**', (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
@@ -131,8 +131,9 @@ test('“Show only what U–Th dated” leaves La Pasiega among the finds, and t
     await page.goto('./?ma=0.064&scale=ice&cam=43,-4,3&layers=humans');
     await globeRendered(page);
   });
-  await test.step('When they ask for only what uranium–thorium dated, from La Pasiega’s card', async () => {
+  await test.step('When they ask for only what uranium–thorium dated, from La Pasiega’s story', async () => {
     await page.locator('.human-site', { hasText: 'La Pasiega' }).click();
+    await card.getByText('Where next?', { exact: true }).click();
     await card.getByRole('button', { name: 'How was this dated? Uranium-series (U–Th)' }).click();
     await expect(card).toContainText('minimum age for the painting');
     await expect(card).toContainText('Researchers dispute the age');

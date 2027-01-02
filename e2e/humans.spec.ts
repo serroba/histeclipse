@@ -9,6 +9,7 @@ import {
   globeRendered,
   openLayers,
   pickSpan,
+  readMore,
   showDeepDetails,
   turnOnLayer,
   test,
@@ -120,13 +121,13 @@ test('a dispersal model shades where it has people settled, scenario by scenario
   expect(problems).toEqual([]);
 });
 
-test('a find opens its card: its claim, its source, its rivals and a picture @acceptance', async ({
+test('a tap flies to a find and tells its claim, its source, its rivals and a picture in the corner @acceptance', async ({
   page,
 }) => {
-  // Two complete ice-age globe loads and two cards can take over 30 s on CI.
+  // Two complete ice-age globe loads and two flights can take over 30 s on CI.
   test.slow();
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the finds 60,000 years ago, looking at Australia', async () => {
     await page.goto('./?ma=0.06&scale=ice&cam=-15,135,3&layers=humans');
     await globeRendered(page);
@@ -134,9 +135,13 @@ test('a find opens its card: its claim, its source, its rivals and a picture @ac
   await test.step('When they tap Madjedbebe', async () => {
     await page.locator('.human-site', { hasText: 'Madjedbebe' }).click();
   });
-  await test.step('Then its card gives the claim with its source, and the rival date', async () => {
-    await expect(card).toBeVisible();
+  await test.step('Then it is gone to, and told of in the corner with nothing over the view', async () => {
     await expect(card.getByRole('heading', { name: 'Madjedbebe' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page).toHaveURL(/cam=-12\.\d+,132\.\d+,1\.1\d*/);
+  });
+  await test.step('And its story gives the claim with its source, and the rival date', async () => {
+    await readMore(page);
     // The paper is linked where the card names it (#1644) and again among its links.
     await expect(
       card.getByRole('link', { name: 'Clarkson et al. 2017, Nature' }).first(),
@@ -148,15 +153,12 @@ test('a find opens its card: its claim, its source, its rivals and a picture @ac
     await expect(card.getByRole('link', { name: 'Wikipedia' })).toBeVisible();
   });
   await test.step('When they open a find with a picture, it shows with its credit', async () => {
-    await page.getByRole('button', { name: 'Close' }).last().click();
     await page.goto('./?ma=0.3&scale=ice&cam=30,-5,3&layers=humans');
     await globeRendered(page);
     await page.locator('.human-site', { hasText: 'Jebel Irhoud' }).click();
-    await expect(card.locator('.marker-card-image figcaption')).toContainText(
-      'via Wikimedia Commons.',
-    );
+    await expect(card.locator('figcaption').first()).toContainText('via Wikimedia Commons.');
     // Asked for without a referrer: some hosts (the Smithsonian's) refuse other sites' pages.
-    await expect(card.locator('.marker-card-image img')).toHaveAttribute(
+    await expect(card.locator('figure img').first()).toHaveAttribute(
       'referrerpolicy',
       'no-referrer',
     );
@@ -168,7 +170,7 @@ test('a find tells what was found, how it was dated and why it matters, and lead
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the finds 300,000 years ago, looking at Morocco', async () => {
     await page.goto('./?ma=0.3&scale=ice&cam=30,-5,3&layers=humans');
     await globeRendered(page);
@@ -176,7 +178,8 @@ test('a find tells what was found, how it was dated and why it matters, and lead
   await test.step('When they tap Jebel Irhoud', async () => {
     await page.locator('.human-site', { hasText: 'Jebel Irhoud' }).click();
   });
-  await test.step('Then its card says what was found, how it was dated, and why it matters', async () => {
+  await test.step('Then its story says what was found, how it was dated, and why it matters', async () => {
+    await readMore(page);
     await expect(card).toContainText('Found');
     await expect(card).toContainText('Thermoluminescence of heated flints');
     await expect(card).toContainText('Why it matters');
@@ -184,14 +187,16 @@ test('a find tells what was found, how it was dated and why it matters, and lead
     await expect(card).toContainText(/Supports \((dating|fossil|genetic|archaeological)\)/);
   });
   await test.step('When they ask how it was dated by thermoluminescence (#1485)', async () => {
+    await card.getByText('Where next?', { exact: true }).click();
     await card.getByRole('button', { name: 'How was this dated? Thermoluminescence' }).click();
   });
-  await test.step('Then the method’s card says what it is, in the claim’s words, and leads back', async () => {
+  await test.step('Then the method’s story says what it is, in the claim’s words, and leads back', async () => {
     await expect(card.getByRole('heading')).toHaveText('How was this dated? Thermoluminescence');
     await expect(card).toContainText('As the source puts it');
     await expect(card).toContainText('Thermoluminescence of heated flints');
     await card.getByRole('button', { name: 'Back to Jebel Irhoud' }).click();
     await expect(card.getByRole('heading')).toHaveText('Jebel Irhoud');
+    await card.getByText('Where next?', { exact: true }).click();
     await expect(
       card.getByRole('button', { name: /^How was this dated\? Uranium-series/ }),
     ).toBeVisible();
@@ -202,7 +207,7 @@ test('a find tells what was found, how it was dated and why it matters, and lead
   await test.step('When they go to its species', async () => {
     await card.getByRole('button', { name: 'About Homo sapiens' }).click();
   });
-  await test.step('Then the species’ card gives its span, body and tools, with their papers', async () => {
+  await test.step('Then the species’ story gives its span, body and tools, with their papers', async () => {
     await expect(card.getByRole('heading', { name: 'Modern humans (Homo sapiens)' })).toBeVisible();
     await expect(card).toContainText('315,000 years ago to today');
     await expect(card).toContainText('Tools and ways');
@@ -211,12 +216,16 @@ test('a find tells what was found, how it was dated and why it matters, and lead
       /^https:\/\/doi\.org\/10\./,
     );
   });
+  await test.step('And it leads back to the find', async () => {
+    await card.getByRole('button', { name: 'Back to Jebel Irhoud' }).click();
+    await expect(card.getByRole('heading')).toHaveText('Jebel Irhoud');
+  });
   expect(problems).toEqual([]);
 });
 
-test('the note lists the species marked, each opening its card', async ({ page }) => {
+test('the note lists the species marked, each told of in the corner', async ({ page }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the ice ages 60,000 years ago with Humans on', async () => {
     await page.goto('./?ma=0.06&scale=ice&layers=humans');
     await globeRendered(page);
@@ -228,18 +237,19 @@ test('the note lists the species marked, each opening its card', async ({ page }
       .getByRole('button', { name: 'Denisovans', exact: true })
       .click();
   });
-  await test.step('Then the Denisovans’ card opens', async () => {
+  await test.step('Then the Denisovans are told of, with nothing over the view', async () => {
     await expect(card.getByRole('heading', { name: 'Denisovans' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
   expect(problems).toEqual([]);
 });
 
-test('routes argued for are drawn side by side, each opening its card with its source (#177)', async ({
+test('routes argued for are drawn side by side, each told of with its source (#177)', async ({
   page,
 }) => {
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the ice ages 60,000 years ago, looking at the Indian Ocean', async () => {
     await page.goto('./?ma=0.06&scale=ice&cam=15,60,3&layers=humans');
     await globeRendered(page);
@@ -252,8 +262,9 @@ test('routes argued for are drawn side by side, each opening its card with its s
   await test.step('When they tap the southern route', async () => {
     await page.locator('.human-route', { hasText: 'Southern route?' }).click();
   });
-  await test.step('Then its card gives whose argument it is, and the other answer', async () => {
+  await test.step('Then its story gives whose argument it is, and the other answer', async () => {
     await expect(card.getByRole('heading', { name: 'Southern route' })).toBeVisible();
+    await readMore(page);
     // Linked where the card names it (#1644), in its evidence too, and among its links: the last.
     await expect(
       card.getByRole('link', { name: 'Macaulay et al. 2005, Science' }).last(),
@@ -366,11 +377,11 @@ test('the legend shows only one species, and all again, in a link that keeps it 
   expect(problems).toEqual([]);
 });
 
-test('a Neanderthal site’s card lists the DNA read there, each with its paper and its data (#1047)', async ({
+test('a Neanderthal site’s story lists the DNA read there, each with its paper and its data (#1047)', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Neanderthals only, 40,000 years ago, looking at Croatia', async () => {
     await page.goto('./?ma=0.04&scale=ice&cam=46,16,1.6&layers=humans&species=neanderthal');
     await globeRendered(page);
@@ -378,7 +389,8 @@ test('a Neanderthal site’s card lists the DNA read there, each with its paper 
   await test.step('When they tap Vindija Cave', async () => {
     await page.locator('.human-site', { hasText: 'Vindija' }).first().click();
   });
-  await test.step('Then its card lists the samples read there, with their papers and data', async () => {
+  await test.step('Then its story lists the samples read there, with their papers and data', async () => {
+    await readMore(page);
     await expect(card).toContainText('Ancient DNA');
     await expect(card).toContainText('DNA: Vindija');
     await expect(card.getByRole('link', { name: /: the data$/ }).first()).toHaveAttribute(
@@ -393,7 +405,7 @@ test('interbreeding is told episode by episode, each with its estimates, and lea
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the ice ages 30,000 years ago with Humans on', async () => {
     await page.goto('./?ma=0.03&scale=ice&layers=humans');
     await globeRendered(page);
@@ -405,12 +417,14 @@ test('interbreeding is told episode by episode, each with its estimates, and lea
       .getByRole('button', { name: 'Recent Neanderthal ancestors in the first Europeans' })
       .click();
   });
-  await test.step('Then its card gives who, when, the estimates side by side, and a way to Oase', async () => {
+  await test.step('Then its story gives who, when, the estimates side by side, and a way to Oase', async () => {
+    await readMore(page);
     await expect(card).toContainText('From Neanderthals into Homo sapiens');
     await expect(card).toContainText('Estimate');
     await expect(card).toContainText('Inferred from DNA');
     await card.getByRole('button', { name: /Oase/ }).click();
     await expect(card.getByRole('heading', { name: /Oase/ })).toBeVisible();
+    await expect(page).toHaveURL(/cam=45\.\d+,21\.\d+,1\.1\d*/);
   });
   expect(problems).toEqual([]);
 });
@@ -442,7 +456,7 @@ test('Rising Star and Jebel Irhoud explain tooth dating and return to the same f
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   for (const [site, camera, evidence] of [
     ['Rising Star Cave', '-26,28,5', 'three teeth'],
     ['Jebel Irhoud', '30,-5,3', 'of a tooth'],
@@ -451,6 +465,7 @@ test('Rising Star and Jebel Irhoud explain tooth dating and return to the same f
       await page.goto('./?ma=0.3&scale=ice&cam=' + camera + '&layers=humans');
       await globeRendered(page);
       await page.locator('.human-site', { hasText: site }).click();
+      await card.getByText('Where next?', { exact: true }).click();
       await card
         .getByRole('button', { name: 'How was this dated? Electron spin resonance' })
         .click();
