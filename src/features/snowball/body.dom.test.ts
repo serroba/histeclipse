@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import sites from '../../../public/data/snowball.json';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Thing } from '../../ui/told/things';
 import type { Capability, FeatureContext } from '../feature';
 import { mountSnowball } from './body';
 
@@ -25,11 +26,13 @@ function fakeContext(failing = false, lessMotion = false) {
   const drawn: unknown[] = [];
   const ownTime = {
     watch: vi.fn(),
+    watching: () => false,
     arrive: vi.fn<(event: unknown, ma: number) => string>(() => 'clock'),
   };
   const timeline = { playing: vi.fn(() => false) };
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
+  const setCamera = vi.fn();
   const context = {
     base: '/',
     fetchJson: () =>
@@ -38,13 +41,20 @@ function fakeContext(failing = false, lessMotion = false) {
         : Promise.resolve(new Response(JSON.stringify(sites))),
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify: vi.fn(),
-    change: vi.fn(),
-    cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    change: (update: (state: ViewState) => ViewState) => {
+      update(on);
+    },
+    cards: {
+      tell: (_by: string, thing: Thing | null) => {
+        if (thing !== null && 'card' in thing) cards.push(thing.card);
+      },
+    },
+    camera: { setCamera },
     timeline,
     ownTime,
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, ownTime, timeline };
+  return { context, drawn, cards, refresh, setCamera, ownTime, timeline };
 }
 
 async function loaded(state: ViewState, failing = false, lessMotion = false) {
@@ -59,10 +69,10 @@ async function loaded(state: ViewState, failing = false, lessMotion = false) {
 }
 
 describe('the snowball layer’s body', () => {
-  it('loads its places, marks them near a glaciation, and opens a place’s card', async () => {
+  it('loads its places, marks them near a glaciation, and goes to a place', async () => {
     const fake = fakeContext();
     const shown = mountSnowball(fake.context);
-    // A place asked for before its marks are drawn opens once they are.
+    // A place asked for before its marks are drawn is gone to once they are.
     shown.pick?.('franklin');
     shown.show?.(on, JD);
     expect(shown.said?.()).toBe('Loading the snowball glaciations’ places…');
@@ -71,6 +81,10 @@ describe('the snowball layer’s body', () => {
     });
     shown.show?.(on, JD);
     expect(shown.said?.()).toBe('Sturtian glaciation');
+    await Promise.resolve();
+    expect(fake.setCamera).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ distance: 1.4 }),
+    );
     expect(fake.cards.map(({ title }) => title)).toEqual(['Sturtian glaciation']);
     shown.pick?.('elatina');
     expect(fake.cards).toHaveLength(1);
@@ -102,7 +116,7 @@ describe('the snowball layer’s body', () => {
     expect(shown.said?.()).toBe('Could not load the snowball glaciations’ places.');
   });
 
-  it('opens a glaciation’s clock from a card, deep time waiting just before it began', async () => {
+  it('opens a glaciation’s clock from a place’s story, deep time waiting just before it began', async () => {
     const { shown, cards, ownTime } = await loaded({ ...on, snowball: 'slush' });
     shown.pick?.('otavi');
     const action = cards.at(-1)?.action;
@@ -131,7 +145,7 @@ describe('the snowball layer’s body', () => {
     expect(ownTime.arrive).toHaveBeenCalledOnce();
   });
 
-  it('opens the Makganyene’s card, with no clock to watch (#1551)', async () => {
+  it('tells of the Makganyene, with no clock to watch (#1551)', async () => {
     const { shown, cards } = await loaded({ ...on, ma: 2430 });
     shown.pick?.('griqualand-west');
     expect(cards.at(-1)?.title).toBe('Makganyene glaciation');

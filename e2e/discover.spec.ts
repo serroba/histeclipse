@@ -50,7 +50,7 @@ test('questions open the mammoth story and Snowball Earth evidence in place @mob
   await expect(mammoths).toBeFocused();
   await panel.getByRole('tab', { name: 'Climate' }).click();
   await panel.getByRole('button', { name: 'Did Earth freeze over?' }).click();
-  await expect(page.getByTestId('marker-card')).toContainText('Sturtian glaciation');
+  await expect(page.getByTestId('thing')).toContainText('Sturtian glaciation');
 });
 
 test('on a short phone Explore follows the current layer and respects a different choice @mobile', async ({

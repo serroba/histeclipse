@@ -642,7 +642,8 @@ corner, with the way back over its title. Escape puts the story away, as its but
 the corner takes the foot of the screen and the marker stays in sight above it. `markerTeller`
 (`src/ui/told/markers.ts`) does this for a layer: give it what is told of each marker and how near
 to go, and `keep` it told where the view is. Volcanoes, sediment cores, impact craters, caves, dams,
-Roman mines and the places of Ice and snow use it. The other markers still open a card.
+Roman mines and the places of Ice and snow, of the mass extinctions and of Snowball Earth use it.
+What a passage or a link names before it is marked, `ask` goes to once it is.
 
 Fossils do the same on the 540 Myr span, each cell with the land of its time round it. Its finds,
 where it lay then and the genera found most are in sight; its picture, records and source follow.
