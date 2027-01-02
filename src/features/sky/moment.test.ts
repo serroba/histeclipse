@@ -7,7 +7,7 @@ import type { BodiesSeen } from '../../sky/aim';
 import { observerPosition } from '../../sky/bodies';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import { julianDayNumber } from '../../time/julianDay';
-import { momentCache, momentKey, sameMoment, skyMoment } from './moment';
+import { eclipseLook, momentCache, momentKey, sameMoment, skyMoment } from './moment';
 
 const base: ViewState = { ...defaultViewState(new Date(Date.UTC(2024, 3, 8))), mode: 'sky' };
 const at = (state: ViewState, moonReady = true) => momentKey(state, moonReady);
@@ -86,6 +86,26 @@ describe('skyMoment', () => {
     const moment = skyMoment(seen(null));
     expect(moment.seen.sun).toBe(sun);
     expect(moment.horizon).toHaveLength(3);
+  });
+});
+
+describe('following an eclipse in the sky (#1182)', () => {
+  it('keeps the zoom and aims at the same apparent direction for two aligned discs', () => {
+    const now = skyMoment(seen(moonInFront()));
+    const solar = eclipseLook(now, 'sun', 2);
+    const lunar = eclipseLook(now, 'moon', 12);
+    expect(solar?.fov).toBe(2);
+    expect(lunar?.fov).toBe(12);
+    expect(solar?.altitude).toBeGreaterThan(60);
+    expect(lunar?.altitude).toBeCloseTo(solar?.altitude ?? NaN, 8);
+    expect(lunar?.azimuth).toBeCloseTo(solar?.azimuth ?? NaN, 8);
+  });
+
+  it('handles a missing Moon and faces the horizon after moonset', () => {
+    expect(eclipseLook(skyMoment(seen(null)), 'moon', 12)).toBeNull();
+    const [x, y, z] = moonInFront();
+    const hidden = skyMoment(seen([-x, -y, -z]));
+    expect(eclipseLook(hidden, 'moon', 12)?.altitude).toBe(0);
   });
 });
 
