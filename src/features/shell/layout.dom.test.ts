@@ -86,6 +86,7 @@ describe('keeping the globe centred, and the panels clear of each other', () => 
   it.each([
     ['a light followed', 'sky-notes', 'data-follows-light', 300],
     ['a thing gone to', 'thing-notes', 'data-open', 300],
+    ['a picture grown in it', 'sky-notes', 'data-around', 300],
     ['one beside the globe', 'sky-notes', 'data-follows-light', 0],
   ])('Given the story of %s, Then it takes the foot of a phone only', (_, name, mark, taken) => {
     const { root, onInsets } = page({ hud: HUD, natural: 300, cards: [] });

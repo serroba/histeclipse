@@ -1,6 +1,8 @@
 /** Keep a real source link for modified clicks and the context menu. Only load the
- * larger file on demand, with the displayed copy as a fallback. */
+ * larger file on demand, with the displayed copy as a fallback. In a story beside the view the
+ * picture grows where it is; on a page over the view it opens over that page. */
 import { element } from './dom';
+import { growInPlace, tellerOf } from './pictureInPlace';
 import './sourceImage.css';
 
 interface Photo {
@@ -27,6 +29,12 @@ function larger(src: string): string {
   );
 }
 
+const largeCopy = (image: HTMLImageElement, photo: Photo): string =>
+  photo.large ?? larger(image.src);
+
+const fullSize = (display: string, photo: Photo): HTMLAnchorElement =>
+  sourceLink(photo.original ?? display, 'Full size ↗');
+
 function enlarge(image: HTMLImageElement, photo: Photo): void {
   const close = element(
     'button',
@@ -34,8 +42,8 @@ function enlarge(image: HTMLImageElement, photo: Photo): void {
     '×',
   );
   const large = element('img', { alt: image.alt, referrerpolicy: 'no-referrer' });
-  const display = photo.large ?? larger(image.src);
-  const file = sourceLink(photo.original ?? display, 'Full size ↗');
+  const display = largeCopy(image, photo);
+  const file = fullSize(display, photo);
   const source = sourceLink(photo.page, photo.label ?? 'Image source ↗');
   const dialog = element(
     'dialog',
@@ -78,16 +86,39 @@ function enlarge(image: HTMLImageElement, photo: Photo): void {
 export function sourceImage(image: HTMLImageElement, photo: Photo): HTMLElement {
   const preview = sourceLink(photo.page, image);
   preview.className = 'source-preview';
-  preview.title = 'Enlarge image';
-  preview.setAttribute('aria-haspopup', 'dialog');
-  preview.setAttribute('aria-label', `Enlarge image: ${image.alt}`);
+  const source = sourceLink(photo.page, photo.label ?? 'Image source ↗');
+  source.className = 'source-direct';
+  const box = element('div', { class: 'source-image' }, preview, source);
+  /** Makes the picture small again, while it is large. */
+  let small: (() => void) | undefined;
+
+  function named(): void {
+    const does = small === undefined ? 'Enlarge image' : 'Make smaller';
+    preview.title = does;
+    preview.setAttribute('aria-label', `${does}: ${image.alt}`);
+  }
+
+  function grow(teller: HTMLElement, event: MouseEvent): void {
+    const display = largeCopy(image, photo);
+    const full = fullSize(display, photo);
+    full.className = 'source-direct';
+    const onSmall = (): void => {
+      small = undefined;
+      named();
+    };
+    small = growInPlace({ box, preview, image, display, full, onSmall }, teller, event);
+    named();
+  }
+
   preview.addEventListener('click', (event) => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
-    enlarge(image, photo);
+    const teller = tellerOf(box);
+    if (small !== undefined) small();
+    else if (teller === null) enlarge(image, photo);
+    else grow(teller, event);
   });
-  const source = sourceLink(photo.page, photo.label ?? 'Image source ↗');
-  source.className = 'source-direct';
-  return element('div', { class: 'source-image' }, preview, source);
+  named();
+  return box;
 }

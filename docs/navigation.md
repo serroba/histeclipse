@@ -210,7 +210,7 @@ stands upright at its site. A craft we have no model of is told of from just bey
 planets behind. So is each place a Voyager crossed the edge of the Sun's wind.
 
 The story starts with one sentence, the pictures it took and the two best ways on. **More about it**
-holds the rest. A picture grows in place, with its credit and licence. Where the camera stays, **–**
+holds the rest. [A picture grows in place](#a-picture-in-a-story). Where the camera stays, **–**
 folds the story under its name. Where it was only tapped, **×** puts it away. The list of telescopes
 stands in the same corner, and picking one flies there. On a phone the story takes the foot of the
 screen and the time bar waits until it is put away.
@@ -647,6 +647,20 @@ Each journey must work by keyboard and touch (#732).
   heading to move between the map, half view and full view. Keep the text independently
   scrollable. Lowering a card keeps the map interactive and preserves the selected evidence.
   Tapping the grip returns to the previous reading height. Close or Resume restores the timeline.
+
+### A picture in a story
+
+A tap on a picture makes it large where it is, and nothing opens over the view. The corner takes more
+room, the rest of the story is set aside, and the place told of stays in sight. The larger file is
+asked for only then. The source, **Full size** and the credit with its licence are under it. Where a
+picture would hardly grow whole, as on a phone, it is drawn larger than its frame about the point
+that was tapped, and moved about by touch. Another tap, **Make smaller** or Escape makes it small
+again, and the story is where it was left. Escape then puts the story away. The year's bar waits
+under the corner meanwhile, and the view does not move on a wide screen.
+
+`sourceImage` (`src/ui/sourceImage.ts`) does this for every picture in the corner, in Life's panel
+and in its card of a find. On a page of its own over the view, such as the museums' collections or
+the fossil explorer, a picture still opens over that page. So it does in the time bar's own notes.
 
 ### Markers on Earth
 
