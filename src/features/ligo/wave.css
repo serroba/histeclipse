@@ -83,6 +83,30 @@
   cursor: pointer;
 }
 
+/* What is known of it, in place of the words about the chapter; the scene stays in sight above. */
+.wave-known {
+  max-height: min(38vh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.wave-known[hidden],
+.wave-stage:has(.wave-known:not([hidden])) :is(.wave-about, .wave-scale, .wave-sound-note) {
+  display: none;
+}
+
+.wave-known h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.wave-known p {
+  color: var(--ink-muted);
+}
+
 /* The chapters, with room for Livingston on narrow phones. */
 .wave-chapters {
   display: flex;
@@ -95,7 +119,8 @@
   padding-inline: 2px;
 }
 
-.wave-chapter[aria-pressed='true'] {
+.wave-chapter[aria-pressed='true'],
+.wave-control[aria-expanded='true'] {
   border-color: #ffc861;
   background: rgb(255 200 97 / 0.16);
 }

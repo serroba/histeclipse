@@ -7,6 +7,7 @@ import { FIRST_HOUR_MS } from './nucleosynthesis';
 import { createStore } from '../../state/store';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import { GW150914_CARD, GW170817_CARD, HEAVY_ELEMENTS_CARD } from './eventCard';
+import type { MarkerCardContent } from '../../ui/markerCard';
 import type { WaveView, WaveViewOptions } from './waveView';
 import { mountWave, type WaveContext } from './body';
 
@@ -18,7 +19,6 @@ interface Mounted {
   readonly store: ReturnType<typeof createStore<ViewState>>;
   readonly notify: ReturnType<typeof vi.fn>;
   readonly controlShower: ReturnType<typeof vi.fn>;
-  readonly showCard: ReturnType<typeof vi.fn>;
   readonly played: ReturnType<typeof vi.fn>;
   readonly fetched: string[];
   readonly part: ReturnType<typeof mountWave>;
@@ -33,7 +33,6 @@ function mount(fails: 'view' | 'data' | null = null): Mounted {
   const store = createStore<ViewState>(defaultViewState(new Date('2026-01-01T00:00:00Z')));
   const notify = vi.fn();
   const controlShower = vi.fn();
-  const showCard = vi.fn();
   const played = vi.fn();
   const views: Mounted['views'] = [];
   const fetched: string[] = [];
@@ -72,7 +71,6 @@ function mount(fails: 'view' | 'data' | null = null): Mounted {
     stop: vi.fn(),
     sync: { step: vi.fn() },
     globe: { controlShower, setCamera: vi.fn(), addLayer: vi.fn() },
-    showCard,
     audio: () => {
       played();
       throw new Error('no sound here');
@@ -102,10 +100,16 @@ function mount(fails: 'view' | 'data' | null = null): Mounted {
   store.subscribe((state) => {
     part.render(state);
   });
-  return { views, store, notify, controlShower, showCard, played, fetched, part };
+  return { views, store, notify, controlShower, played, fetched, part };
 }
 
 const settled = (): Promise<unknown> => new Promise((resolve) => setTimeout(resolve, 0));
+/** What the stage tells is known of the wave; null while it is folded away. */
+const known = (): string | null => {
+  const told = document.querySelector<HTMLElement>('.wave-known');
+  return told?.hidden === false ? told.textContent : null;
+};
+const said = ({ title, facts }: MarkerCardContent): string => `${title}${facts[0]?.[0] ?? ''}`;
 const open = (store: Mounted['store']): void => {
   store.set((state) => ({ ...state, wave: 'gw150914' }));
 };
@@ -205,13 +209,23 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     expect(fetched).toEqual(['/data/gw150914.json', '/data/gw150914.json']);
   });
 
-  it('Given it open, Then it plays the measured wave, fetched once, and its card opens from the stage', async () => {
-    const { views, store, showCard, fetched } = mount();
+  it('Given it open, Then it plays the measured wave, fetched once, and the stage tells what is known of it', async () => {
+    const { views, store, fetched } = mount();
     open(store);
     await settled();
     expect(views[0]?.options.wave.peak).toBeGreaterThan(0.8e-21);
     click('About GW150914');
-    expect(showCard).toHaveBeenCalledWith(expect.objectContaining(GW150914_CARD));
+    expect(known()).toContain(said(GW150914_CARD));
+    expect(document.querySelector('dialog')).toBeNull();
+    // The button that opened it folds it away, and so does Escape, before it closes the story.
+    click('About GW150914');
+    expect(known()).toBeNull();
+    click('About GW150914');
+    const escape = () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    escape();
+    expect(known()).toBeNull();
+    expect(store.get().wave).toBe('gw150914');
     click('Close');
     open(store);
     await settled();
@@ -241,14 +255,13 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     expect(stage().textContent).toContain('not to scale');
   });
 
-  it('Given the card opened from the stage, When its action is taken, Then the story plays from its start', async () => {
-    const { views, store, showCard } = mount();
+  it('Given what is known of it open, When the story is asked for from there, Then the story plays from its start', async () => {
+    const { views, store } = mount();
     store.set((state) => ({ ...state, wave: 'gw150914', waveChapter: 'detector' }));
     await settled();
     click('About GW150914');
-    const card = showCard.mock.calls[0]?.[0] as { action?: { label: string; run: () => void } };
-    expect(card.action?.label).toBe('Play the story from its start');
-    card.action?.run();
+    click('Play the story from its start');
+    expect(known()).toBeNull();
     expect(store.get().waveChapter).toBe('source');
     expect(views[0]?.view.setChapter).toHaveBeenLastCalledWith('source');
     expect(views[0]?.view.restart).toHaveBeenCalled();
@@ -304,7 +317,7 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
   });
 
   it('Given GW170817 named (#990), Then its story opens with its neutron stars, its own words and card, fetching only what was recorded', async () => {
-    const { views, store, showCard, fetched, played } = mount();
+    const { views, store, fetched, played } = mount();
     store.set((state) => ({ ...state, wave: 'gw170817', waveChapter: 'journey' }));
     await settled();
     expect(fetched).toEqual(['/data/gw170817.json']);
@@ -336,7 +349,10 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
       /^12:41:04\.41\d UTC$/,
     );
     click('About GW170817');
-    expect(showCard).toHaveBeenCalledWith(expect.objectContaining(GW170817_CARD));
+    expect(known()).toContain(said(GW170817_CARD));
+    // Read on as the story goes to its next chapter by itself.
+    views[0]?.options.onChapterEnd?.();
+    expect(known()).toContain(said(GW170817_CARD));
     click('Hear it');
     expect(played).toHaveBeenCalledTimes(1);
   });
@@ -396,7 +412,7 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
   });
 
   it('Given GW170817’s kilonova (#992), Then its gold and platinum card is offered there, and only there', async () => {
-    const { views, store, showCard } = mount();
+    const { views, store } = mount();
     const more = (): HTMLButtonElement | undefined =>
       [...stage().querySelectorAll('button')].find(
         (made) => made.textContent === 'Gold and platinum',
@@ -427,9 +443,11 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     expect(more()?.hidden).toBe(false);
     expect(stage().querySelector<HTMLElement>('[data-testid="wave-scale"]')?.hidden).toBe(true);
     click('Gold and platinum');
-    expect(showCard).toHaveBeenLastCalledWith(HEAVY_ELEMENTS_CARD);
+    expect(known()).toContain(said(HEAVY_ELEMENTS_CARD));
     click('The source');
     expect(more()?.hidden).toBe(true);
+    // Its facts go with the chapter that offers them.
+    expect(known()).toBeNull();
     expect(slider.parentElement?.hidden).toBe(false);
     expect(document.querySelector<HTMLElement>('.glow-caption')?.hidden).toBe(false);
     view?.options.onGlow?.(-2000);
@@ -447,9 +465,8 @@ describe('a gravitational wave passing, as a part of the page (#829)', () => {
     await settled();
     expect(more()).toBeUndefined();
     // GW150914 has no second card: its button, hidden, does nothing.
-    const calls = showCard.mock.calls.length;
     [...stage().querySelectorAll('button')].find((made) => made.textContent === '')?.click();
-    expect(showCard).toHaveBeenCalledTimes(calls);
+    expect(known()).toBeNull();
   });
 
   it('Given what GW170817’s detectors recorded cannot be fetched (#1000), Then the story plays without it, and says so', async () => {

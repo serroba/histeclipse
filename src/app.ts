@@ -371,7 +371,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     closeLayers: layersPanel.dialog.close.bind(layersPanel.dialog),
   });
   // A gravitational wave passing (#829): space stretched and squeezed, over the globe.
-  const wave = mountWave({ ...partContext, globe, stop, sync, showCard: markerCard.show });
+  const wave = mountWave({ ...partContext, globe, stop, sync });
   const tell = mountThings(globeContainer, () => deepTime.holdForReading());
   const telescopeList = mountTelescopeList({ ...partContext, tell });
   // Cliopatria borders for states and eclipses, and the last states shown on the years track.
