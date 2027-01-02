@@ -1,17 +1,24 @@
 /**
  * Feature: Horses, not a straight line (#1772). The horse family as a bush, from the PETM to
  * today, find by find, marked in deep time where the plates had them and coloured by their toes
- * and tooth crowns, an argued find dashed; a find's card says what its papers say, and what is
+ * and tooth crowns, an argued find dashed; a find's story says what its papers say, and what is
  * argued; the figure draws the family as a bush, its side branches ending before today.
  */
 
-import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLifeCatalogue,
+  test,
+  readMore,
+} from './support';
 
 test('the horses mark Ashfall’s Pliohippus, its stage argued, and draw the bush with its second brackets @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given deep time 11.86 million years ago over Ashfall as the plates had it, with the horses on', async () => {
     await page.goto('./?ma=11.86&scale=all&layers=horses&cam=42.8,-96.0,2.4');
     await globeRendered(page);
@@ -23,15 +30,16 @@ test('the horses mark Ashfall’s Pliohippus, its stage argued, and draw the bus
     await expect(pliohippus).toHaveClass(/is-stage-4/);
     await expect(pliohippus).toHaveClass(/is-disputed/);
   });
-  await test.step('When they open it, Then its card says its stage is argued, in its papers’ words', async () => {
+  await test.step('When they open it, Then its story says its stage is argued, in its papers’ words', async () => {
     await page.locator('[data-pick="horse:pliohippus-pernix-ashfall"]').dispatchEvent('click');
     await expect(card).toBeVisible();
     await expect(card).toContainText('4. One toe, high-crowned; its stage is argued');
     await expect(card).toContainText('contains both tridactyl and monodactyl individuals');
+    await readMore(page);
     await expect(card.getByRole('link', { name: /^Janis & Bernor 2019/ }).last()).toBeVisible();
   });
   await test.step('And “The horse bush” shows above the slider, its key the toes and teeth, its argued placements dashed', async () => {
-    await page.keyboard.press('Escape');
+    await card.getByRole('button', { name: 'Put away' }).click();
     const figure = page.getByTestId('horse-figure');
     await expect(figure).toBeVisible();
     await expect(figure.getByTestId('horse-key')).toContainText(
@@ -44,7 +52,7 @@ test('the horses mark Ashfall’s Pliohippus, its stage argued, and draw the bus
   expect(problems).toEqual([]);
 });
 
-test('at Messel, the horses mark the mare and her unborn foal, her card showing the photograph cropped from its paper', async ({
+test('at Messel, the horses mark the mare and her unborn foal, her story showing the photograph cropped from its paper', async ({
   page,
 }) => {
   const problems = collectProblems(page);
@@ -55,9 +63,9 @@ test('at Messel, the horses mark the mare and her unborn foal, her card showing 
   await test.step('Then the Messel mare is marked', async () => {
     await expect(page.locator('[data-pick="horse:eurohippus-messel-fetus"]')).toBeAttached();
   });
-  await test.step('When they open it, Then its card shows the crop from its open paper', async () => {
+  await test.step('When they open it, Then its story shows the crop from its open paper', async () => {
     await page.locator('[data-pick="horse:eurohippus-messel-fetus"]').dispatchEvent('click');
-    const card = page.getByTestId('marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('1. Four front toes, low-crowned');
     await expect(card.locator('img')).toHaveAttribute(
       'src',

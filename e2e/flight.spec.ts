@@ -4,16 +4,23 @@
  * says what its paper says, a glider and a wing by lineage only flagged, and what is argued.
  */
 
-import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLifeCatalogue,
+  test,
+  readMore,
+} from './support';
 import { stubWikimedia } from './wikimedia';
 
 test.beforeEach(({ page }) => stubWikimedia(page));
 
-test('Flight, four times marks Archaeopteryx at Solnhofen, and its card gives its wing in its paper’s words @acceptance', async ({
+test('Flight, four times marks Archaeopteryx at Solnhofen, and its story gives its wing in its paper’s words @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given deep time 150 million years ago over Solnhofen as the plates had it, with Flight, four times on', async () => {
     await page.goto('./?ma=150&scale=all&layers=flight&cam=41,19,2.4');
     await globeRendered(page);
@@ -22,15 +29,16 @@ test('Flight, four times marks Archaeopteryx at Solnhofen, and its card gives it
     await expect(page.getByTestId('globe')).not.toHaveAttribute('data-flight', 'off');
     await expect(page.locator('[data-pick="flight:archaeopteryx-flight"]')).toBeAttached();
   });
-  await test.step('When they open it, Then its card gives its wing, and quotes the paper', async () => {
+  await test.step('When they open it, Then its story gives its wing, and quotes the paper', async () => {
     await page.locator('[data-pick="flight:archaeopteryx-flight"]').click({ force: true });
     await expect(card).toBeVisible();
     await expect(card).toContainText('Feathers (birds)');
     await expect(card).toContainText('short-distance flapping');
+    await readMore(page);
     await expect(card.getByRole('link', { name: /^Voeten et al\. 2018$/ }).last()).toBeVisible();
   });
   await test.step('And “Four wings” shows above the slider, its key, its rows and its wings', async () => {
-    await page.keyboard.press('Escape');
+    await card.getByRole('button', { name: 'Put away' }).click();
     const figure = page.getByTestId('flight-figure');
     await expect(figure).toBeVisible();
     await expect(figure.getByTestId('flight-key')).toContainText('Skin across the hand (bats)');
@@ -52,9 +60,9 @@ test('in the Jurassic, Flight, four times marks Yi qi, and its card, a glider’
   await test.step('Then Yi is marked, its label hidden under the anurognathids’ from the same beds', async () => {
     await expect(page.locator('[data-pick="flight:yi-qi"]')).toBeAttached();
   });
-  await test.step('When they open it, Then its card is a glider’s, with the photograph cropped from its paper', async () => {
+  await test.step('When they open it, Then its story is a glider’s, with the photograph cropped from its paper', async () => {
     await page.locator('[data-pick="flight:yi-qi"]').dispatchEvent('click');
-    const card = page.getByTestId('marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('a glider, no powered flight');
     await expect(card).toContainText('the intriguing possibility');
     await expect(card.locator('img')).toHaveAttribute('src', /flight\/yi-qi\.webp$/);

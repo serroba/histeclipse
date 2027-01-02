@@ -1,16 +1,23 @@
 /**
  * Feature: Trees (#1602). Fossil forests, trunks and woods, and living trees of old branches,
  * marked in deep time where the plates had them and coloured by their branch of the tree family;
- * a find's card says what its paper says, and what is argued.
+ * a find's story says what its paper says, and what is argued.
  */
 
-import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLifeCatalogue,
+  test,
+  readMore,
+} from './support';
 
-test('the Trees layer marks Wuda’s forest buried in ash, and its card quotes the paper @acceptance', async ({
+test('the Trees layer marks Wuda’s forest buried in ash, and its story quotes the paper @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given deep time 298 million years ago over Wuda as the plates had it, with the trees on', async () => {
     await page.goto('./?ma=298&scale=all&layers=trees&cam=21,82,2.4');
     await globeRendered(page);
@@ -19,14 +26,15 @@ test('the Trees layer marks Wuda’s forest buried in ash, and its card quotes t
     await expect(page.getByTestId('globe')).not.toHaveAttribute('data-trees', 'off');
     await expect(page.locator('[data-pick="tree:wuda"]')).toBeAttached();
   });
-  await test.step('When they open it, Then its card gives its age in its paper’s words', async () => {
+  await test.step('When they open it, Then its story gives its age in its paper’s words', async () => {
     await page.locator('[data-pick="tree:wuda"]').click({ force: true });
     await expect(card).toBeVisible();
     await expect(card).toContainText('298.34');
+    await readMore(page);
     await expect(card.getByRole('link', { name: 'Wang et al. 2012' })).toBeVisible();
   });
   await test.step('And “The branches of the tree family” shows above the slider, its key, its tree and its branches', async () => {
-    await page.keyboard.press('Escape');
+    await card.getByRole('button', { name: 'Put away' }).click();
     const figure = page.getByTestId('tree-figure');
     await expect(figure).toBeVisible();
     await expect(figure.getByTestId('tree-key')).toContainText('Many branches');

@@ -23,7 +23,7 @@ test('My journey restores a specimen and shares only chosen stops @mobile', asyn
     .getByTestId('feather-figure')
     .locator('[data-find="archaeopteryx-berlin"]')
     .press('Enter');
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await expect(card).toContainText('Berlin specimen');
   await card.getByRole('button', { name: /Could Archaeopteryx/ }).click();
   await expect(card).toContainText('wing bones built for flapping');

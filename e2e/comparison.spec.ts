@@ -33,8 +33,9 @@ test('compare horses and grasses, inspect a find and share the ordered tracks @m
     'parahippus-leonensis-thomas-farm',
   );
   await panel.getByRole('button', { name: /Inspect .*Parahippus/ }).click();
-  await expect(page.getByTestId('marker-card')).toContainText('Toes and teeth');
-  await page.keyboard.press('Escape');
+  const told = page.getByTestId('thing');
+  await expect(told).toContainText('Toes and teeth');
+  await told.getByRole('button', { name: 'Put away' }).click();
   await panel.getByLabel('Add story').selectOption('dinosaurs');
   await expect(panel.getByText('No records in view')).toBeVisible();
   await panel.getByRole('button', { name: /Remove .*dinosaurs/i }).click();

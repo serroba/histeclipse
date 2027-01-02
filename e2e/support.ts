@@ -473,6 +473,13 @@ export async function freeSpot(page: Page, x?: number): Promise<{ x: number; y: 
   return { x: x ?? (left + viewport.width) / 2, y: (from + bottom.y) / 2 };
 }
 
+/** A thing told of in the corner of the view, with the rest of what is known of it opened. */
+export async function readMore(page: Page): Promise<Locator> {
+  const corner = page.getByTestId('thing');
+  await corner.getByText('More about it', { exact: true }).click();
+  return corner;
+}
+
 /** Follow the visible Life entry on a wide screen, or Explore on a phone. */
 export async function openLifeCatalogue(page: Page): Promise<void> {
   const finder = page.getByRole('button', { name: 'Life · Browse stories and animals' });

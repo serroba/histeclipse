@@ -6,7 +6,7 @@ import { dinosaursFeature } from './dinosaurs';
 import { birdGuide, birdJourneyButton } from './birdJourney';
 import { mountJourney } from './lifeJourney';
 import { parseViewState } from '../state/url';
-import { fakeFinds } from '../test/fakes';
+import { fakeFinds } from './finds.fixture';
 
 it('uses real views for each leg and keeps a map on the return trip', () => {
   const state = parseViewState('ma=0&projection=map', new Date()).state;

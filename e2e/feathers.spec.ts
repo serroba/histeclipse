@@ -1,9 +1,16 @@
 /**
  * Feature: Feathered animals (#1575). Fossils with feathers, marked in deep time where the plates
- * had them; a find's card says what its paper says of its feathers, and what is argued.
+ * had them; a find's story says what its paper says of its feathers, and what is argued.
  */
 
-import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLifeCatalogue,
+  readMore,
+  test,
+} from './support';
 import { stubWikimedia } from './wikimedia';
 
 test.beforeEach(({ page }) => stubWikimedia(page));
@@ -19,7 +26,7 @@ test('the Berlin Archaeopteryx has a credited photograph and an optional museum 
   const berlin = page.getByTestId('feather-figure').locator('[data-find="archaeopteryx-berlin"]');
   await berlin.scrollIntoViewIfNeeded();
   await berlin.click();
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await expect(card).toBeVisible();
   const photo = card.getByAltText(/The Berlin Archaeopteryx fossil/);
   await expect(photo).toBeVisible();
@@ -35,17 +42,16 @@ test('the Berlin Archaeopteryx has a credited photograph and an optional museum 
   await expect(model).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(card.locator('iframe')).toHaveCount(0);
   await expect.poll(() => card.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
-  await card.getByRole('button', { name: 'Close', exact: true }).click();
+  await card.getByRole('button', { name: 'Put away' }).click();
   await expect(card).toBeHidden();
-  await expect(card.locator('iframe')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
-test('the Feathered animals layer marks the Jehol finds, and a card quotes the paper @acceptance', async ({
+test('the Feathered animals layer marks the Jehol finds, and a find’s story quotes the paper @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const globe = page.getByTestId('globe');
   await test.step('Given deep time 124 million years ago, with the feathered animals on', async () => {
     await page.goto('./?ma=124&scale=all&layers=feathers&cam=43,122,2.2');
@@ -55,16 +61,18 @@ test('the Feathered animals layer marks the Jehol finds, and a card quotes the p
     await expect(globe).not.toHaveAttribute('data-feathers', 'off');
     await expect(page.locator('[data-pick="feather:confuciusornis"]')).toBeAttached();
   });
-  await test.step('When they open Confuciusornis, Then its card gives its feathers in its paper’s words', async () => {
+  await test.step('When they open Confuciusornis, Then its story gives its feathers in its paper’s words', async () => {
     await page.locator('[data-pick="feather:confuciusornis"]').click({ force: true });
     await expect(card).toBeVisible();
     await expect(card).toContainText('Confuciusornis sanctus');
     await expect(card).toContainText('Asymmetric vanes (stage V)');
     await expect(card).toContainText('a thin outer vane and a much wider inner vane');
+    await readMore(page);
     await expect(card.getByRole('link', { name: 'Chiappe et al. 1999' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
   await test.step('And “How feathers evolved” shows above the slider, its key and a note that opens', async () => {
-    await page.keyboard.press('Escape');
+    await card.getByRole('button', { name: 'Put away' }).click();
     const figure = page.getByTestId('feather-figure');
     await expect(figure).toBeVisible();
     await expect(figure.getByTestId('feather-key')).toContainText('Asymmetric vanes (stage V)');
@@ -167,7 +175,7 @@ for (const specimen of [
       .getByTestId('feather-figure')
       .locator(`[data-find="${specimen.id}"]`)
       .click({ force: true });
-    const card = page.getByTestId('marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toBeVisible();
     await expect(card).toContainText(specimen.collection);
     const source =
@@ -223,7 +231,7 @@ test('Kulindadromeus enlarges to the original and links to the exact Commons fil
     .getByTestId('feather-figure')
     .locator('[data-find="kulindadromeus"]')
     .click({ force: true });
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await expect(card.locator('.marker-card-image .source-direct')).toHaveAttribute('href', source);
   expect(requests).not.toContain(original);
   await card.locator('.marker-card-image img').click();
@@ -269,5 +277,5 @@ test('crowded feather finds have separate labels at both Liaoning ages (#1597) @
     expect(obscured).toEqual([]);
   }
   await page.getByRole('button', { name: 'Pterosaur · Mutoudeng: details' }).click();
-  await expect(page.getByTestId('marker-card')).toContainText('NJU–57003');
+  await expect(page.getByTestId('thing')).toContainText('NJU–57003');
 });

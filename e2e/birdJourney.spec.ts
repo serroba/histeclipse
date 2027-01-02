@@ -18,7 +18,7 @@ test('the bird journey starts from the Life catalogue and loads its first find @
   await openLifeCatalogue(page);
   await page.getByRole('button', { name: 'Birds are living dinosaurs' }).click();
   const guide = page.getByRole('navigation', { name: 'Birds are living dinosaurs' });
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await expect(guide).toContainText('1 of 6');
   await guide.getByText(/Follow the evidence/).click();
   await expect(card).toContainText('Berlin specimen');
@@ -42,21 +42,14 @@ test('follow the evidence for living dinosaurs across specimens and living birds
   await openLifeCatalogue(page);
   await page.getByRole('button', { name: 'Birds are living dinosaurs' }).click();
   const guide = page.getByRole('navigation', { name: 'Birds are living dinosaurs' });
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await expect(guide).toContainText('1 of 6');
   await guide.getByText(/Follow the evidence/).click();
   await expect(card).toContainText('Berlin specimen');
   await expect(card.locator('.journey-loading')).toHaveCount(0);
-  await card.evaluate((dialog) => {
-    dialog.addEventListener(
-      'close',
-      () => {
-        dialog.setAttribute('data-closed', 'yes');
-      },
-      {
-        once: true,
-      },
-    );
+  // The corner stays as it is from one find to the next.
+  await card.evaluate((corner) => {
+    corner.setAttribute('data-first', 'yes');
   });
   let release: () => void = () => undefined;
   const gate = new Promise<void>((resolve) => {
@@ -75,7 +68,7 @@ test('follow the evidence for living dinosaurs across specimens and living birds
   }
   await expect(card.locator('.journey-loading')).toHaveCount(0);
   await expect(card).toContainText('wing bones built for flapping');
-  await expect(card).not.toHaveAttribute('data-closed', 'yes');
+  await expect(card).toHaveAttribute('data-first', 'yes');
   await page.goBack();
   await expect(card).toContainText('Berlin specimen');
   await page.goForward();
@@ -108,7 +101,7 @@ test('a newcomer can follow the first clue from Life @mobile', async ({ page }) 
   const guide = page.getByRole('navigation', { name: 'Birds are living dinosaurs' });
   await expect(guide.getByText(/Chickens are living dinosaurs/)).toBeVisible();
   await guide.getByRole('button', { name: /Follow the evidence/ }).click();
-  await expect(page.getByTestId('marker-card')).toContainText('Berlin specimen');
+  await expect(page.getByTestId('thing')).toContainText('Berlin specimen');
   await expect(guide.getByRole('button', { name: /Could it fly/ })).toBeVisible();
 });
 
@@ -120,7 +113,7 @@ test('compare a bat and resume the bird journey on the map @mobile', async ({ pa
     .getByTestId('feather-figure')
     .locator('[data-find="archaeopteryx-berlin"]')
     .press('Enter');
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const birds = card.getByRole('navigation', { name: 'Birds are living dinosaurs' });
   await birds.getByText('Could it fly?', { exact: false }).click();
   await expect(card.locator('.journey-loading')).toHaveCount(0);

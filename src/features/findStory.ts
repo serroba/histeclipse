@@ -1,6 +1,3 @@
-import { birdGuide } from './birdJourney';
-import { withRainforest } from './mcGrathsFlat';
-import { visitLife } from './lifeJourney';
 /**
  * The body every deep-time story of finds shares (#1575, #1599, #1602, #1728, #1753, #1757,
  * #1759, #1763, #1765, #1767, #1770, #1772, #1781, #1786): the feathered animals', the
@@ -8,27 +5,16 @@ import { visitLife } from './lifeJourney';
  * first animals', the road to mammals', flight's, first life's, the dinosaurs', the reef
  * builders', the horses', the grasslands' and the apes' before Homo. Each story's front
  * loads it with its own parts: its finds' places loaded once and marked near when each lived where
- * the plates had them, a find's card when tapped (or once its mark is drawn, if named before),
- * play easing near each find, and its figure in deep time's bar, whose dots open their finds'
- * cards.
+ * the plates had them, a find flown to and told of when tapped (or once its mark is drawn, if
+ * named before; `findOpener.ts`), play easing near each find, and its figure in deep time's bar,
+ * whose dots open their finds.
  *
  * A comparison uses the shared chart slot for aligned tracks. Outside comparison mode the
  * last story layer supplies its own figure.
  */
 
-import { branchQuestion, unfoldQuestion } from './findBranches';
-import { findQuestions } from './findCrossings';
-import type { FindView } from './findsTold';
 import type { FindMark, StoryFinds } from '../data/storyFinds';
-import {
-  findAges,
-  findMoments,
-  loadStoryFinds,
-  siteOf,
-  type StoryFindSite,
-  type StoryFindsSchema,
-} from '../data/storyFinds';
-import { pointThen } from '../data/placesThen';
+import { findAges, findMoments, loadStoryFinds, type StoryFindsSchema } from '../data/storyFinds';
 import type { LayerFactory } from '../globe/layerHost';
 import type { Layer } from '../layers/layers';
 import { STORIES } from '../state/layerCatalog';
@@ -37,7 +23,8 @@ import type { DeepScale, ViewState } from '../state/viewState';
 import type { MarkerCardContent } from '../ui/markerCard';
 import type { StoryFigure } from '../ui/storyFigure';
 import type { FeatureContext, FeatureInstance } from './feature';
-import { withFigure, type FindFigure, type StoryFigures } from './findFigures';
+import type { StoryFigures } from './findFigures';
+import { findOpener, openPick, type Way } from './findOpener';
 
 /** The layers whose figures share deep time's chart slot: every story's. */
 const FIGURE_LAYERS: readonly Layer[] = STORIES.map((story) => story.id);
@@ -95,155 +82,10 @@ export interface FindStoryParts<Find, Id extends string> {
   figure(open: (id: string) => void): StoryFigure;
 }
 
-/** A find's picture by its id, if the story has one by that id. */
-function figureOf<Id extends string>(
-  figures: StoryFigures<Id>,
-  id: string,
-): FindFigure | undefined {
-  const all: Readonly<Record<string, FindFigure>> = figures;
-  return Object.hasOwn(all, id) ? all[id] : undefined;
-}
-
-/** A find's card with its picture, by the find's id: every card the story opens has it. */
-function picturing<Id extends string>(
-  figures: StoryFigures<Id>,
-  base: string,
-): (card: MarkerCardContent, id: string) => MarkerCardContent {
-  return (card, id) => withFigure(card, figureOf(figures, id), base);
-}
-
-function withQuestions(
-  card: MarkerCardContent,
-  layer: Layer,
-  id: string,
-  ma: number | null,
-  { cards, base }: FeatureContext<'cards' | 'deepTime'>,
-  data: StoryFinds | null,
-): MarkerCardContent {
-  const { finds, unfold } = cards;
-  const questions = [
-    ...(cards.cross ? findQuestions(layer, id, ma, cards.cross) : []),
-    ...(unfold && data && ma !== null
-      ? unfoldQuestion(layer, id, ma, data, (group, genus, where) => {
-          // The tree stands where the find was told of.
-          finds.leave();
-          unfold(group, genus, where);
-        })
-      : []),
-    ...(cards.branch && ma !== null && ma <= 540 ? branchQuestion(layer, id, cards.branch) : []),
-  ];
-  const result =
-    questions.length === 0 ? card : { ...card, related: [...(card.related ?? []), ...questions] };
-  return withRainforest(result, layer + ':' + id, base, (next) => {
-    finds.tell(layer + ':' + id, next);
-  });
-}
-
-/**
- * How a find is opened. `near`: its mark, or a link that names it: only near the moment shown.
- * `any`: from the chart, whatever the moment. `back`: as its view was left, or a journey's stop.
- */
-type Way = 'near' | 'any' | 'back';
-
-function openPick(key: string, open: (id: string, way?: Way) => boolean): boolean {
-  return key.startsWith('chart:') ? open(key.slice(6), 'back') : open(key);
-}
-
-/** Where and when a find is gone to: at the moment shown if it lived near it, else at its own. */
-function viewOf(
-  data: StoryFinds,
-  site: StoryFindSite,
-  now: number | null,
-  scales: readonly DeepScale[] = ['all'],
-): FindView {
-  const ma = now !== null && Math.abs(site.ma - now) <= data.aroundMa ? now : site.ma;
-  return {
-    ma,
-    // The plates' span ends at 540 Ma, all of Earth's history does not.
-    scales: scales.filter((scale) => scale === 'eons' || ma <= 540),
-    point: pointThen(site.then, data, ma),
-  };
-}
-
-/** What a story shows now, for its finds to be told of. */
-interface StoryNow<Find> {
-  readonly data: StoryFinds | null;
-  readonly ma: number | null;
-  readonly marks: readonly FindMark<Find>[];
-}
-
-/** Opens a story's finds, and keeps the one told of true to the moment shown. */
-function findOpener<Find, Id extends string>(
-  context: FeatureContext<'cards' | 'deepTime'>,
-  parts: FindStoryParts<Find, Id>,
-  read: () => StoryNow<Find>,
-) {
-  const { finds, atlas } = context.cards;
-  const pictured = picturing(parts.figures, context.base);
-  /** What the one told of leads to, and when: said again once that changes. */
-  let said = '';
-
-  function cardAt(id: string, site: StoryFindSite): MarkerCardContent | null {
-    const { data, ma, marks } = read();
-    const mark = marks.find((each) => parts.idOf(each.find) === id);
-    const card = mark ? parts.card(mark) : data && parts.cardOf(data, id);
-    if (!card) return null;
-    const find = {
-      ...pictured(card, id),
-      fossilAge: String(site.ma) + ' Ma',
-      guide: birdGuide(parts.layer + ':' + id),
-    };
-    return withQuestions(find, parts.layer, id, ma, context, data);
-  }
-
-  function leadsTo(card: MarkerCardContent): string {
-    return JSON.stringify(card.related?.map(({ label, explain }) => [label, explain]));
-  }
-
-  return {
-    /** `own` is false for a find that waited for its story to load: the reader's step was before. */
-    open(id: string, way: Way, own: boolean): boolean {
-      const { data, ma } = read();
-      if (data === null || (way === 'near' && ma === null)) return false;
-      const site = siteOf(data, id, way === 'near' ? (ma ?? undefined) : undefined);
-      if (site === undefined) return false;
-      const view = viewOf(data, site, ma, parts.scales);
-      // Back shows the view as it was left.
-      if (way !== 'back' || view.ma !== ma) finds.go(view, own && way !== 'back');
-      const card = cardAt(id, site);
-      if (!card) return false;
-      said = leadsTo(card);
-      visitLife(card.title, parts.layer + ':' + id);
-      atlas?.select(parts.layer + ':' + id);
-      finds.tell(parts.layer + ':' + id, card);
-      return true;
-    },
-    /** As the clock moves: a find far from the moment shown is no longer told of. */
-    keep(): void {
-      const told = finds.told();
-      if (told?.startsWith(parts.layer + ':') !== true) return;
-      const { data, ma } = read();
-      if (ma === null) {
-        finds.leave();
-        return;
-      }
-      if (data === null) return;
-      const id = told.slice(parts.layer.length + 1);
-      const site = siteOf(data, id, ma);
-      const card = site && cardAt(id, site);
-      if (!card) finds.leave();
-      else if (said !== '' && said !== leadsTo(card)) {
-        said = leadsTo(card);
-        finds.tell(told, card);
-      }
-    },
-  };
-}
-
 function mapMarks<Find, Id extends string>(
   parts: FindStoryParts<Find, Id>,
   marks: readonly FindMark<Find>[],
-  openCard: (id: string) => boolean,
+  openCard: (id: string, way: Way) => boolean,
 ) {
   return marks.map((mark) => {
     const id = parts.idOf(mark.find);
@@ -258,7 +100,7 @@ function mapMarks<Find, Id extends string>(
         (parts.layer === 'firstLife' ? ' · modern location' : ' · reconstructed'),
       point: mark.point,
       inspect() {
-        openCard(id);
+        openCard(id, 'explorer');
       },
     };
   });

@@ -149,6 +149,7 @@ describe('leaving a find', () => {
 });
 
 it('reads only what an entry of history holds of a find', () => {
-  for (const state of [null, 42, {}, { storyFind: false }]) expect(rememberedFind(state)).toBeNull();
+  for (const state of [null, 42, {}, { storyFind: false }])
+    expect(rememberedFind(state)).toBeNull();
   expect(rememberedFind({ storyFind: 'flight:x' })).toEqual({ pick: 'flight:x', title: '' });
 });

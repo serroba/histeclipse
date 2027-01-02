@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { crossingQuery, findQuestions, type FindJourney } from './findCrossings';
 import { findRoutes, followFindHistory } from './findHistory';
 import { mountFinds } from './findsTold';
-import { fakeFinds } from '../test/fakes';
+import { fakeFinds } from './finds.fixture';
 import { viewOpener } from '../explore/open';
 import { createStore } from '../state/store';
 import { defaultViewState, type ViewState } from '../state/viewState';
@@ -65,9 +65,7 @@ describe('Questions between stories', () => {
       journeys.set(journey.to.layer, new URLSearchParams(crossingQuery(original, journey)));
     });
     for (const q of questions) q.run();
-    expect(questions.find((q) => q.label.includes('reef'))?.explain).toContain(
-      'Stay at 251.9 Ma',
-    );
+    expect(questions.find((q) => q.label.includes('reef'))?.explain).toContain('Stay at 251.9 Ma');
     expect(journeys.get('reefs')?.get('dw')).toBe('253,251');
     expect(journeys.get('reefs')?.get('layers')).toBe('temperature,reefs');
     expect(questions.find((q) => q.label.includes('forest'))?.explain).toContain('Go to 252 Ma');

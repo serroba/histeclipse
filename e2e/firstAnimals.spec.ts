@@ -4,13 +4,20 @@
  * the oldest are older than the 540 Myr span, so the story draws on all of Earth's history too.
  */
 
-import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLifeCatalogue,
+  test,
+  readMore,
+} from './support';
 
-test('the First animals layer marks Dickinsonia before the maps, and its card gives both sides @acceptance', async ({
+test('the First animals layer marks Dickinsonia before the maps, and its story gives both sides @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given deep time 558 million years ago on all of Earth’s history, over the White Sea as the plates had it, with First animals on', async () => {
     await page.goto('./?ma=558&scale=eons&layers=firstAnimals&cam=-24,-98,2.4');
     await globeRendered(page);
@@ -21,7 +28,7 @@ test('the First animals layer marks Dickinsonia before the maps, and its card gi
       page.locator('[data-pick="firstanimal:dickinsonia-white-sea-steroids"]'),
     ).toBeAttached();
   });
-  await test.step('When they open it, Then its card gives its body plan, its steroids and the lichen reading against them', async () => {
+  await test.step('When they open it, Then its story gives its body plan, its steroids and the lichen reading against them', async () => {
     await page
       .locator('[data-pick="firstanimal:dickinsonia-white-sea-steroids"]')
       .click({ force: true });
@@ -29,10 +36,11 @@ test('the First animals layer marks Dickinsonia before the maps, and its card gi
     await expect(card).toContainText('Quilted or segmented, with no clear head');
     await expect(card).toContainText('93% cholesteroids');
     await expect(card).toContainText('Glomeromycota');
+    await readMore(page);
     await expect(card.getByRole('link', { name: /^Retallack 2022$/ }).last()).toBeVisible();
   });
   await test.step('And “The early animal tree” shows above the slider, its key, its branches and its body plans', async () => {
-    await page.keyboard.press('Escape');
+    await card.getByRole('button', { name: 'Put away' }).click();
     const figure = page.getByTestId('first-animal-figure');
     await expect(figure).toBeVisible();
     await expect(figure.getByTestId('first-animal-key')).toContainText('Argued, outside the key');
@@ -48,11 +56,11 @@ test('on the 540 Myr span, First animals marks Opabinia in the Burgess Shale', a
     await page.goto('./?ma=507.5&scale=all&layers=firstAnimals&cam=2,-81,2.4');
     await globeRendered(page);
   });
-  await test.step('Then Opabinia is marked, its card opening with a picture of its specimen', async () => {
+  await test.step('Then Opabinia is marked, its story opening with a picture of its specimen', async () => {
     const opabinia = page.locator('[data-pick="firstanimal:burgess-opabinia"]');
     await expect(opabinia).toBeAttached();
     await opabinia.click({ force: true });
-    const card = page.getByTestId('marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('five eyes on top of the head');
     await expect(card.locator('img')).toHaveAttribute(
       'src',

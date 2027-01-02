@@ -8,7 +8,7 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
 import { mountTetrapods } from '../tetrapods/body';
 import { mountSynapsids } from './body';
-import { fakeFinds } from '../../test/fakes';
+import { fakeFinds } from '../finds.fixture';
 
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
 const on: ViewState = {

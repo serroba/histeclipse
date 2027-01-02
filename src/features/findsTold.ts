@@ -52,7 +52,8 @@ export function rememberedFind(state: unknown): Remembered | null {
   if (typeof state !== 'object' || state === null || !('storyFind' in state)) return null;
   const { storyFind: pick } = state;
   if (typeof pick !== 'string') return null;
-  const title = 'storyTitle' in state && typeof state.storyTitle === 'string' ? state.storyTitle : '';
+  const title =
+    'storyTitle' in state && typeof state.storyTitle === 'string' ? state.storyTitle : '';
   return { pick, title };
 }
 
@@ -68,8 +69,10 @@ function remember(history: History, find: Remembered, url: string): void {
 
 function forget(history: History, pick: string): void {
   if (rememberedFind(history.state)?.pick !== pick) return;
-  const { storyFind: _find, storyTitle: _title, ...rest } = history.state as Record<string, unknown>;
-  history.replaceState(rest, '');
+  const rest = new Map(Object.entries(history.state as object));
+  rest.delete('storyFind');
+  rest.delete('storyTitle');
+  history.replaceState(Object.fromEntries(rest), '');
 }
 
 /** The view a find is seen in: nearer than the reader was, or as near as they were. */
@@ -83,9 +86,7 @@ function viewAt(state: ViewState, { ma: age, scales, point }: FindView): ViewSta
     deepScale: scales.includes(deepScale) ? deepScale : (scales[0] ?? deepScale),
     deepWindow: shown ? deepWindow : null,
     camera:
-      point === null
-        ? camera
-        : { target: point, distance: Math.min(camera.distance, AT_FIND) },
+      point === null ? camera : { target: point, distance: Math.min(camera.distance, AT_FIND) },
   };
 }
 
@@ -140,6 +141,8 @@ export function mountFinds(parts: FindsParts): Finds {
   function tell(find: FindKey, card: MarkerCardContent): void {
     told = find;
     turn += 1;
+    // From the fossil explorer's own reader on to another find: it is told of on the globe.
+    document.querySelector<HTMLDialogElement>('.atlas-sheet[open]')?.close();
     remember(host.history, { pick: pickOf(features, find), title: card.title }, host.location.href);
     parts.tell('find', {
       key: find,

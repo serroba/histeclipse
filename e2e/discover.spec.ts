@@ -105,11 +105,9 @@ test('a horse tooth connects earlier plants and later diets on the same Earth @m
   const panel = page.getByRole('dialog', { name: 'Explore' });
   await panel.getByRole('tab', { name: 'Life' }).click();
   await panel.getByRole('button', { name: 'What can a horse tooth tell us?' }).click();
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await expect(card).toContainText('high-crowned horses');
   await expect(card).toContainText('Go to 23.5 Ma');
-  await card.getByRole('button', { name: 'Related', exact: true }).click();
-  await expect(card.getByRole('button', { name: /Were grasses already/ })).toBeFocused();
   await card.getByRole('button', { name: /Were grasses already/ }).click();
   await expect(card).toContainText('cool-season grasses');
   await expect(page).toHaveURL(/ma=23\.5/);

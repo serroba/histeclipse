@@ -5,7 +5,7 @@ import { defaultViewState, type ViewState } from '../state/viewState';
 import type { MarkerCardContent } from '../ui/markerCard';
 import { mountDinosaurs } from './dinosaurs/body';
 import type { FeatureContext } from './feature';
-import { fakeFinds } from '../test/fakes';
+import { fakeFinds } from './finds.fixture';
 
 it('enters a tree from the reconstructed story locality and keeps the full time tree link', async () => {
   const cards: MarkerCardContent[] = [];

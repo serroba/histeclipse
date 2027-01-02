@@ -2,7 +2,7 @@
  * Feature: Grasses and grasslands (#1781). When and where grasses, then grasslands, spread, find
  * by find, from grass on a dinosaur's teeth to C4 grasses on today's Great Plains, marked in deep
  * time where the plates had them and coloured by their kind of evidence, an argued reading
- * dashed; a find's card says what its papers say, and what is argued; the figure sets the finds
+ * dashed; a find's story says what its papers say, and what is argued; the figure sets the finds
  * on a row for each region through time.
  */
 
@@ -11,11 +11,11 @@ import { stubWikimedia } from './wikimedia';
 
 test.beforeEach(({ page }) => stubWikimedia(page));
 
-test('the grasslands mark Pikermi, its card with the photograph cropped from its paper, and set the finds by region @acceptance', async ({
+test('the grasslands mark Pikermi, its story with the photograph cropped from its paper, and set the finds by region @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given deep time 7.24 million years ago over Pikermi as the plates had it, with the grasslands on', async () => {
     await page.goto('./?ma=7.24&scale=all&layers=grasslands&cam=37.8,23.7,2.4');
     await globeRendered(page);
@@ -26,7 +26,7 @@ test('the grasslands mark Pikermi, its card with the photograph cropped from its
     await expect(pikermi).toBeAttached();
     await expect(pikermi).toHaveClass(/is-evidence-phytoliths/);
   });
-  await test.step('When they open it, Then its card gives its evidence, the savanna and the other side, with its picture', async () => {
+  await test.step('When they open it, Then its story gives its evidence, the savanna and the other side, with its picture', async () => {
     await page.locator('[data-pick="grass:pikermi-c4-phytoliths"]').dispatchEvent('click');
     await expect(card).toBeVisible();
     await expect(card).toContainText(
@@ -40,7 +40,7 @@ test('the grasslands mark Pikermi, its card with the photograph cropped from its
     );
   });
   await test.step('And “Where the grass spread” shows above the slider, its key the six kinds of evidence', async () => {
-    await page.keyboard.press('Escape');
+    await card.getByRole('button', { name: 'Put away' }).click();
     const figure = page.getByTestId('grass-figure');
     await expect(figure).toBeVisible();
     await expect(figure.getByTestId('grass-key')).toContainText('Fossil soils');
@@ -50,7 +50,7 @@ test('the grasslands mark Pikermi, its card with the photograph cropped from its
   expect(problems).toEqual([]);
 });
 
-test('at 30 million years ago, the grasslands mark the John Day soils, dashed, their card giving the other reading', async ({
+test('at 30 million years ago, the grasslands mark the John Day soils, dashed, their story giving the other reading', async ({
   page,
 }) => {
   const problems = collectProblems(page);
@@ -64,11 +64,11 @@ test('at 30 million years ago, the grasslands mark the John Day soils, dashed, t
     await expect(johnDay).toHaveClass(/is-evidence-soils/);
     await expect(johnDay).toHaveClass(/is-disputed/);
   });
-  await test.step('When they open it, Then its card says its reading is argued, beside the phytoliths’ and the teeth’s', async () => {
+  await test.step('When they open it, Then its story says its reading is argued, beside the phytoliths’ and the teeth’s', async () => {
     await page
       .locator('[data-pick="grass:john-day-bunch-to-sod-grassland"]')
       .dispatchEvent('click');
-    const card = page.getByTestId('marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('Argued: its reading is disputed');
     await expect(card).toContainText('grit and soil that are ingested during feeding');
   });

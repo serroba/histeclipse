@@ -8,7 +8,7 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
 import { mountGrasslands } from '../grasslands/body';
 import { mountApes } from './body';
-import { fakeFinds } from '../../test/fakes';
+import { fakeFinds } from '../finds.fixture';
 
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
 const on: ViewState = {

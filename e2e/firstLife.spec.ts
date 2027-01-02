@@ -4,16 +4,23 @@
  * back, coloured by the kind of evidence, dashed where disputed; on all of Earth's history.
  */
 
-import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLifeCatalogue,
+  test,
+  readMore,
+} from './support';
 import { stubWikimedia } from './wikimedia';
 
 test.beforeEach(({ page }) => stubWikimedia(page));
 
-test('the First life layer marks the Apex chert, dashed, and its card quotes both sides @acceptance', async ({
+test('the First life layer marks the Apex chert, dashed, and its story quotes both sides @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given deep time 3,465 million years ago on all of Earth’s history, over the Pilbara, with First life on', async () => {
     await page.goto('./?ma=3465&scale=eons&layers=firstLife&cam=-21,119,2.4');
     await globeRendered(page);
@@ -24,7 +31,7 @@ test('the First life layer marks the Apex chert, dashed, and its card quotes bot
     await expect(apex).toBeAttached();
     await expect(apex).toHaveClass(/is-disputed/);
   });
-  await test.step('When they open it from the figure’s dot (its mark may sit under its Pilbara neighbours’), Then its card gives the claim, its critics and where it lies today', async () => {
+  await test.step('When they open it from the figure’s dot (its mark may sit under its Pilbara neighbours’), Then its story gives the claim, its critics and where it lies today', async () => {
     await page
       .getByTestId('first-life-figure')
       .locator('[data-find="apex-chert-microfossils"]')
@@ -34,10 +41,11 @@ test('the First life layer marks the Apex chert, dashed, and its card quotes bot
     await expect(card).toContainText('confirm the biogenicity of the Apex fossils');
     await expect(card).toContainText('are pseudofossils formed from vermiform phyllosilicate');
     await expect(card).toContainText('no plate model reaches this far back');
+    await readMore(page);
     await expect(card.getByRole('link', { name: /^Brasier et al\. 2015$/ }).last()).toBeVisible();
   });
   await test.step('And “Traces of first life” shows above the slider, its key, its rows and its context', async () => {
-    await page.keyboard.press('Escape');
+    await card.getByRole('button', { name: 'Put away' }).click();
     const figure = page.getByTestId('first-life-figure');
     await expect(figure).toBeVisible();
     await expect(figure.getByTestId('first-life-key')).toContainText('Chemical signs of oxygen');
