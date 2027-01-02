@@ -21,6 +21,7 @@ export const spacecraftFeature = lazyFeature({
   watches: (state) => [
     state.layers,
     state.mission,
+    state.explore === 'moon-evidence',
     state.on,
     seesModel(state.on?.id ?? null, state.camera.distance),
     closeOnEarth(state),

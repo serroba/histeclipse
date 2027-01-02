@@ -17,6 +17,7 @@ import { closeOnEarth, type SpacecraftNeeds } from './views';
 import type { Geocentric } from './approximatePaths';
 import { craftInFlight } from './craftLayer';
 import { craftTeller, type Flying } from './craftTeller';
+import { withMoonTour } from './moonTour';
 import { sceneModelOf } from './craftModels';
 import { craftModel, focusedCraft, pointsBeside } from './craftModelLayer';
 import {
@@ -265,7 +266,7 @@ export function mountSpacecraft(context: SpacecraftContext): FeatureInstance {
   const load = loader(context, where.then);
   let shown = false;
   const telescopes = telescopeCraft(context);
-  const teller = craftTeller(context, telescopes.of);
+  const teller = withMoonTour(context, craftTeller(context, telescopes.of));
 
   return {
     show(state, jdTT) {

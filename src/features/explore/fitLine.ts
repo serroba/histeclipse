@@ -16,14 +16,22 @@ export interface FitLine {
 export function createFitLine(
   onFit: (destination: Destination) => void,
   journey?: FitLine,
+  openMoonTour?: () => void,
 ): FitLine {
   const name = element('span', { class: 'explore-context-name' });
   const fit = element('button', { type: 'button', class: 'explore-fit' }, 'Fit this topic');
+  const tour = element(
+    'button',
+    { type: 'button', class: 'explore-fit moon-tour-start', hidden: '' },
+    'Evidence tour',
+  );
+  if (openMoonTour) tour.addEventListener('click', openMoonTour);
   const root = element(
     'div',
     { class: 'explore-context', 'aria-live': 'polite', hidden: '' },
     name,
     fit,
+    tour,
   );
   let shown: Destination | undefined;
   if (journey) root.append(journey.root);
@@ -35,6 +43,7 @@ export function createFitLine(
     render(state) {
       journey?.render(state);
       const travelling = journey?.root.hidden === false;
+      tour.hidden = travelling || !openMoonTour || state.explore !== 'moon-landings';
       name.hidden = travelling;
       if (travelling) {
         root.hidden = false;

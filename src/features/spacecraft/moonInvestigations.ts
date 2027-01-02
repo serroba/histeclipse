@@ -20,7 +20,9 @@ interface Moment {
 type Show = (card: MarkerCardContent) => void;
 type Context = FeatureContext<SpacecraftNeeds>;
 
+type Activities = Record<'range' | 'story' | 'soil' | 'physics' | 'telescope', RelatedStep>;
 interface Investigations {
+  activities(id: string, catalogue: readonly Craft[], show: Show, back: RelatedStep): Activities;
   ways(craft: Craft, catalogue: readonly Craft[], show: Show, back: () => void): RelatedStep[];
   leave(restore?: boolean): void;
   update(state: ViewState, jdTT: number): boolean;
@@ -75,14 +77,45 @@ function follow(
   };
 }
 
-function physics(guide: Guide): RelatedStep {
+function physics(guide: Guide, first: 'exposure' | 'telescope' = 'exposure'): RelatedStep {
   return {
     label: 'Try Moon physics',
     explain: '',
     run() {
-      guide('Moon physics · Simulation', [moonPhysics()]);
+      guide('Moon physics · Simulation', [moonPhysics(first)]);
     },
   };
+}
+
+function markerWays(
+  context: Context,
+  activities: Investigations['activities'],
+  craft: Craft,
+  catalogue: readonly Craft[],
+  show: Show,
+  back: () => void,
+): RelatedStep[] {
+  const { id, name } = craft;
+  if (craft.landing?.world !== 'Luna') return [];
+  const actions = activities(id, catalogue, show, {
+    label: 'Back to ' + name,
+    explain: '',
+    back: true,
+    run: back,
+  });
+  if (id === 'D00342' || id === 'D00482') return [actions.range];
+  const extra: RelatedStep[] = [];
+  if (id === 'D00274' || id === 'D00348' || id === 'D00385') extra.push(actions.range);
+  if (id === 'D00464') extra.push(actions.soil);
+  if (id === 'D00150' || id === 'D00293') extra.push(actions.story);
+  const steps = apolloEvidence(craft, show, back, {
+    extra,
+    photo: (site) => {
+      openApolloPhoto(site, context.fetchJson);
+    },
+  });
+  if (steps.length && id !== 'D00150') steps.push(actions.physics);
+  return steps;
 }
 
 /** Date-sensitive guides belong to one picked craft. Release the player on every exit. */
@@ -95,48 +128,38 @@ export function moonInvestigations(context: Context): Investigations {
     before?.close?.(restore);
   }
 
-  function ways(
-    craft: Craft,
+  function activities(
+    id: string,
     catalogue: readonly Craft[],
     show: Show,
-    back: () => void,
-  ): RelatedStep[] {
-    const { id, name } = craft;
-    if (craft.landing?.world !== 'Luna') return [];
-    const returnStep: RelatedStep = {
-      label: 'Back to ' + name,
-      explain: '',
-      back: true,
-      run() {
-        leave(true);
-        back();
-      },
-    };
+    back: RelatedStep,
+  ): Activities {
     function guide(title: string, content: HTMLElement[]) {
-      show({ title, guide: content, facts: [], links: [], related: [returnStep] });
-    }
-    const range: RelatedStep = {
-      label: 'Try laser ranging',
-      explain: '',
-      run() {
-        if (!now) return;
-        reading = rangeGuide(context, id, now, guide);
-      },
-    };
-    if (id === 'D00342' || id === 'D00482') return [range];
-
-    const extra: RelatedStep[] = [];
-    if (id === 'D00274' || id === 'D00348' || id === 'D00385') extra.push(range);
-    if (id === 'D00464')
-      extra.push({
-        label: 'Follow the orange soil',
-        explain: '',
-        run: () => {
-          guide('Apollo 17 · Orange soil 74220', [lunarSample()]);
-        },
+      show({
+        title,
+        guide: content,
+        facts: [],
+        links: [],
+        related: [
+          {
+            ...back,
+            run() {
+              leave(true);
+              back.run();
+            },
+          },
+        ],
       });
-    if (id === 'D00150' || id === 'D00293')
-      extra.push({
+    }
+    return {
+      range: {
+        label: 'Try laser ranging',
+        explain: '',
+        run() {
+          if (now) reading = rangeGuide(context, id, now, guide);
+        },
+      },
+      story: {
         label: 'Follow 1967–2009',
         explain: '',
         run() {
@@ -145,19 +168,24 @@ export function moonInvestigations(context: Context): Investigations {
           reading = follow(context, catalogue, now, guide);
           reading?.start?.();
         },
-      });
-    const steps = apolloEvidence(craft, show, back, {
-      extra,
-      photo: (site) => {
-        openApolloPhoto(site, context.fetchJson);
       },
-    });
-    if (steps.length && id !== 'D00150') steps.push(physics(guide));
-    return steps;
+      soil: {
+        label: 'Follow the orange soil',
+        explain: '',
+        run() {
+          guide('Apollo 17 · Orange soil 74220', [lunarSample()]);
+        },
+      },
+      physics: physics(guide),
+      telescope: physics(guide, 'telescope'),
+    };
   }
 
   return {
-    ways,
+    activities,
+    ways(craft, catalogue, show, back) {
+      return markerWays(context, activities, craft, catalogue, show, back);
+    },
     leave,
     update(state: ViewState, jdTT: number) {
       now = { state, jdTT };
