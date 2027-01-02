@@ -41,29 +41,29 @@ describe('where a genome story leads (#2471)', () => {
 
   it('meets people in the displayed year and visits the next story in its own year', () => {
     const end = storyDestinations(GURGY, { ...now, year: -4700 });
-    expect(end?.meetings).toEqual([{ place: GURGY.places[0], year: -4700, rows: [4] }]);
-    expect(end?.next).toMatchObject({ story: { id: 'winterborne-kingston', year: -49 }, cell: 4 });
+    expect(end?.meetings).toEqual([{ place: GURGY.places[0], year: -4700, cell: 3 }]);
+    expect(end?.next).toMatchObject({ id: 'winterborne-kingston', year: -49 });
     expect(storyDestinations(GURGY, now)?.meetings).toEqual([]);
   });
 
   it('offers both sites in story order, omitting a site when its people are filtered out', () => {
     const end = storyDestinations(NEIGHBOURS, now);
-    expect(end?.meetings.map(({ place, year, rows }) => [place.short, year, rows])).toEqual([
-      ['Leobersdorf', 730, [1]],
-      ['Mödling', 730, [0]],
+    expect(end?.meetings.map(({ place, year, cell }) => [place.short, year, cell])).toEqual([
+      ['Leobersdorf', 730, 1],
+      ['Mödling', 730, 0],
     ]);
     const filtered = storyDestinations(NEIGHBOURS, { ...now, dated: 'context' });
-    expect(filtered?.meetings).toEqual([{ place: NEIGHBOURS.places[1], year: 730, rows: [0] }]);
+    expect(filtered?.meetings).toEqual([{ place: NEIGHBOURS.places[1], year: 730, cell: 0 }]);
   });
 
   it('offers each Roopkund group at its own date and applies the filter to each', () => {
     const place = ROOPKUND.places[0];
     expect(storyDestinations(ROOPKUND, now)?.meetings).toEqual([
-      { place, year: 800, rows: [3] },
-      { place, year: 1800, rows: [2] },
+      { place, year: 800, cell: 2 },
+      { place, year: 1800, cell: 2 },
     ]);
     expect(storyDestinations(ROOPKUND, { ...now, dated: 'context' })?.meetings).toEqual([
-      { place, year: 1800, rows: [2] },
+      { place, year: 1800, cell: 2 },
     ]);
   });
 

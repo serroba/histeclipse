@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { AncientGenomes } from '../../data/ancientGenomes';
 import type { Person } from '../../data/genomePeople';
-import { placeCard, regionCard } from './card';
+import { placeCard, regionCard, waitingCard, wayBack } from './card';
 import type { GenomePlace } from './places';
 
 function person(
@@ -49,10 +49,10 @@ function shore(count: number): { data: AncientGenomes; place: GenomePlace } {
   };
 }
 
-/** The card's own part, in the page as the card puts it. */
+/** What it says in its own part, in the page as the corner puts it. */
 function open(guide: readonly HTMLElement[] | undefined): HTMLElement {
   const body = document.createElement('div');
-  body.className = 'marker-card-body';
+  body.className = 'heart-body';
   body.append(...(guide ?? []));
   document.body.replaceChildren(body);
   return body;
@@ -170,16 +170,19 @@ describe('a place’s card', () => {
     expect(card.links).toHaveLength(2);
   });
 
-  it('Given it is one of several places, Then the way back to them comes first', () => {
-    const { data, place } = shore(1);
+  it('Given it is one of several places, Then the way back to them is named as one', () => {
     const run = vi.fn();
-    const card = placeCard(data, place, () => person('I0', {}), {
-      label: '2 places in Chile',
-      run,
-    });
-    const first = open(card.guide).querySelector('button');
-    expect(first?.textContent).toBe('← 2 places in Chile');
-    first?.click();
+    const step = wayBack({ label: '2 places in Chile', run });
+    expect(step).toMatchObject({ label: 'Back to 2 places in Chile', back: true });
+    step.run();
     expect(run).toHaveBeenCalledOnce();
+  });
+
+  it('Given who they were is still being read, Then it says how many, and that they are being looked up', () => {
+    const card = waitingCard(1);
+    expect(card.title).toBe('1 person whose DNA has been read');
+    expect(open(card.guide).querySelector('[role="status"]')?.textContent).toBe(
+      'Looking up who they were…',
+    );
   });
 });

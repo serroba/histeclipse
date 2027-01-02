@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import genomes from '../../../public/data/genomes/aadr.json';
 import { cellRows, type AncientGenomes } from '../../data/ancientGenomes';
-import { beforeAfter, beforeAfterSteps, cellOf } from './beforeAfter';
+import { beforeAfter, beforeAfterSteps } from './beforeAfter';
 
 const data = genomes as unknown as AncientGenomes;
 const all = () => true;
@@ -33,9 +33,8 @@ describe('who was in a region before and after (#2213)', () => {
     const byCell = new Map<number, number[]>();
     for (const [cell, bp] of data.genomes)
       byCell.set(cell, [...(byCell.get(cell) ?? []), 1950 - bp]);
-    for (let row = 0; row < data.genomes.length; row += 40) {
-      const cell = cellOf(data, [row]);
-      const year = 1950 - (data.genomes[row]?.[1] ?? 0);
+    for (const [cell, bp] of data.genomes.filter((_, row) => row % 40 === 0)) {
+      const year = 1950 - bp;
       if (year < -9599) continue;
       const { earlier, later } = beforeAfter(data, cell, year, all);
       const others = byCell.get(cell) ?? [];
