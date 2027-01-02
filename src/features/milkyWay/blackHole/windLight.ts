@@ -21,7 +21,9 @@ const VERTEX = /* glsl */ `
   varying vec3 point;
   void main() {
     vec3 across = normalize(cross(direction_,observer-position));
-    float width_ = 0.004 + 0.012 * fract(trail.w * 43.1);
+    // Let the blue haze spread with distance, keeping the optional focused paths narrow.
+    float spread = min(0.85, length(position-vec3(1,0,0)));
+    float width_ = trail.w < 0.0 ? 0.014 : spread * (0.014 + 0.036 * fract(trail.w * 43.1));
     point = position + across * (trail.z * width_);
     parcel = vec4(trail.x-phase,trail.y,trail.z,trail.w);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(point,1.0);
@@ -44,18 +46,18 @@ const FRAGMENT = /* glsl */ `
     if(point.z*observer.z<0.0 && length(point.xy-ray.xy*point.z/ray.z)<rim) discard;
     float seed = abs(parcel.w);
     float tick = fract(parcel.x*(1.4 + 2.1*seed)+seed*54.0)-0.5;
-    float clump = exp(-tick*tick*92.0);
-    float thin = exp(-parcel.z*parcel.z*10.0);
-    float haze = 1.0-smoothstep(0.0,1.0,abs(parcel.z));
-    float bright = parcel.y*(0.18+clump)*(0.42*haze+thin)*(0.15+0.85*seed);
+    float clump = exp(-tick*tick*96.0);
+    float haze = exp(-parcel.z*parcel.z*5.0);
+    float core = haze*haze*haze*haze;
+    float bright = parcel.y*(0.09+clump)*(0.7*haze+0.65*core)*(0.22+0.56*seed);
     // Keep the face of the supergiant visible through the foreground gas.
     bright *= mix(0.14,1.0,smoothstep(0.78,1.04,length(cross(to,ray))/radius));
-    vec3 tone = parcel.w < 0.0 ? vec3(1.6,0.81,0.28) : vec3(0.24,0.53,1.0);
+    vec3 tone = parcel.w < 0.0 ? vec3(2.4,1.05,0.28) : vec3(0.24,0.53,1.0);
     gl_FragColor=vec4(tone,bright * smoothstep(0.16,0.5,1.0/size) * 0.58);
   }
 `;
 
-/** Thin strips spanning each outward path, the two edges meeting at its ends. */
+/** Soft strips centred on each path, fading at both ends. */
 function strips(wind: Wind) {
   // Each pair stores the time, brightness, side and a signed seed (negative for focused gas).
   const vertices: number[] = [],
@@ -66,15 +68,21 @@ function strips(wind: Wind) {
     const count = focused ? 105 : 740;
     for (let i = 0; i < count; i++) {
       const path = pathOf(wind, direction(i, count, focused));
-      const seed = (focused ? -1 : 1) * (((i + 1) * 0.61803399) % 1);
-      const finish = path.at(-1)?.time ?? 0;
+      // Use a different sequence from the launch angles so brightness has no preferred side.
+      const seed = (focused ? -1 : 1) * (((i + 1) * Math.SQRT2) % 1);
+      const end = path.at(-1);
+      if (!end) continue;
+      const reachesDisc = Math.hypot(...end.at) <= wind.rim;
       path.forEach(({ at, time }, k) => {
         const prev = path[k - 1]?.at ?? at;
         const next = path[k + 1]?.at ?? at;
         const base = vertices.length / 3;
+        // Fade the expanding wind with distance. Keep paths reaching the model disc
+        // legible through the turn. Brightness is illustrative.
+        const r = Math.hypot(at[0] - 1, at[1], at[2]);
         const fade =
-          Math.min(1, time * 5, (finish - time) * 5) /
-          Math.max(1, Math.hypot(at[0] - 1, at[1], at[2]) * 1.6);
+          Math.min(1, time * 5, (end.time - time) * 10) *
+          (reachesDisc ? 1 : (wind.radius / r) ** 2);
         for (const side of [-1, 1]) {
           vertices.push(...at);
           tangents.push(next[0] - prev[0], next[1] - prev[1], next[2] - prev[2]);
