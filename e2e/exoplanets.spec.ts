@@ -132,8 +132,8 @@ test('Stars with planets are marked on a phone with nothing open, and brighter w
   const mapKey = drawer.getByRole('button', { name: 'Map key', exact: true });
   await mapKey.tap();
   const key = drawer.locator('.galaxy-drawer-key');
-  await expect(key).toContainText('Blue · Quiet black hole');
-  await expect(key).toContainText('Orange · Feeding black hole');
+  await expect(key).toContainText('Band alone · Quiet black hole');
+  await expect(key).toContainText('Star touching the band · Black hole feeding on its star');
   // Start on a child button so the browser hands touch capture to the row.
   const pull = async (handle: typeof drawer, dy: number) => {
     const box = await handle.boundingBox();

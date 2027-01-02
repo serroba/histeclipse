@@ -156,9 +156,10 @@
   list-style: none;
 }
 
+/* The gap leaves room for the star on a feeding black hole's band (`galaxyRows.css`). */
 .galaxy-drawer-key li {
   display: flex;
-  gap: 6px;
+  gap: 9px;
   align-items: center;
 }
 

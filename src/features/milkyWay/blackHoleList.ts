@@ -1,7 +1,7 @@
 /**
  * The Milky Way's weighed black holes as a list to browse: the nearest first, the heaviest first,
  * or by kind; choosing one goes to it. Sagittarius A* is among them, and the one in Omega Centauri
- * that teams do not agree on. The kinds' colours are the rings' in the Galaxy (`blackHoleDots.ts`),
+ * that teams do not agree on. The kinds' marks are those in the Galaxy (`blackHoleRings.ts`),
  * so the list is their key too.
  */
 

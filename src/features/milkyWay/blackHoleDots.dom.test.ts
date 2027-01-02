@@ -13,7 +13,7 @@ import data from '../../../public/data/black-holes.json' with { type: 'json' };
 import type { BlackHole } from '../../data/blackHoles';
 import type { LayerHost } from '../../globe/layerHost';
 import { blackHoleDots, namedFrom, type BlackHoleDotsInput } from './blackHoleDots';
-import { onBlackHole, ringSizes } from './blackHoleRings';
+import { onBlackHole, ringSizes, SHAPES } from './blackHoleRings';
 import { GLINT } from './topicMarks';
 
 // The rule chooses names a few times a second at most (`nameBoard.ts`): here every frame is late
@@ -115,6 +115,23 @@ describe('the black holes’ rings in the Galaxy', () => {
     expect(group()?.visible).toBe(false);
     layer.update(null);
     expect(group()?.visible).toBe(false);
+  });
+
+  it('tells the kinds by shape: a star on the band of one that feeds, and no band on one alone', () => {
+    const { layer, group } = mounted();
+    layer.update(seen);
+    const { geometry } = group()?.children[0] as Points;
+    const shapes = holes.map((_, index) =>
+      ['band', 'star'].map((part) => geometry.getAttribute(part).getX(index)).join(),
+    );
+    const of = (kind: BlackHole['kind']) =>
+      new Set(shapes.filter((_, index) => holes[index]?.kind === kind));
+    expect(of('quiet')).toEqual(new Set(['1,0']));
+    expect(of('xray')).toEqual(new Set(['1,1']));
+    expect(of('lone')).toEqual(new Set(['0,0']));
+    // No two kinds look alike, and colour says nothing of them.
+    expect(new Set(Object.values(SHAPES).map((shape) => JSON.stringify(shape))).size).toBe(3);
+    expect(geometry.hasAttribute('colour')).toBe(false);
   });
 
   it('keeps rings apart: dots where they crowd, whole again as the camera nears', () => {

@@ -1,6 +1,6 @@
 /**
  * The Milky Way's weighed black holes in the Galaxy in 3D: a small ring at each one's place, its
- * colour its kind, a dot where they crowd (`blackHoleRings.ts`). Two are named from afar, the
+ * shape its kind, a dot where they crowd (`blackHoleRings.ts`). Two are named from afar, the
  * nearest and the heaviest, beside those the Galaxy always names (`galaxyPlacement.ts`); closer
  * in, those round the camera are named, a few at a time. A tap on a ring picks it, named or not.
  * On a phone, seen from outside the Galaxy, each is a glint until the black holes are the open

@@ -325,13 +325,13 @@ describe('the Galaxy’s drawer (#2333)', () => {
     expect(topic('Where am I?')?.hidden).toBe(false);
     topic('Stars')?.click();
     expect(choose).toHaveBeenLastCalledWith('stars');
-    // The marks with a band are black holes. The thin orbit opens a separate catalogue.
+    // The dark discs in a thick ring are black holes. The thin orbit opens a separate catalogue.
     topic('Map key')?.click();
     expect(choose).toHaveBeenLastCalledWith('black-holes');
     drawer.update(among('black-holes'));
     const key = () => body()?.querySelector('.galaxy-drawer-key')?.textContent;
-    expect(key()).toContain('Blue · Quiet black hole');
-    expect(key()).toContain('Orange · Feeding black hole');
+    expect(key()).toContain('Band alone · Quiet black hole');
+    expect(key()).toContain('Star touching the band · Black hole feeding on its star');
     expect(key()).toContain('Thin gold ring · Our Sun');
     expect(key()).toContain('Blue is hotter than orange');
     topic('Planetary systems')?.click();
