@@ -7,7 +7,7 @@ type Heights = Record<SheetPosition, number>;
 const phone = '(max-width: 760px), (max-height: 500px) and (max-width: 1024px)';
 
 /** Whether cards open as a sheet over the globe's lower half, as on phones, not beside it. */
-export function cardsAreSheets(): boolean {
+function cardsAreSheets(): boolean {
   return window.matchMedia(phone).matches;
 }
 
