@@ -259,12 +259,14 @@ function dial([name, min, max, step, initial, unit]: Dial) {
 }
 
 /** Every change comes from the reader. The diagram also has a numerical equivalent. */
-export function moonPhysics(): HTMLElement {
+export function moonPhysics(first: 'exposure' | 'telescope' = 'exposure'): HTMLElement {
   const select = element(
     'select',
     { 'aria-label': 'Moon experiment' },
     ...experiments.map(({ question }) => element('option', {}, question)),
   );
+  if (first === 'telescope')
+    select.selectedIndex = experiments.findIndex((item) => item.draw === telescope);
   const reset = element('button', { type: 'button' }, 'Reset');
   const lab = element('div', { class: 'moon-physics' });
   const top = element('div', {}, select, reset);

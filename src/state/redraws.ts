@@ -108,6 +108,8 @@ export const LAYERS_PANEL: Watch = (s) => [
   // The Galaxy's map joins the zoom rail out among the stars (#2245).
   amongStars(s),
   s.focus,
+  // Leaving a guided tour can change just the destination under the date.
+  s.explore,
   s.deepWindow,
   s.yearsWindow,
   // A layer's words and its step back to all its records, while one dating method's show (#1485).

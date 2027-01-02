@@ -30,6 +30,11 @@ const terrain: RecordCard = {
   ],
 };
 
+export function independentRecord(site: 'eagle' | 'falcon', back: RelatedStep): MarkerCardContent {
+  const { title, facts } = site === 'eagle' ? tracking : terrain;
+  return { title, facts, guide: [apolloComparison(site)], links: [], related: [back] };
+}
+
 const camera = [
   {
     title: 'Two landers, one crater',

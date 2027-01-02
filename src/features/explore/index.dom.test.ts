@@ -155,3 +155,51 @@ describe('Explore on the page', () => {
     expect(found).toHaveBeenCalledOnce();
   });
 });
+
+it('offers the same guided first landing from Explore, Search and the Moon landings line', () => {
+  const before = location.href;
+  const part = mountExplore({
+    insideEarth: vi.fn(),
+    pick: vi.fn(),
+    exoplanets: vi.fn(),
+    investigation: vi.fn(),
+    opener: {
+      anchor: vi.fn(),
+      query(change) {
+        history.replaceState(
+          {},
+          '',
+          '?' + change('ma=150&layers=feathers,empires&life=mammals:1:2'),
+        );
+      },
+    },
+    search: { open: vi.fn() },
+    famous: document.createElement('button'),
+    animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
+  });
+  const state = defaultViewState(new Date());
+  document.body.replaceChildren(part.button, part.dialog, part.context);
+  part.button.click();
+  const question = 'How do we know people walked on the Moon?';
+  expect(part.dialog.textContent).toContain(question);
+  const [result] = part.discover('moon landing evidence');
+  expect(result?.label).toBe('Moon landing evidence');
+  result?.open();
+  const target = location.search;
+  const params = new URLSearchParams(target);
+  expect(params.get('focus')).toBe('moon');
+  expect(params.get('explore')).toBe('moon-evidence');
+  expect(params.get('layers')).toBe('empires,spacecraft');
+  expect(params.get('mission')).toBe('d00273');
+  expect(params.has('life')).toBe(false);
+  expect(history.state).toMatchObject({ moonTourReturn: true });
+  history.replaceState(null, '', before);
+  part.show({ ...state, explore: 'moon-landings' });
+  const button = part.context.querySelector<HTMLButtonElement>('.moon-tour-start');
+  expect(button?.hidden).toBe(false);
+  button?.click();
+  expect(location.search).toBe(target);
+  part.show({ ...state, explore: 'moon-evidence' });
+  expect(button?.hidden).toBe(true);
+  history.replaceState(null, '', before);
+});
