@@ -17,6 +17,7 @@ import { overEarth } from '../../ui/told/onEarth';
 import type { Tell } from '../../ui/told/things';
 import { showOnly } from '../datedOnly';
 import type { FeatureContext } from '../feature';
+import { fromAnywhere } from '../fromAnywhere';
 import { humanCards, ROUTE_PICK, SPECIES_PICK, type HumanFiles, type Leads } from './cards';
 
 /** How near a tap takes the camera, Earth radii from its centre: a site and the country round it. */
@@ -227,7 +228,7 @@ export function humansTold(
     dispersalOn,
   );
   const large = atLarge(context.cards.tell, cardFor);
-  const teller = markerTeller('human', context, {
+  const teller = markerTeller('human', fromAnywhere(context), {
     card: cardFor,
     near: (id) => routeOf(files, id)?.distance ?? NEAR,
     inSight: IN_SIGHT,

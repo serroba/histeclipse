@@ -716,6 +716,27 @@ describe('the humans as a feature', () => {
     expect(told.at(-1)).toEqual(['human', null]);
   });
 
+  it('Given search has set the view beside a route, When the globe sets off from the far side of Earth, Then the route stays told of all the way', async () => {
+    const { context, told, refresh, state, change } = fakeContext();
+    const shown = await loaded(context, refresh);
+    const from = (latitude: number, longitude: number, distance: number): ViewState => ({
+      ...state(),
+      camera: { target: { latitude, longitude }, distance },
+    });
+    // The state is at the view search asked for, though the globe has not left yet.
+    change(() => from(0, 100, 2.2));
+    shown.show?.(state(), 0);
+    shown.pick?.('route-sahul-north');
+    const there = state().camera;
+    for (const view of [from(-10, -140, 6), from(0, 160, 3), { ...state(), camera: there }]) {
+      shown.show?.(view, 0);
+      expect(told.at(-1)).toMatchObject(['human', { key: 'human route-sahul-north' }]);
+    }
+    // Once there, turning away lets it go.
+    shown.show?.(from(-10, -140, 6), 0);
+    expect(told.at(-1)).toEqual(['human', null]);
+  });
+
   it('goes to a find not marked now at its own date, or with what hid it shown again', async () => {
     const { context, cards, refresh, state } = fakeContext();
     const shown = await loaded(context, refresh);
