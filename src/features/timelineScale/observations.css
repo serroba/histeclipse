@@ -2,74 +2,12 @@
 .cosmic-observation {
   display: grid;
   gap: 8px;
-
-  & figure {
-    min-width: 0;
-    margin: 0;
-    text-align: center;
-  }
-
-  & img {
-    display: block;
-    width: 100%;
-    max-height: 34dvh;
-    object-fit: contain;
-  }
-
-  & figcaption {
-    margin-top: 6px;
-    font-size: 11.5px;
-    line-height: 1.45;
-    text-wrap: pretty;
-  }
-
-  & figcaption a {
-    color: #b6c8e6;
-  }
 }
 
 .cosmic-others {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.exposure-view {
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  border-radius: 10px;
-  background: #020611;
-  touch-action: pan-x pan-y pinch-zoom;
-}
-
-.cosmic-observation .exposure-view img {
-  cursor: zoom-in;
-  width: auto;
-  max-width: 100%;
-  margin: auto;
-}
-
-.exposure-view[data-close] {
-  max-height: 34dvh;
-}
-
-.cosmic-observation .exposure-view[data-close] img {
-  max-width: none;
-  max-height: none;
-  width: 230%;
-  cursor: zoom-out;
-}
-
-.exposure-controls:not([hidden]) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 8px 0 0;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
 }
 
 .planck-selection {
@@ -107,25 +45,10 @@
   border-radius: 10px;
 }
 
-.cosmic-observation .burst-crop img {
+.exposure .burst-crop img {
   width: 500%;
   height: 200%;
   max-height: none;
   max-width: none;
   object-fit: fill;
-}
-
-/* The whole picture fits in what the corner shows at once. */
-@media (width <= 740px) {
-  .cosmic-observation .exposure-view img,
-  .exposure-view[data-close] {
-    max-height: 24dvh;
-  }
-}
-
-@media (width > 740px) and (height <= 800px) {
-  .cosmic-observation .exposure-view img,
-  .exposure-view[data-close] {
-    max-height: 18dvh;
-  }
 }

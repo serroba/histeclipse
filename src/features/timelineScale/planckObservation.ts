@@ -1,6 +1,7 @@
 import { SOURCES } from '../../sources/registry';
 import { element } from '../../ui/dom';
-import { action, link } from './observationMedia';
+import { link } from '../../ui/exposure';
+import { action } from './observationMedia';
 
 export interface SkyDirection {
   yaw: number;
@@ -118,7 +119,7 @@ export function planckObservation(
   image.src = import.meta.env.BASE_URL + 'textures/cmb-planck.webp';
   return element(
     'figure',
-    {},
+    { class: 'exposure' },
     map,
     nav,
     element(

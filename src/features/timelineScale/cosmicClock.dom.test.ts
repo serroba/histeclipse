@@ -406,8 +406,12 @@ it('pauses for the sources, visits a Webb landmark and resumes from the same cha
   press('About MoM-z14');
   press('Follow its light');
   expect(store.get()).toMatchObject({ cosmos: 'mom-z14', ageGyr: 0.283 });
+  // The clock's own way to them goes to the farthest, where it is, and not into the story.
   button('Webb galaxies').click();
-  press('Put away');
+  expect(dialog.open).toBe(false);
+  expect(store.get()).toMatchObject({ cosmos: 'webb-mom-z14', ageGyr: null });
+  button('Back to timeline').click();
+  expect(slider.value).toBe('325');
   press('Today');
   expect(store.get()).toMatchObject({ cosmos: null, epoch: null, ageGyr: null });
 });
@@ -526,7 +530,9 @@ it('recovers after an unavailable scene and starts a fresh story from a shared W
 
 it('keeps the image credit, original and both routes if the local Webb JPEG is missing', () => {
   const { button, clock } = setup();
-  button('Webb galaxies').click();
+  button('Big Bang').click();
+  button('Early galaxies').click();
+  clock.root.querySelector<HTMLButtonElement>('.thing-put')?.click();
   const figure = clock.root.querySelector('figure');
   figure?.querySelector('img')?.dispatchEvent(new Event('error'));
   expect(figure?.textContent).toContain('Open the image at ESA/Webb');

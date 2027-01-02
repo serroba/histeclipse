@@ -81,7 +81,14 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
   await button('Find in 3D').click();
   await expect.poll(() => params().get('cosmos')).toBe('webb-mom-z14');
   await expect(page.locator('.distant-pin[aria-pressed=true]')).toBeVisible();
-  await expect(page.locator('.distant-reading')).toContainText('MoM-z14');
+  const reading = page.locator('.distant-reading');
+  await expect(reading).toContainText('MoM-z14');
+  // Webb's picture is told of where the galaxy is: open on a wide screen, a tap away on a phone.
+  const fold = reading.locator('.told-more');
+  if ((await fold.getAttribute('open')) === null) await fold.locator('summary').click();
+  await expect(fold.locator('figcaption')).toContainText('Naidu');
+  await expect(fold.getByRole('img')).toHaveJSProperty('naturalWidth', 1280);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await clock.getByRole('button', { name: 'Back to timeline' }).click();
   await expect(story.locator('.cosmic-line')).toBeHidden();
   const markers = story.locator('.cosmic-pair');
