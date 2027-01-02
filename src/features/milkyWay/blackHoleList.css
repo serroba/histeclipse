@@ -2,9 +2,10 @@
   color: #cfe9f5;
 }
 
-/* Clear of the band across its mark, which reaches 10px to either side (`blackHoleRings.ts`). */
+/* Clear of its mark, whose band reaches 11px to either side, and the star on it 12px to the right
+   (`blackHoleRings.ts`). */
 .space-name[data-name-kind='black-hole'] {
-  padding-left: 14px;
+  padding-left: 16px;
 }
 
 .space-name.is-left[data-name-kind='black-hole'] {

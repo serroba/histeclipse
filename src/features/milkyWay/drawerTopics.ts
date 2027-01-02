@@ -205,12 +205,12 @@ export interface DrawerTopic {
   readonly rows: (() => RowGroup[]) | null;
 }
 
-// A black hole's mark and a star's orbit differ by shape, and the black holes' kinds by colour.
-// In the neighbourhood, use the same swatches as the lists and name each colour too.
+// A black hole's mark and a star's orbit differ by shape, and so do the black holes' kinds. In the
+// neighbourhood, use the same marks as the lists and say what to look for in each.
 const NEARBY_KEY: DrawerTopic['key'] = [
-  { kind: 'quiet', text: 'Blue · Quiet black hole with a star' },
-  { kind: 'xray', text: 'Orange · Feeding black hole (X-rays)' },
-  { kind: 'lone', text: 'Pink · Lone black hole' },
+  { kind: 'quiet', text: 'Band alone · Quiet black hole, its star at a distance' },
+  { kind: 'xray', text: 'Star touching the band · Black hole feeding on its star' },
+  { kind: 'lone', text: 'No band · Black hole alone in space' },
   { kind: 'sun-ring', text: 'Thin gold ring · Our Sun' },
   { kind: 'planets', text: 'Orbit with a dot · Star with reported planets' },
   { kind: 'star-dots', text: 'Star colours · Blue is hotter than orange.' },
@@ -238,10 +238,10 @@ export const DRAWER_TOPICS: readonly DrawerTopic[] = [
     count: HOLES,
     key: [
       { kind: 'giant', text: 'The giant at the centre' },
-      ...(['quiet', 'xray', 'lone'] as const).map((kind) => ({
-        kind,
-        text: BLACK_HOLE_KINDS[kind].label,
-      })),
+      // The mark of a quiet one shows no star, though it has one: say where that is.
+      { kind: 'quiet', text: 'Quiet, its star at a distance' },
+      { kind: 'xray', text: 'Feeding on its star, seen in X-rays' },
+      { kind: 'lone', text: BLACK_HOLE_KINDS.lone.label },
     ],
     said: BLACK_HOLES_SAID,
     sources:

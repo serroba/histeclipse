@@ -312,9 +312,10 @@ in the row of topics.
 
 At **Nearby stars** on a small phone, four controls sit in one row with a symbol above each
 label. **Map key** explains the marks in the sky. Each kind of thing has its own shape, and every
-kind is marked here with nothing open. A dark disc with a tilted band of light across it is a black
-hole: blue for a quiet one with a companion star, orange for a feeding one seen in X-rays, and pink
-for a lone one. The band is a symbol. Only a feeding black hole has glowing gas round it. A thin
+kind is marked here with nothing open. A dark disc in a blue ring is a black hole, and its shape says
+which kind. A tilted band alone is a quiet one with a companion star. A small pale star touching the
+band is one feeding on that star, seen in X-rays. No band is a lone one. The band is a symbol. Only a
+feeding black hole has glowing gas round it. Crowded marks shrink to dots, which do not say the kind. A thin
 cyan orbit with a dot is a star with reported planets. A fine gold ring marks the Sun. The colour of
 a star itself indicates temperature. Blue stars are hotter than orange stars.
 
