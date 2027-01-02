@@ -646,6 +646,38 @@ Each journey must work by keyboard and touch (#732).
   scrollable. Lowering a card keeps the map interactive and preserves the selected evidence.
   Tapping the grip returns to the previous reading height. Close or Resume restores the timeline.
 
+### Markers on Earth
+
+A tap on a marker flies all the way to it, at a distance that suits its size, as one step that Back
+returns from. Its story stands in the corner of the view, with no card over the scene. Zooming in to
+one by hand tells of it too, once the view has stayed with it for a moment; zooming out, or turning
+to somewhere else, lets it go. A step within its story, such as how it was dated, opens in the same
+corner, with the way back over its title. Escape puts the story away, as its button does. On a phone
+the corner takes the foot of the screen and the marker stays in sight above it. `markerTeller`
+(`src/ui/told/markers.ts`) does this for a layer: give it what is told of each marker and how near
+to go, and `keep` it told where the view is. Volcanoes, sediment cores, impact craters, caves, dams,
+Roman mines and the places of Ice and snow, of the mass extinctions and of Snowball Earth use it.
+What a passage or a link names before it is marked, `ask` goes to once it is.
+
+Fossils do the same on the 540 Myr span, each cell with the land of its time round it. Its finds,
+where it lay then and the genera found most are in sight; its picture, records and source follow.
+**Enter the tree** from it leaves the corner to the tree. With a genus's tree raised over Earth, a
+tap alone tells of a cell. The full-screen fossil explorer keeps a reader of its own.
+
+The finds of ancient people, the places where their DNA was read and the routes argued for are told of
+the same way (`src/features/humans/told.ts`): a route from as far as it takes to see the whole of it.
+A find not marked at the moment shown is gone to at its own date. What has no place of its own, such
+as a species, an interbreeding or an answer argued for, is told in the corner over the view as it is;
+asked for from a find, it is a step within the find's story.
+
+The places where ancient genomes were read do the same in historical time, a count at a time
+(`src/features/genomes/told.ts`). A place in the region, its people, the lines they share and how they
+were dated are steps within its story. A place's own story is told where the place is, a step at a
+time, and the years go with the view from one story to the next.
+
+The sources of Extraction's curves and of Metals are told in the same corner, beside the curve or the
+cube they are of.
+
 ## 9. Keyboard and focus
 
 - Header order: Explore, Search, Layers, View, Full view; then the sheet that is open; then Time.
@@ -661,8 +693,9 @@ Each journey must work by keyboard and touch (#732).
 ## 10. Related discoveries (#731)
 
 Cards end with a short **Related** list, each link saying where it goes and any change of time;
-the card closes first and Back returns. As built: a crater → the Earth when it struck (its dated
-range's middle, within the last 540 million years, facing where the plates had it); a human find
+the card closes first and Back returns. A story in the corner offers the same under **Where next?**.
+As built: a crater → the Earth when it struck (its dated range's middle, within the last 540 million
+years, facing where the plates had it, from far enough to see that side of it); a human find
 → the dispersal models (unless one is drawn) and Ancient DNA near where it was found (3000 BCE, in
 the years); a fossil → the climate then (same moment, temperature on); a craft → its mission's
 journey (unless it is the mission followed). Fossil cards keep their own action to explore a lineage.

@@ -39,16 +39,28 @@ describe('a cave’s card (#1493)', () => {
     const card = caveCard(cave, 64_000);
     expect(card.title).toBe('Sanbao cave');
     expect(card.facts[0]).toEqual([
+      'What',
+      'A cave with 3 dated speleothems, 1 of them growing at this moment. Stalagmites and flowstones are speleothems.',
+    ]);
+    expect(card.facts[1]).toEqual([
       'SB-11 (growing then)',
       'stalagmite, 70,000 to 60,000 years ago; 10 uranium–thorium, 2 radiocarbon dates',
     ]);
     expect(card.facts.map(([label]) => label)).toEqual([
+      'What',
       'SB-11 (growing then)',
       'SB-32',
       'SB-X',
       'Its record',
     ]);
     expect(card.facts.at(-1)).toEqual(['Its record', '641,300 years ago at its oldest']);
+  });
+
+  it('says of a cave with one speleothem whether it was growing then', () => {
+    const one = { ...cave, speleothems: cave.speleothems.slice(1, 2) };
+    const what = (yearsAgo: number) => caveCard(one, yearsAgo).facts[0]?.[1];
+    expect(what(64_000)).toMatch(/^A cave with one dated speleothem, growing at this moment\./);
+    expect(what(1_000)).toMatch(/^A cave with one dated speleothem, not growing at this moment\./);
   });
 
   it('links its papers with a DOI, four at most, then the database', () => {

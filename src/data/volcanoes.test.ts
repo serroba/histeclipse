@@ -126,12 +126,10 @@ describe('volcanoes', () => {
     expect(volcanoCard(vesuvius, smallDetails)).toEqual({
       title: 'Vesuvius',
       facts: [
-        ['Kind', 'Stratovolcano(es)'],
-        ['Country', 'Italy'],
-        ['Elevation', '1,281 m'],
-        ['Last known eruption', '1944 CE'],
+        ['What', 'Stratovolcano(es), Italy, 1,281 m high.'],
         ['Eruption', '24 Oct 79 CE, VEI 5; Observations: Reported'],
         ['Eruption', '100 CE, VEI not known'],
+        ['Last known eruption', '1944 CE'],
       ],
       links: [
         { label: 'Global Volcanism Program', href: 'https://volcano.si.edu/volcano.cfm?vn=211020' },
@@ -147,8 +145,16 @@ describe('volcanoes', () => {
     });
     expect(volcanoCard(vesuvius, null).note).toBe('Loading its summary…');
     const bare = volcanoCard(field, smallDetails);
-    expect(bare.facts.slice(0, 1)).toEqual([['Last known eruption', 'not known']]);
+    expect(bare.facts.filter(([label]) => label !== 'Eruption')).toEqual([
+      ['Last known eruption', 'not known'],
+    ]);
     expect(bare.image).toBeUndefined();
     expect(bare.note).toBeUndefined();
+    // A shape alone does not say it is a volcano, and one under the sea is not “high”.
+    const under = { ...field, volcano: { ...field.volcano, kind: 'Shield', elevationM: -1300 } };
+    expect(volcanoCard(under, null).facts[0]).toEqual([
+      'What',
+      'Shield volcano, 1,300 m below sea level.',
+    ]);
   });
 });

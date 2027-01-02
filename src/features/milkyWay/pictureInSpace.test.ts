@@ -9,6 +9,7 @@ import {
   facing,
   glowPixels,
   pictureCorners,
+  pictureSize,
   pictureStandOff,
   pictureWeight,
   placePicture,
@@ -88,6 +89,31 @@ describe('a picture in space (#2037)', () => {
     expect(pictureWeight(400, 0.25)).toBeCloseTo(0.5);
     expect(pictureWeight(400, 0)).toBe(0);
     expect(pictureWeight(400, -1)).toBe(0);
+  });
+
+  it('is as large as it looks, and nothing where it cannot be seen: behind, or beside the camera', () => {
+    const placed = placePicture(square, 1000);
+    const seen = (at: { x: number; y: number; scale: number } | null) =>
+      pictureSize({ width: 400, height: 800, stretch: 2, project: () => at }, placed);
+    const scale = 50 / placed.extentMly;
+    expect(seen({ x: 200, y: 400, scale })).toBeCloseTo(100);
+    // Its middle off the screen, but not all of it.
+    for (const [x, y] of [
+      [-60, 400],
+      [460, 400],
+      [200, -60],
+      [200, 860],
+    ] as const)
+      expect(seen({ x, y, scale })).toBeCloseTo(100);
+    // Level with the camera and far to one side: next to no depth, so a vast scale.
+    for (const [x, y] of [
+      [-90_000, 400],
+      [90_000, 400],
+      [200, -90_000],
+      [200, 90_000],
+    ] as const)
+      expect(seen({ x, y, scale: scale * 3 })).toBe(0);
+    expect(seen(null)).toBe(0);
   });
 
   it('is framed by the camera with its longer side most of the view’s narrower side', () => {

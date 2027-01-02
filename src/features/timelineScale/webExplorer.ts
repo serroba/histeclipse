@@ -1,7 +1,7 @@
 import { WebGLRenderer } from 'three';
 import { element } from '../../ui/dom';
 import { centreSky, firstLight } from './firstLight';
-import { action } from './journeyEvidence';
+import { action } from './observationMedia';
 import { LIGHT, REVEAL, type JourneyMoment } from './journeyTime';
 import { smooth } from './pullback';
 import { bindVolume } from './volumeControls';

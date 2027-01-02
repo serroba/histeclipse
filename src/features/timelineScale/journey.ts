@@ -5,9 +5,11 @@ import type { Store } from '../../state/store';
 import type { ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import type { Transport } from '../../ui/transport';
-import { animationLoop } from '../../util/animationLoop';
-import { action, evidence } from './journeyEvidence';
 import type { Destinations } from './chapterObservations';
+import { journeyCorner, type Reading } from './journeyCorner';
+import { storyPlaces } from './journeyPlace';
+import { playbackLoop } from './journeyPlayback';
+import { action } from './observationMedia';
 import { surveyVisit } from '../../data/observedFields';
 import {
   END,
@@ -31,14 +33,16 @@ interface Controls {
   resize: () => void;
   pause: () => void;
   hold: (active: boolean) => void;
+  /** The reader opens something in the corner, or puts it away: the clock holds. */
+  read: (what: Reading | null) => void;
   travel(seconds: number): void;
   seek(seconds: number): void;
   leave: () => void;
   navigate: (cosmos: string, ageGyr: number | null) => void;
 }
 
-function observationDialog(controls: Controls, sky: ReturnType<typeof visuals>) {
-  const routes: Destinations = {
+function destinations(controls: Controls, sky: ReturnType<typeof visuals>): Destinations {
+  return {
     visit(item, kind) {
       if (kind === 'sky') controls.navigate('webb-' + item.id, null);
       else controls.navigate(item.id, item.ageGyr);
@@ -48,18 +52,16 @@ function observationDialog(controls: Controls, sky: ReturnType<typeof visuals>) 
     },
     canLook: sky.canLook,
     look(point) {
-      details.dialog.close();
+      controls.read(null);
       sky.look(point);
       controls.seek(LIGHT);
     },
   };
-  const details = evidence(routes);
-  return details;
 }
 
 function layout(controls: Controls) {
   const sky = visuals(controls.hold);
-  const details = observationDialog(controls, sky);
+  const corner = journeyCorner(destinations(controls, sky), controls.read);
   const slots = element('div', { class: 'cosmic-rail' });
   const stops = STOPS.map(([label, seconds]) =>
     action(label, () => {
@@ -80,32 +82,16 @@ function layout(controls: Controls) {
       'div',
       { class: 'cosmic-top' },
       sky.heading,
-      element(
-        'div',
-        { class: 'cosmic-actions' },
-        sky.guide.toggle,
-        action('Sources', () => {
-          controls.pause();
-          details.sources(current);
-        }),
-        close,
-      ),
+      element('div', { class: 'cosmic-actions' }, sky.guide.toggle, close),
     ),
+    corner.root,
     deck,
-    details.dialog,
   );
   let current = momentAt(0);
-  const observe = action('Observations', () => {
-    controls.pause();
-    const { chapter } = current;
-    if (chapter === 'Early galaxies') details.webb();
-    else details.observe(chapter);
-  });
-  observe.setAttribute('data-highlight', '');
-  observe.setAttribute('aria-haspopup', 'dialog');
   function draw(m: JourneyMoment) {
     current = m;
     sky.show(m);
+    corner.show(m);
     dialog.toggleAttribute('data-arrived', m.t >= REVEAL + TRAVEL);
     if (dialog.hasAttribute('data-pullback') !== !!m.pullback) {
       dialog.toggleAttribute('data-pullback', !!m.pullback);
@@ -117,15 +103,12 @@ function layout(controls: Controls) {
     stops.forEach((button) =>
       button.toggleAttribute('data-current', button.textContent === chapter),
     );
-    const label = chapter === 'Early galaxies' ? 'Webb galaxies' : 'Observations';
-    if (observe.textContent !== label) observe.textContent = label;
   }
   return {
     dialog,
     sky,
-    details,
+    corner,
     slots,
-    observe,
     draw,
     refresh: () => {
       if (dialog.open) draw(sky.moment(current.t));
@@ -133,25 +116,32 @@ function layout(controls: Controls) {
   };
 }
 function stage(store: ClockStore, controls: Controls) {
-  const { dialog, sky, details, slots, observe, draw, refresh } = layout(controls);
+  const { dialog, sky, corner, slots, draw, refresh } = layout(controls);
   const route = pullbackControls(store, sky, controls);
   sky.guide.rings.after(route.surface);
   const keys = () => {
     if (document.hidden) controls.pause();
   };
   let generation = 0;
+  let showing = false;
+  // Escape, or a phone's Back, puts away what is open before it leaves the story: what is open has
+  // a step of its own (`closeStep.ts`) where the browser would not ask the dialog every time.
   dialog.oncancel = (event) => {
     event.preventDefault();
-    controls.leave();
+    if (event.cancelable && corner.reading() !== null) controls.read(null);
+    else controls.leave();
+  };
+  dialog.onclose = () => {
+    if (!dialog.open) controls.leave();
   };
   function open(transport: Transport) {
     const visit = ++generation;
-    slots.replaceChildren(transport.play, transport.slider, observe);
+    slots.replaceChildren(transport.play, transport.slider);
+    showing = true;
     dialog.showModal();
     transport.play.focus({ preventScroll: true });
     document.addEventListener('visibilitychange', keys);
     window.addEventListener('resize', controls.resize);
-    window.addEventListener('popstate', controls.leave);
     void sky
       .load(refresh, () => visit === generation)
       .then(
@@ -165,16 +155,17 @@ function stage(store: ClockStore, controls: Controls) {
   }
   function closeStage() {
     generation++;
-    details.dialog.close();
+    showing = false;
+    corner.read(null);
     dialog.close();
     document.removeEventListener('visibilitychange', keys);
     window.removeEventListener('resize', controls.resize);
-    window.removeEventListener('popstate', controls.leave);
     sky.release();
   }
   return {
     dialog,
-    details,
+    corner,
+    showing: () => showing,
     open,
     close: closeStage,
     draw(m: JourneyMoment) {
@@ -210,27 +201,56 @@ function showTime(transport: Transport, m: JourneyMoment, playing: boolean, redu
   transport.slider.setAttribute('aria-valuetext', m.when + ': ' + m.name);
 }
 
-// Holding the scene suspends frames without changing the playback control.
-// Explicit Pause, chapter changes and leaving the journey still take priority.
-function playbackLoop(advance: (seconds: number) => void) {
-  const loop = animationLoop(advance, 1 / 30);
-  let playing = false;
+type Stage = ReturnType<typeof stage>;
+
+/** The story's time: what it shows of it, and what moves it. */
+function timekeeper(
+  sync: ReturnType<typeof updateClock>,
+  transport: Transport,
+  motion: MediaQueryList,
+  screen: () => Stage,
+  leave: () => void,
+) {
+  let t = 0;
+  const loop = playbackLoop((seconds) => {
+    t = Math.min(END, t + seconds);
+    draw(false);
+  });
+  function draw(commit: boolean) {
+    const m = screen().moment(t);
+    sync(m, commit);
+    if (t >= END) {
+      leave();
+      return;
+    }
+    screen().draw(m);
+    showTime(transport, m, loop.playing, motion.matches);
+  }
+  function pause() {
+    loop.stop();
+    if (screen().showing()) draw(true);
+  }
+  function seek(seconds: number) {
+    t = seconds;
+    pause();
+  }
   return {
-    get playing() {
-      return playing;
+    loop,
+    draw,
+    pause,
+    seek,
+    now: () => t,
+    travel: (seconds: number) => {
+      t = seconds;
+      draw(true);
     },
-    start() {
-      playing = true;
+    play() {
+      if (motion.matches) {
+        seek(STOPS.find(([, at]) => at > t)?.[1] ?? END);
+        return;
+      }
       loop.start();
-    },
-    stop() {
-      playing = false;
-      loop.stop();
-    },
-    hold: (active: boolean) => {
-      if (!playing) return;
-      if (active) loop.stop();
-      else loop.start();
+      draw(true);
     },
   };
 }
@@ -243,48 +263,44 @@ function player(
   render: () => void,
 ) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let t = 0;
-  const sync = updateClock(store, frame);
+  const time = timekeeper(updateClock(store, frame), transport, motion, () => screen, leave);
+  const { pause, seek, travel } = time;
   let back: number | undefined;
-  const loop = playbackLoop((seconds) => {
-    t = Math.min(END, t + seconds);
-    draw(false);
-  });
-  const screen = stage(store, {
+  const screen: Stage = stage(store, {
     pause,
-    hold: loop.hold,
-    travel(seconds) {
-      t = seconds;
-      draw(true);
-    },
+    hold: time.loop.hold,
+    travel,
     seek,
+    read,
     leave,
     resize: () => {
-      draw(true);
+      time.draw(true);
     },
     navigate(cosmos, ageGyr) {
-      back = t;
-      leave();
+      back = time.now();
+      places.left({ t: back, reading: screen.corner.reading() });
+      close();
       navigate(store, cosmos, ageGyr);
     },
   });
-  function draw(commit: boolean) {
-    const m = screen.moment(t);
-    sync(m, commit);
-    if (t >= END) {
-      leave();
-      return;
-    }
-    screen.draw(m);
-    showTime(transport, m, loop.playing, motion.matches);
-  }
-  function pause() {
-    loop.stop();
-    if (screen.dialog.open) draw(true);
+  const places = storyPlaces((place) => {
+    if (!screen.showing()) open(place.t);
+    screen.corner.read(place.reading);
+    time.draw(true);
+  }, leave);
+  function read(what: Reading | null) {
+    pause();
+    screen.corner.read(what);
+    if (what === null) places.put();
+    else places.opened({ t: time.now(), reading: what });
   }
   function leave() {
-    if (!screen.dialog.open) return;
-    loop.stop();
+    if (!screen.showing()) return;
+    places.end();
+    close();
+  }
+  function close() {
+    time.loop.stop();
     motion.removeEventListener('change', pause);
     screen.close();
     transport.play.setAttribute('aria-label', 'Play the universe');
@@ -292,28 +308,24 @@ function player(
     render();
     transport.play.focus({ preventScroll: true });
   }
-  function seek(seconds: number) {
-    t = seconds;
-    pause();
-  }
   function play() {
-    if (motion.matches) {
-      seek(STOPS.find(([, at]) => at > t)?.[1] ?? END);
-      return;
-    }
-    loop.start();
-    draw(true);
+    // What is read would change under the reader.
+    if (!motion.matches && screen.corner.reading() !== null) read(null);
+    time.play();
   }
-  function start(seconds: number, run: boolean) {
+  function open(seconds: number) {
     back = undefined;
-    t = seconds;
     resetSelection(store);
     screen.open(transport);
     motion.addEventListener('change', pause);
-    if (run && !motion.matches) play();
-    else seek(t);
+    seek(seconds);
   }
-  return { screen, start, play, pause, seek, leave, returnTime: () => back };
+  function start(seconds: number, run: boolean) {
+    places.begin();
+    open(seconds);
+    if (run && !motion.matches) play();
+  }
+  return { screen, start, play, pause, seek, read, leave, returnTime: () => back };
 }
 
 interface Journey {
@@ -337,18 +349,17 @@ export function journey(
 ): Journey {
   const story = player(store, frame, transport, rail, render);
   const { screen } = story;
-  const open = () => screen.dialog.open;
+  const open = () => screen.showing();
   const start = action('Big Bang', () => {
     story.start(0, false);
   });
+  // To the farthest, where it is in the sky: the view tells of it there, and lists the others.
   const galaxies = action('Webb galaxies', () => {
-    const first = webbTarget(store.get().cosmos) ?? WEBB_GALAXIES[0];
-    story.start(GALAXIES, false);
-    screen.details.webb(first);
+    navigate(store, 'webb-' + WEBB_GALAXIES[0].id, null);
   });
   const today = action('Observations', () => {
     story.start(REVEAL + TRAVEL, false);
-    screen.details.observe('Today');
+    story.read('observed');
   });
   const back = action('Back to timeline', () => {
     const time =

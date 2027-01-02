@@ -195,6 +195,59 @@ describe('a thing told of beside the view', () => {
     expect(mount).toHaveBeenCalledOnce();
   });
 
+  it('Given Escape, Then it is put away as with its button, unless a menu or a dialog has the key', async () => {
+    const { container, tell, corner, shown } = mounted();
+    const press = (at: Element, taken = false) => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      if (taken) event.preventDefault();
+      at.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const open = () => corner()?.hasAttribute('data-open');
+    tell('a', thing('Webb'));
+    await shown('Webb');
+    const menu = document.createElement('button');
+    document.body.append(menu);
+    expect(press(menu)).toBe(false);
+    press(container, true);
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    document.body.append(dialog);
+    expect(press(container)).toBe(false);
+    dialog.remove();
+    expect(open()).toBe(true);
+    // The camera is on it: its name stays, with the reader at the button that opens it again.
+    corner()?.querySelector<HTMLElement>('h3')?.focus();
+    expect(press(container)).toBe(true);
+    expect(open()).toBe(false);
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('About Webb');
+    expect(press(container)).toBe(false);
+    tell('b', thing('A comet', {}, false));
+    await shown('A comet');
+    expect(press(document.body)).toBe(true);
+    tell('a', null);
+    expect(corner()).toBeNull();
+    expect(press(document.body)).toBe(false);
+  });
+
+  it('Given what asked for it hidden by it, Then the reader is at its name', async () => {
+    const { container, tell, shown } = mounted();
+    const asked = document.createElement('button');
+    container.append(asked);
+    asked.focus();
+    tell('a', thing('Webb'));
+    await shown('Webb');
+    expect(document.activeElement).toBe(asked);
+    vi.spyOn(asked, 'checkVisibility').mockReturnValue(false);
+    tell('b', thing('Hubble'));
+    await shown('Hubble');
+    expect(document.activeElement?.textContent).toBe('Hubble');
+  });
+
   it('Given a list of its own, Then it stands under its title, and is told of when put away', async () => {
     const { tell, corner, shown, button } = mounted();
     const away = vi.fn();
@@ -269,5 +322,69 @@ describe('a thing told of beside the view', () => {
     await vi.waitFor(() => {
       expect(mount).toHaveBeenCalledTimes(2);
     });
+  });
+
+  it('Given a step within a story, Then the way back stands over its name, and not among the ways on', async () => {
+    const { tell, corner, button, shown } = mounted();
+    const run = vi.fn();
+    tell(
+      'a',
+      thing('How was this dated?', {
+        related: [
+          { label: 'Back to Webb', explain: 'The card this came from.', run, back: true },
+          { label: 'The time ladder', explain: 'Every clock’s reach.', run: vi.fn() },
+        ],
+      }),
+    );
+    await shown('How was this dated?');
+    expect(corner()?.querySelector('.thing-name')?.textContent).toContain('Back to Webb');
+    expect(corner()?.querySelector('.heart-body')?.textContent).not.toContain('Back to Webb');
+    button('Back to Webb')?.click();
+    expect(run).toHaveBeenCalledOnce();
+  });
+
+  it('Given the corner folded, When the reader comes upon another, Then it stays folded; one asked for opens it', async () => {
+    const { tell, corner, button, shown } = mounted();
+    tell('a', thing('Webb'));
+    await shown('Webb');
+    button('Put away')?.click();
+    tell('a', { ...thing('Hubble'), quiet: true });
+    await shown('Hubble');
+    expect(corner()?.hasAttribute('data-open')).toBe(false);
+    tell('a', thing('Kepler'));
+    await shown('Kepler');
+    expect(corner()?.hasAttribute('data-open')).toBe(true);
+  });
+
+  it('opens a step within a story in full, and the story itself folded again', async () => {
+    const { tell, corner, shown } = mounted();
+    const note = 'From its record.';
+    const step = (label: string) => ({ label, explain: '', run: vi.fn() });
+    const ways = ['One', 'Two', 'Three'].map(step);
+    const related = [...ways, { ...step('Back to Webb'), back: true as const }];
+    const open = () => [...(corner()?.querySelectorAll('details') ?? [])].map((each) => each.open);
+    tell('a', thing('Webb', { note, related: ways }));
+    await shown('Webb');
+    expect(open()).toEqual([false, false]);
+    const model = { label: 'A clock', caption: 'How it ticks.', mount: () => vi.fn() };
+    tell('a', { ...thing('How was this dated?', { note, related, model }), key: 'Webb' });
+    await shown('How was this dated?');
+    expect(open()).toEqual([true, true]);
+    // Its drawing comes before its words.
+    expect(corner()?.querySelector('.heart-body')?.firstElementChild?.tagName).toBe('FIGURE');
+    tell('a', thing('Webb', { note, related: ways }));
+    await shown('Webb');
+    expect(open()).toEqual([false, false]);
+  });
+
+  it('keeps as many facts in sight as it is asked to, the rest under More about it', async () => {
+    const { tell, corner, shown } = mounted();
+    tell('a', { ...thing('Webb', { note: 'From its record.' }), inSight: 2 });
+    await shown('Webb');
+    const inSight = [...(corner()?.querySelectorAll('.heart-body > p') ?? [])];
+    expect(inSight.map((each) => each.textContent)).toEqual([
+      'The largest in space.',
+      'Size 6.5 m',
+    ]);
   });
 });

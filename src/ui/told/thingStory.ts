@@ -1,7 +1,8 @@
 /**
  * A thing's story: what it is, in one short text, then its pictures and where to go next. What its
  * card is led by (a journey's step, what a number counts) comes before that. The rest of what is
- * known of it, with the sources, is folded under it and opens in place.
+ * known of it, with the sources, is folded under it and opens in place. A step within a story, such
+ * as how it was dated, was asked for: its drawing comes first, and all of it is open.
  */
 
 import { citedText } from '../citedText';
@@ -30,9 +31,10 @@ interface Story {
   readonly drawn: DrawnModel | null;
 }
 
-/** What the corner had when the same thing was last told of. */
 interface Before {
-  /** What is folded was open. */
+  /** How many of its facts are in sight. */
+  readonly inSight: number;
+  /** What is folded was open when the same thing was last told of. */
   readonly open: boolean;
   /** Its model: told again with the same one, it keeps the view it has. */
   readonly drawn: DrawnModel | null;
@@ -66,11 +68,9 @@ function drawing(model: CardModel): DrawnModel {
 }
 
 /** What is told first: what the thing is needs no label, anything else does. */
-function leading(lead: MarkerCardContent['facts'][number] | undefined): HTMLElement[] {
-  if (lead === undefined) return [];
-  const [label, text] = lead;
+export function leading([label, text]: MarkerCardContent['facts'][number]): HTMLElement {
   const named = label === 'What' ? [] : [element('strong', {}, `${label} `)];
-  return [element('p', {}, ...named, ...citedText(text))];
+  return element('p', {}, ...named, ...citedText(text));
 }
 
 /** The rest of what is known, folded; nothing where there is no more. */
@@ -96,25 +96,30 @@ function folded(
 }
 
 export function thingStory(card: MarkerCardContent, before: Before): Story {
-  const [lead, ...rest] = card.facts;
+  const leads = card.facts.slice(0, before.inSight);
   const steps: readonly RelatedStep[] = [
     ...(card.action === undefined ? [] : [{ ...card.action, explain: '' }]),
-    ...(card.related ?? []),
+    // The way back stands over its title (`thingName.ts`).
+    ...(card.related ?? []).filter(({ back }) => back !== true),
   ];
+  // A step within a story was asked for: it opens in full.
+  const asked = card.related?.some(({ back }) => back === true) === true;
   const kept = before.drawn !== null && before.drawn.model === card.model ? before.drawn : null;
   const drawn = kept ?? (card.model === undefined ? null : drawing(card.model));
+  const figure = drawn === null ? [] : [drawn.figure];
   return {
     drawn,
     body: [
       ...(card.guide ?? []),
-      ...leading(lead),
+      ...(asked ? figure : []),
+      ...leads.map(leading),
       ...(card.vignette === undefined ? [] : [eventVignette(card.vignette)]),
       ...cardPicture(card.image),
-      ...(drawn === null ? [] : [drawn.figure]),
+      ...(asked ? [] : figure),
       ...(card.pictures === undefined ? [] : [thingPictures(card.pictures)]),
       ...firstWays(steps.slice(0, 2)),
-      ...folded(card, rest, before.open),
-      ...waysOn(steps.slice(2)),
+      ...folded(card, card.facts.slice(before.inSight), before.open || asked),
+      ...waysOn(steps.slice(2), asked),
     ],
   };
 }

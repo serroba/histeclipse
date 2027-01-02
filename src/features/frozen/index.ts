@@ -5,6 +5,7 @@
  * layer is on over the years.
  */
 
+import { movesOverEarth } from '../../ui/told/onEarth';
 import { lazyFeature } from '../lazyFeature';
 import { frozenHere, NEEDS } from './here';
 
@@ -12,7 +13,14 @@ export const frozenFeature = lazyFeature({
   id: 'frozen',
   needs: NEEDS,
   picks: 'frozen',
-  watches: (state) => [state.layers, state.mode, state.ma, state.focus],
+  // While on, where the view is: a mark come near to is told of.
+  watches: (state) => [
+    state.layers,
+    state.mode,
+    state.ma,
+    state.focus,
+    frozenHere(state) ? movesOverEarth(state) : null,
+  ],
   wanted: frozenHere,
   body: () => import('./body').then(({ mountFrozen }) => mountFrozen),
 });

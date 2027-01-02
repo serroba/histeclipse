@@ -353,13 +353,17 @@ test('the halo carries another curve when picked, on its paths past today, with 
     await expect(chip).toContainText('lights as in 2016');
     await picker.getByRole('button', { name: /^People/ }).click();
   });
-  await test.step('When they ask for its sources, Then a card names them', async () => {
+  await test.step('When they ask for its sources, Then they are told in the corner, with nothing over the globe', async () => {
     await picker.getByRole('button', { name: 'Sources' }).click();
-    const card = page.locator('.marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('People: sources');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(
       card.getByRole('link', { name: /UN World Population Prospects 2024/ }),
     ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(card).toBeHidden();
+    await expect(picker.getByRole('button', { name: 'Sources' })).toBeFocused();
   });
   expect(problems).toEqual([]);
 });
@@ -460,10 +464,11 @@ test('Metals shows one metal at a time, when and where it was mined, in Extracti
     await expect(now).toHaveText(/^Gold in 1975\n1,200 tonnes\n/);
     await expect(page).toHaveURL(/metal=gold/);
   });
-  await test.step('When they ask for its sources, Then a card names them', async () => {
+  await test.step('When they ask for its sources, Then they are told in the corner, with nothing over the globe', async () => {
     await picker.getByRole('button', { name: 'Sources' }).click();
-    const card = page.locator('.marker-card');
+    const card = page.getByTestId('thing');
     await expect(card).toContainText('Gold: sources');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     await expect(card.getByRole('link', { name: /USGS Data Series 140/ })).toBeVisible();
   });
   expect(problems).toEqual([]);
@@ -572,10 +577,16 @@ test('Metals steps down to each metal as one cube at true size, and back up to t
     await expect(page).toHaveURL(/metalsAs=cubes/);
     await expect(back).toBeFocused();
   });
-  await test.step('When they pick Gold, Then they are before its cube, 21 m a side', async () => {
+  await test.step('When they pick Gold, Then they are before its cube, 21 m a side, its sources told beside it', async () => {
     await picker.getByRole('button', { name: /^Gold/ }).click();
     await expect(now).toHaveText(/^Gold: 21 m a side\n/);
     await expect(page).toHaveURL(/metal=gold/);
+    await picker.getByRole('button', { name: 'Sources' }).click();
+    await expect(page.getByTestId('thing').getByRole('heading')).toBeVisible();
+    // Escape puts them away first, and only then leaves the cubes.
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('thing')).toBeHidden();
+    await expect(cubes).toBeVisible();
   });
   await test.step('When they go back up, Then gold’s halo is round the globe', async () => {
     await back.click();

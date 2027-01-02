@@ -1,6 +1,17 @@
 import { readFileSync } from 'node:fs';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
+import type { Locator } from '@playwright/test';
 import { test, expect, enterStory, globeRendered, collectProblems } from './support';
+
+/** The story's corner: what was observed of the chapter, and the sources under it. */
+function cornerOf(story: Locator) {
+  const root = story.locator('.cosmic-notes');
+  return {
+    root,
+    observed: () => root.locator('.thing-put').click(),
+    sources: () => root.getByText('Sources and credits').click(),
+  };
+}
 
 test('from the Big Bang through Webb observations to the map today @mobile @acceptance', async ({
   page,
@@ -31,29 +42,53 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
   await expect(story).toContainText('ESA/Planck');
   await button('Early galaxies').click();
   await expect(story).toContainText('Simulated matter');
-  await button('Sources').click();
-  const credits = page.getByRole('dialog', { name: 'Sources and credits' });
-  await expect(credits).toContainText('CAMB');
-  await credits.getByRole('button', { name: 'Back to timeline' }).click();
-  await button('Webb galaxies').click();
-  const gallery = page.getByRole('dialog', { name: 'Webb’s early galaxies' });
-  await expect(gallery.locator('figcaption')).toContainText('Naidu');
-  await expect(gallery.getByRole('img')).toHaveJSProperty('naturalWidth', 1280);
-  await button('JADES-GS-z14-0').click();
-  await expect(gallery.locator('figcaption')).toContainText('Robertson');
-  await expect(gallery.getByRole('img')).toHaveJSProperty('naturalWidth', 1280);
+  const corner = cornerOf(story);
+  await corner.sources();
+  await expect(corner.root).toContainText('CAMB');
+  await expect(story.locator('.cosmic-field')).toBeVisible();
+  // Nothing opens over the scene, and Back is one step.
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  await page.goBack();
+  await expect(corner.root).not.toContainText('CAMB');
+  await corner.observed();
+  await expect(corner.root.locator('figcaption')).toContainText('Naidu');
+  await expect(corner.root.getByRole('img')).toHaveJSProperty('naturalWidth', 1280);
+  await button('Put away').click();
+  await button('First stars').click();
+  await corner.observed();
+  await expect(corner.root.locator('figcaption')).toContainText('Robertson');
+  await expect(corner.root.getByRole('img')).toHaveJSProperty('naturalWidth', 1280);
   await button('Follow its light').click();
   const light = page.getByRole('region', { name: 'Light on its way to us' });
   await expect(light.getByRole('heading')).toHaveText('Light from JADES-GS-z14-0');
   await expect(light).toContainText('It sets out 290 million years after the Big Bang');
   await expect(page.locator('dialog[open]')).toHaveCount(0);
-  await clock.getByRole('button', { name: 'Back to timeline' }).click();
-  await expect(story.getByRole('slider')).toHaveValue('325');
-  await button('Webb galaxies').click();
+  // Back leads into the story again, where it was left.
+  await page.goBack();
+  await expect(corner.root.locator('figcaption')).toContainText('Robertson');
+  // However often: a browser lets a dialog itself refuse Escape only a few times.
+  for (const chapter of ['Cosmic web', 'Acceleration', 'Oldest light', 'First stars']) {
+    await page.keyboard.press('Escape');
+    await expect(corner.root).not.toHaveAttribute('data-opened');
+    await button(chapter).click();
+    await corner.observed();
+    await expect(corner.root).toHaveAttribute('data-opened', 'observed');
+  }
+  await page.keyboard.press('Escape');
+  await expect(story.getByRole('slider')).toHaveValue('300');
+  await button('Early galaxies').click();
+  await corner.observed();
   await button('Find in 3D').click();
   await expect.poll(() => params().get('cosmos')).toBe('webb-mom-z14');
   await expect(page.locator('.distant-pin[aria-pressed=true]')).toBeVisible();
-  await expect(page.locator('.distant-reading')).toContainText('MoM-z14');
+  const reading = page.locator('.distant-reading');
+  await expect(reading).toContainText('MoM-z14');
+  // Webb's picture is told of where the galaxy is: open on a wide screen, a tap away on a phone.
+  const fold = reading.locator('.told-more');
+  if ((await fold.getAttribute('open')) === null) await fold.locator('summary').click();
+  await expect(fold.locator('figcaption')).toContainText('Naidu');
+  await expect(fold.getByRole('img')).toHaveJSProperty('naturalWidth', 1280);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await clock.getByRole('button', { name: 'Back to timeline' }).click();
   await expect(story.locator('.cosmic-line')).toBeHidden();
   const markers = story.locator('.cosmic-pair');
@@ -77,11 +112,11 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
   await expect.poll(distance).toBeGreaterThan(initial * 10);
   expect(distance()).toBeLessThan(2.6e20);
   expect(params().has('ageGyr')).toBe(false);
-  await button('Sources').click();
-  await expect(credits).toContainText('scale to the map for comparison only');
-  await expect(credits).toContainText('180,224 particles');
-  await expect(credits).toContainText('6dF Galaxy Survey');
-  await credits.getByRole('button', { name: 'Back to timeline' }).click();
+  await corner.sources();
+  await expect(corner.root).toContainText('scale to the map for comparison only');
+  await expect(corner.root).toContainText('180,224 particles');
+  await expect(corner.root).toContainText('6dF Galaxy Survey');
+  await corner.sources();
   await button('Cosmic web').click();
   await expect(story.locator('.cosmic-field')).toBeVisible();
   // Play the final 20 seconds from Cosmic web. Advance the browser clock through
@@ -227,9 +262,10 @@ test('explore the observed sky and compare Hubble exposures without advancing ti
   await enterStory(page, 'Big Bang');
   const story = page.locator('.cosmic-story');
   const press = (name: string) => story.getByRole('button', { name, exact: true }).click();
-  const card = story.locator('.cosmic-evidence');
+  const corner = cornerOf(story);
+  const card = corner.root;
   await expect(story.locator('.web-volume')).toBeVisible();
-  await press('Observations');
+  await corner.observed();
   await card.locator('canvas').press('ArrowRight');
   await expect(card).toContainText('RA 171.0°');
   await press('Explore this direction');
@@ -237,23 +273,23 @@ test('explore the observed sky and compare Hubble exposures without advancing ti
   await expect(story.getByRole('slider')).toHaveValue('100');
   await press('Dark ages');
   expect(requested).toHaveLength(0);
-  await press('Observations');
+  await corner.observed();
   await expect(card.locator('img')).toHaveJSProperty('naturalWidth', 1280);
   await press('Enlarge');
   await expect(card.locator('[data-close]')).toBeVisible();
   await press('Fit image');
-  await press('Back to timeline');
+  await press('Put away');
   await expect(story.getByRole('slider')).toHaveValue('200');
   await press('Acceleration');
-  await press('Observations');
+  await corner.observed();
   await press('Host only');
   await press('Next galaxy');
   await expect(card.locator('img')).toHaveAttribute('alt', /galaxy 2 with only/);
   await press('With supernova');
   await expect(card.locator('img')).toHaveAttribute('alt', /galaxy 2 with its supernova/);
-  await press('Back to timeline');
+  await press('Put away');
   await press('Cosmic web');
-  await press('Observations');
+  await corner.observed();
   await expect(card.locator('img')).toHaveJSProperty('naturalWidth', 1280);
   expect(requested).toHaveLength(3);
   await press('Sloan Great Wall');

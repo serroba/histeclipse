@@ -1,33 +1,44 @@
 /**
- * Telling a place's story (#2213): its steps on the card, then its people. Opened from its
- * place's card, or by its marker's name (`story:gurgy`) from Explore.
+ * Telling a place's story (#2213): a step at a time, then its people. Opened from what is told of
+ * its place, or by its marker's name (`story:gurgy`) from Explore: then the view goes to the place,
+ * and it is told there.
  */
 
-import { cardsAreSheets } from '../../ui/mobileSheet';
+import type { MarkerCardContent } from '../../ui/markerCard';
 import { astronomicalYear, formatYear } from '../../time/year';
-import type { FeatureContext } from '../feature';
-import { atYear } from './key';
-import type { Back } from './lineCards';
-import { regionView } from './openLines';
-import type { RegionOpener } from './openRegion';
+import type { Back } from './card';
+import type { Arrival } from './openRegion';
 import { storyCard, storyOffer, type SiteStory, type StoryPlace } from './storyCard';
-import {
-  STORIES,
-  storyDestinations,
-  type Counted,
-  type StoryDestinations,
-} from './storyDestinations';
+import { STORIES, storyDestinations, type Counted } from './storyDestinations';
 
-const PICK = 'story:';
+export const STORY_PICK = 'story:';
 
 /** The story a pick names, if it names one. */
 export function storyPicked(pick: string): SiteStory | undefined {
-  if (!pick.startsWith(PICK)) return undefined;
-  return STORIES.find(({ id }) => id === pick.slice(PICK.length));
+  if (!pick.startsWith(STORY_PICK)) return undefined;
+  return STORIES.find(({ id }) => id === pick.slice(STORY_PICK.length));
 }
 
-/** Tells a story, with the way back to the card it was opened from, if any. */
+/** Tells a story where its place is, or as a step within what it was opened from. */
 export type TellStory = (story: SiteStory, from?: Back) => void;
+
+/** What telling a story needs of the corner and the view. */
+interface StoryHost {
+  /** What is counted on the globe now. */
+  readonly counted: () => Counted;
+  /** Tells of a step within what is told of. */
+  readonly show: (card: MarkerCardContent) => void;
+  /** Goes to a story's place and year, and tells it there. */
+  readonly go: (story: SiteStory) => void;
+  /** Goes to a region, unless the view is with it, and tells of its people. */
+  readonly open: (cell: number, arrival: Arrival) => void;
+}
+
+interface Stories {
+  readonly tell: TellStory;
+  /** The story read at its own place, by its pick: the step the reader is at. */
+  readonly card: (pick: string) => MarkerCardContent | null;
+}
 
 function meetingLabel(story: SiteStory, place: StoryPlace, year: number): string {
   if (story.meetAt !== undefined) return `Meet the people of ${formatYear(astronomicalYear(year))}`;
@@ -35,59 +46,65 @@ function meetingLabel(story: SiteStory, place: StoryPlace, year: number): string
 }
 
 /** Tells stories from their first step to their last, and on to their people or another story. */
-export function storyTeller(
-  context: FeatureContext<'camera'>,
-  opener: () => RegionOpener,
-  now: () => Counted,
-): TellStory {
-  function after(destinations: StoryDestinations | null): Back | null {
-    if (destinations === null || destinations.next === null) return null;
-    const { data, next } = destinations;
-    return {
-      label: next.story.title,
+export function storyTeller(host: StoryHost): Stories {
+  let reading: { readonly story: SiteStory; readonly step: number } | null = null;
+
+  function cardAt(story: SiteStory, step: number, from: Back | undefined): MarkerCardContent {
+    const last = step === story.steps.length - 1;
+    const destinations = last ? storyDestinations(story, host.counted()) : null;
+    const back: Back = {
+      label: story.title,
       run: () => {
-        context.change((state) => {
-          const camera = regionView(data, next.cell, state.camera, cardsAreSheets());
-          context.camera.setCamera(camera);
-          return { ...atYear(state, next.story.year), camera };
-        }, 'step');
-        tell(next.story);
+        read(story, step, from);
       },
     };
+    const meets =
+      destinations?.meetings.map(({ place, year, cell }) => ({
+        label: meetingLabel(story, place, year),
+        run: () => {
+          host.open(cell, { year, at: { place: place.name, back } });
+        },
+      })) ?? [];
+    const next = destinations?.next ?? null;
+    const after =
+      next === null
+        ? null
+        : {
+            label: next.title,
+            run: () => {
+              tell(next);
+            },
+          };
+    const go = (to: number): void => {
+      read(story, to, from);
+    };
+    return storyCard(story, step, go, meets, after, from);
   }
 
-  const tell: TellStory = (story, from) => {
-    const go = (step: number): void => {
-      const back = {
-        label: story.title,
-        run: () => {
-          go(step);
-        },
-      };
-      const destinations = step === story.steps.length - 1 ? storyDestinations(story, now()) : null;
-      const meets =
-        destinations?.meetings.map(({ place, year, rows }) => ({
-          label: meetingLabel(story, place, year),
-          run: () => {
-            if (story.meetAt !== undefined) context.change((state) => atYear(state, year), 'step');
-            const south = place.corner[0] < 0;
-            opener().open(destinations.data, {
-              rows,
-              south,
-              year,
-              keep: destinations.keep,
-              at: { place: place.name, back },
-            });
-          },
-        })) ?? [];
-      opener().show(storyCard(story, step, go, meets, after(destinations), from));
-    };
-    go(0);
+  function read(story: SiteStory, step: number, from: Back | undefined): void {
+    if (from === undefined) reading = { story, step };
+    host.show(cardAt(story, step, from));
+  }
+
+  function tell(story: SiteStory, from?: Back): void {
+    if (from !== undefined) {
+      read(story, 0, from);
+      return;
+    }
+    reading = { story, step: 0 };
+    host.go(story);
+  }
+
+  return {
+    tell,
+    card: (pick) =>
+      reading !== null && reading.story === storyPicked(pick)
+        ? cardAt(reading.story, reading.step, undefined)
+        : null,
   };
-  return tell;
 }
 
-/** The way into a place's story from its card, if it has one. */
+/** The way into a place's story from what is told of the place, if it has one. */
 export function placeStory(place: string, tell: TellStory, from: Back): HTMLElement | undefined {
   const story = STORIES.find(({ places }) => places.some(({ name }) => name === place));
   if (story === undefined) return undefined;

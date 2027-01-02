@@ -377,32 +377,41 @@ it('pauses for the sources, visits a Webb landmark and resumes from the same cha
   const dialog = clock.root.querySelector('dialog');
   if (!dialog) throw new Error('Missing dialog');
   const press = (label: string) => {
-    const b = [...dialog.querySelectorAll('button')].find((b) => b.textContent === label);
+    const b = [...dialog.querySelectorAll<HTMLElement>('button, summary')].find(
+      (b) => b.textContent === label || b.getAttribute('aria-label') === label,
+    );
     if (!b) throw new Error(label);
     b.click();
   };
   button('Play the universe').click();
   await vi.dynamicImportSettled();
-  press('Sources');
+  const corner = dialog.querySelector<HTMLElement>('.cosmic-notes');
+  expect(corner?.textContent).not.toContain('CAMB');
+  press('Sources and credits');
+  expect(corner?.querySelector('details')?.open).toBe(true);
   expect(dialog.textContent).toContain('CAMB');
   expect(dialog.textContent).toContain('NASA');
   tick(1000);
   expect(slider.value).toBe('0');
-  press('Back to timeline');
+  press('Sources and credits');
+  expect(corner?.textContent).not.toContain('CAMB');
   press('Early galaxies');
-  press('Webb galaxies');
+  press('About MoM-z14');
+  expect(dialog.querySelector('figcaption')?.textContent).toContain('Naidu');
   press('JADES-GS-z14-0');
-  expect(dialog.querySelector('figcaption')?.textContent).toContain('Robertson');
-  press('Find in 3D');
   expect(dialog.open).toBe(false);
   expect(store.get()).toMatchObject({ cosmos: 'webb-jades-gs-z14-0', ageGyr: null });
   button('Back to timeline').click();
   expect(slider.value).toBe('325');
-  press('Webb galaxies');
+  press('About MoM-z14');
   press('Follow its light');
   expect(store.get()).toMatchObject({ cosmos: 'mom-z14', ageGyr: 0.283 });
+  // The clock's own way to them goes to the farthest, where it is, and not into the story.
   button('Webb galaxies').click();
-  press('Back to timeline');
+  expect(dialog.open).toBe(false);
+  expect(store.get()).toMatchObject({ cosmos: 'webb-mom-z14', ageGyr: null });
+  button('Back to timeline').click();
+  expect(slider.value).toBe('325');
   press('Today');
   expect(store.get()).toMatchObject({ cosmos: null, epoch: null, ageGyr: null });
 });
@@ -451,10 +460,12 @@ it('resumes from a shared age, pauses on a hidden tab and releases listeners whe
   expect(store.get().ageGyr).toBeGreaterThan(2.3);
   tick(500);
   expect(slider.value).toBe(pausedAt);
-  button('Sources').click();
-  const sources = clock.root.querySelector('.cosmic-evidence');
+  clock.root.querySelector<HTMLElement>('.cosmic-notes summary')?.click();
+  const sources = clock.root.querySelector('.cosmic-notes');
   expect(sources?.textContent).toContain('Planck');
   expect(sources?.querySelector('a[href="https://doi.org/10.1086/309179"]')).toBeTruthy();
+  // Back past the whole of the story.
+  history.replaceState(null, '');
   window.dispatchEvent(new Event('popstate'));
   expect(clock.root.querySelector('dialog[open]')).toBeNull();
   expect(button('Play the universe')).toBeTruthy();
@@ -519,7 +530,9 @@ it('recovers after an unavailable scene and starts a fresh story from a shared W
 
 it('keeps the image credit, original and both routes if the local Webb JPEG is missing', () => {
   const { button, clock } = setup();
-  button('Webb galaxies').click();
+  button('Big Bang').click();
+  button('Early galaxies').click();
+  clock.root.querySelector<HTMLButtonElement>('.thing-put')?.click();
   const figure = clock.root.querySelector('figure');
   figure?.querySelector('img')?.dispatchEvent(new Event('error'));
   expect(figure?.textContent).toContain('Open the image at ESA/Webb');

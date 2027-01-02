@@ -32,8 +32,8 @@ function start() {
   });
   clock.render(store.get());
   const story = clock.root.querySelector('dialog');
-  const card = story?.querySelector('dialog');
-  if (!story || !card) throw Error('missing observation dialog');
+  const card = story?.querySelector<HTMLElement>('.cosmic-notes');
+  if (!story || !card) throw Error('missing corner');
   return {
     store,
     clock,
@@ -47,9 +47,17 @@ function start() {
     },
     see: (chapter: string) => {
       button(story, chapter).click();
-      button(story, 'Observations').click();
-      expect(card.open).toBe(true);
-      expect(card.getAttribute('aria-label')).toBe('Observations · ' + chapter);
+      const name = card.querySelector('h3')?.textContent ?? '';
+      expect(name).not.toBe('');
+      // Named as the story reaches it. The rest, with its picture, comes once it is opened.
+      if (card.dataset['opened'] === undefined) {
+        expect(card.querySelector('figure')).toBeNull();
+        button(card, 'About ' + name).click();
+      }
+      expect(card.dataset['opened']).toBe('observed');
+      expect(card.querySelector('figure')).not.toBeNull();
+      // Nothing opens over the scene.
+      expect(story.querySelector('dialog')).toBeNull();
     },
   };
 }
@@ -57,21 +65,22 @@ function start() {
 it('opens an observation at each chapter stop and keeps later evidence separate', () => {
   for (const [name, t] of STOPS) expect(momentAt(t).chapter).toBe(name);
   expect(momentAt(18)).toMatchObject({ name: 'The cosmic web', chapter: 'Cosmic web' });
-  const { clock, outside, card, see, press, store } = start();
+  const { clock, story, outside, card, see, press, store } = start();
   outside('Big Bang');
   see('Big Bang');
   expect(card.textContent).toContain('later glow');
-  press('Back to timeline');
+  press('Put away');
   see('Oldest light');
   expect(card.textContent).toContain('Planck');
   const map = card.querySelector('img');
   map?.dispatchEvent(new Event('load'));
   map?.dispatchEvent(new Event('error'));
   expect(card.textContent).toContain('Open the map archive');
-  press('Back to timeline');
+  press('Put away');
   see('First stars');
   expect(card.textContent).toContain('ALMA');
   press('Find in 3D');
+  expect(story.open).toBe(false);
   expect(store.get().cosmos).toBe('webb-jades-gs-z14-0');
   outside('Back to timeline');
   see('Dark ages');
@@ -92,11 +101,13 @@ it('opens the filament only on demand, with the published credit even on failure
   outside('Big Bang');
   press('Cosmic web');
   expect(story.querySelector('img')).toBeNull();
-  press('Observations');
+  press('About A bridge between galaxies');
   const img = card.querySelector('img');
   if (!img) throw Error('no image');
   expect(img.src).toContain('potw2504a.jpg');
-  expect(card.querySelector('article a')?.getAttribute('href')).toContain('s41550-024-02463-w');
+  expect(card.querySelector('.cosmic-observation > p a')?.getAttribute('href')).toContain(
+    's41550-024-02463-w',
+  );
   press('Enlarge');
   expect(card.querySelector('[data-close]')).toBeTruthy();
   press('Fit image');
@@ -111,7 +122,7 @@ it('opens the filament only on demand, with the published credit even on failure
   expect(store.get()).toMatchObject({ cosmos: 'visit-sloan-great-wall', ageGyr: null });
   outside('Back to timeline');
   expect(story.querySelector<HTMLInputElement>('.cosmic-slider')?.value).toBe('500');
-  press('Observations');
+  press('About A bridge between galaxies');
   press('Boötes Void');
   expect(store.get().cosmos).toBe('visit-bootes-void');
   expect(followsLight(store.get().cosmos)).toBe(false);
@@ -164,13 +175,18 @@ it('keeps the exact official screen images and the Webb gallery available', () =
     expect(bytes.readUInt16BE(0)).toBe(0xffd8);
     expect(bytes.byteLength).toBeLessThan(160000);
   }
+  const visit = vi.fn();
   const el = observations('Early galaxies', {
     canLook: () => false,
     look: vi.fn(),
     survey: vi.fn(),
-    visit: vi.fn(),
+    visit,
   });
-  expect(el.textContent).toContain('MoM-z14');
+  expect(el.name).toBe('MoM-z14');
+  const told = el.tell();
+  expect(told.textContent).toContain('Naidu');
+  button(told, 'JADES-GS-z13-1-LA').click();
+  expect(visit).toHaveBeenCalledWith(expect.objectContaining({ id: 'jades-gs-z13-1-la' }), 'sky');
 });
 
 it('maps a selected Planck direction to the matching equatorial view with arrow keys or a tap', () => {

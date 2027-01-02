@@ -1,5 +1,5 @@
 /**
- * Where the weight of everything people have made comes from (#2080), on a card: what it counts,
+ * Where the weight of everything people have made comes from (#2080), as it is told: what it counts,
  * how the study behind the bands got it, and how far the other study is from it.
  */
 

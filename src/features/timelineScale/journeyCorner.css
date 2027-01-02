@@ -1,0 +1,120 @@
+/* The corner of the universe's story, between its name and its clock: as tall as they leave it. */
+.cosmic-story > .sky-notes.cosmic-notes {
+  position: relative;
+  inset: auto;
+  flex: 0 1 auto;
+  align-self: flex-start;
+  box-sizing: border-box;
+  width: 326px;
+  min-height: 48px;
+  max-width: calc(100vw - 24px);
+  max-height: none;
+  margin: auto 0 12px max(clamp(8px, 3.5vw, 48px), env(safe-area-inset-left));
+}
+
+.cosmic-story > .sky-notes.cosmic-notes[data-opened] {
+  width: 420px;
+}
+
+.cosmic-notes .heart-story {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+.cosmic-notes .thing-name {
+  cursor: pointer;
+}
+
+.cosmic-kicker,
+.cosmic-seen {
+  color: #ffda9b;
+  font-size: 12px;
+}
+
+.cosmic-notes .cosmic-observed-body:empty {
+  display: none;
+}
+
+.cosmic-notes :is(.sky-actions, .cosmic-others) button {
+  min-height: 36px;
+  border-radius: 9px;
+}
+
+.cosmic-notes .told-more > summary {
+  padding: 2px 0;
+}
+
+.cosmic-sources {
+  & h3 {
+    margin-top: 12px;
+  }
+
+  & p {
+    margin-top: 6px;
+  }
+}
+
+/* While something is read where there is little room, the clock holds and its bar waits: the corner
+   stands across the foot of the screen, and the scene keeps the rest. */
+@media (width <= 740px), (height <= 510px) {
+  .cosmic-story:has(.cosmic-notes[data-opened]) .cosmic-deck {
+    display: none;
+  }
+
+  .cosmic-story > .sky-notes.cosmic-notes {
+    margin-bottom: 8px;
+  }
+
+  .cosmic-story > .sky-notes.cosmic-notes[data-opened] {
+    max-height: 48dvh;
+    margin-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  /* What was seen, and that there is more. */
+  .cosmic-notes:not([data-opened]) .cosmic-seen {
+    display: none;
+  }
+}
+
+@media (width <= 740px) {
+  .cosmic-story > .sky-notes.cosmic-notes {
+    width: auto;
+    max-width: none;
+    align-self: stretch;
+    margin-inline: 12px;
+  }
+
+  .cosmic-story > .sky-notes.cosmic-notes[data-opened] {
+    width: auto;
+    margin-inline: 8px;
+  }
+}
+
+/* On its side a phone has the ruler beside it: no wider than its name, until it is opened. */
+@media (height <= 510px) and (width > 740px) {
+  .cosmic-story > .sky-notes.cosmic-notes {
+    margin-left: max(14px, env(safe-area-inset-left));
+  }
+
+  .cosmic-story > .sky-notes.cosmic-notes:not([data-opened]) {
+    width: fit-content;
+  }
+}
+
+/* One line, where the clock's bar and the story's name leave no more. The sources are under it. */
+@media (height <= 700px) and (width <= 740px), (height <= 510px) {
+  .cosmic-notes:not([data-opened]) .told-more {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .cosmic-notes :is(.sky-actions, .cosmic-others) button {
+    min-height: 44px;
+  }
+
+  .cosmic-notes .told-more > summary {
+    margin-block: -6px;
+    padding-block: 12px;
+  }
+}

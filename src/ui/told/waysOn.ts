@@ -23,13 +23,13 @@ export function firstWays(steps: readonly RelatedStep[]): HTMLElement[] {
   return [element('div', { class: 'sky-actions' }, ...steps.map((step) => go(step)))];
 }
 
-/** The others, folded away under `Where next?`. */
-export function waysOn(steps: readonly RelatedStep[]): HTMLElement[] {
+/** The others, folded away under `Where next?`, unless they are `open`. */
+export function waysOn(steps: readonly RelatedStep[], open = false): HTMLElement[] {
   if (steps.length === 0) return [];
   return [
     element(
       'details',
-      { class: 'told-more' },
+      { class: 'told-more', ...(open ? { open: '' } : {}) },
       element('summary', {}, 'Where next?'),
       element(
         'ul',

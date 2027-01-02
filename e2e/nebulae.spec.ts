@@ -235,8 +235,20 @@ test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ pa
       .poll(() => film.evaluate((video: HTMLVideoElement) => video.currentTime))
       .toBeGreaterThan(0);
   }
+  // The film is in the nebula's stage, with its credit, and the panel tells of it.
+  await expect(viewer.locator('.neb-stage figcaption')).toContainText('Peter Challis');
+  await expect(viewer.getByRole('heading')).toContainText('SN 1987A');
+  await expect(viewer.locator('canvas')).toBeHidden();
+  // Close, Escape and the browser's Back each put it away, and nothing else.
   await click('Close');
   await expect(viewer.locator('video')).toHaveCount(0);
+  for (const back of [() => page.keyboard.press('Escape'), () => page.goBack()]) {
+    await click('Hubble films');
+    await expect(viewer.locator('video')).toBeVisible();
+    await back();
+    await expect(viewer.locator('video')).toHaveCount(0);
+  }
+  await expect(viewer.getByRole('button', { name: '← Pillars of Creation' })).toBeVisible();
   await expect(viewer.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await expect(clock).toHaveAttribute('aria-valuetext', /Disk/);
   const disk = await clock.inputValue();

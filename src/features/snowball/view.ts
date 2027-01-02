@@ -130,8 +130,8 @@ export function snowballCard(
     ...(vignette === undefined ? {} : { vignette }),
     facts: [
       ['Here', `${site.name}: ${ROLE[site.role]}`],
-      ...(note === undefined ? [] : [['Shows', note.text] as const]),
       ['When', estimateOf(glaciation)],
+      ...(note === undefined ? [] : [['Shows', note.text] as const]),
       ['Began', glaciation.start.text],
       ['Lasted', glaciation.lasted.text],
       ['Ended', glaciation.end.text],

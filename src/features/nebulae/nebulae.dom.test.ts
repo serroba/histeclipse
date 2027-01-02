@@ -243,7 +243,7 @@ it.each([
     const film = document.querySelector('video');
     expect(film?.src).toContain(id + '.' + format);
     film?.dispatchEvent(new Event('error'));
-    expect(document.querySelector<HTMLParagraphElement>('.neb-films > p')?.hidden).toBe(false);
+    expect(document.querySelector<HTMLParagraphElement>('.neb-film > p')?.hidden).toBe(false);
     click('Explore ' + name + ' in 3D');
     await waitFor(() => {
       expect(document.querySelector('video')).toBeNull();
@@ -275,6 +275,39 @@ it.each([
     leave();
   },
 );
+
+it('plays a film in the nebula’s stage while its cloud loads, and then tells of the nebula', async () => {
+  stillness();
+  openNebulae();
+  const title = () => document.querySelector('h2')?.textContent;
+  const dialog = document.querySelector('dialog');
+  click('Hubble films');
+  // Asked for twice, it is still one film.
+  click('Hubble films');
+  expect(document.querySelectorAll('.neb-stage video')).toHaveLength(1);
+  expect(document.querySelector('.neb-film figcaption')?.textContent).toBe(
+    'NASA, ESA, P. Hartigan (Rice University) and G. Bacon (STScI) · NASA video ↗',
+  );
+  await waitFor(() => {
+    expect(document.querySelector('canvas')).not.toBeNull();
+  });
+  expect(title()).toContain('newborn star');
+  click('Close');
+  expect(dialog?.classList.contains('neb-filming')).toBe(false);
+  expect(title()).toBe('Carina Nebula');
+  expect(document.querySelector('.neb-panel')?.textContent).toContain('light-years away');
+  // Part way out of the nebula there is no stage for a film.
+  dialog?.classList.add('neb-passage');
+  click('Hubble films');
+  expect(document.querySelector('video')).toBeNull();
+  dialog?.classList.remove('neb-passage');
+  // Another nebula's name ends the film.
+  click('Hubble films');
+  click('Lagoon Nebula');
+  expect(document.querySelector('video')).toBeNull();
+  expect(title()).toBe('Lagoon Nebula');
+  leave();
+});
 
 it('pulls the camera back along the way out and restores the orbit on the way back in', async () => {
   stillness();

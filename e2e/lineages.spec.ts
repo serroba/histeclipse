@@ -125,14 +125,14 @@ test('a link picks out Tyrannosaurus, its line back to Dinosauria, and leads to 
   expect(problems).toEqual([]);
 });
 
-test('a fossil’s card leads to its genus through time', async ({ page }) => {
+test('a cell of fossils leads to its genus through time', async ({ page }) => {
   test.slow();
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
-  await test.step('Given a cell of fossils from the late Cretaceous, its card open', async () => {
+  await test.step('Given a cell of fossils from the late Cretaceous, told of in the corner', async () => {
     // Over North America, so the cell with the most finds is clear of the date panel.
     await page.goto('./?ma=68&layers=fossils&cam=50,-80,3');
     await globeRendered(page);
@@ -143,6 +143,7 @@ test('a fossil’s card leads to its genus through time', async ({ page }) => {
   });
   let genus = '';
   await test.step('When they ask for the genus found most, through time', async () => {
+    await card.getByText('Where next?', { exact: true }).click();
     const action = card.getByRole('button', { name: / on the tree through time$/ });
     genus = (await action.textContent())?.replace(' on the tree through time', '') ?? '';
     await action.click();

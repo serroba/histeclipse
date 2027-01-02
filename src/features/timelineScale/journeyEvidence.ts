@@ -1,16 +1,13 @@
-import { WEBB_GALAXIES, type WebbGalaxy } from '../../data/webbGalaxies';
 import { earlyStage, MODELLED_NOTE } from '../../deepTime/beforeLight';
 import { cosmicMarkAt } from '../../deepTime/cosmicTime';
 import { SOURCES } from '../../sources/registry';
 import { citedParagraph } from '../../ui/citedText';
-import { gallery, observations, type Destinations } from './chapterObservations';
-import { action, link, licence } from './observationMedia';
+import { link, licence } from '../../ui/exposure';
 import { element } from '../../ui/dom';
-import type { Chapter, JourneyMoment } from './journeyTime';
+import type { JourneyMoment } from './journeyTime';
 
-export { action } from './observationMedia';
-
-function sources(m: JourneyMoment) {
+/** What the story is drawn and told from, with its credits, as it stands at `m`. */
+export function sources(m: JourneyMoment): HTMLElement {
   const stage = m.epoch ? earlyStage(m.epoch) : undefined;
   const origin = stage
     ? [citedParagraph(stage.about), citedParagraph(MODELLED_NOTE)]
@@ -83,45 +80,4 @@ function sources(m: JourneyMoment) {
       link(licence, 'CC BY 4.0 ↗'),
     ),
   );
-}
-
-export function evidence(targets: Destinations): {
-  dialog: HTMLDialogElement;
-  sources(m: JourneyMoment): void;
-  observe(chapter: Chapter): void;
-  webb(first?: WebbGalaxy): void;
-} {
-  const body = element('div', { class: 'cosmic-evidence-body' });
-  const heading = element('h2');
-  const close = action('Back to timeline', () => {
-    dialog.close();
-  });
-  const dialog = element(
-    'dialog',
-    { class: 'cosmic-evidence' },
-    element('header', {}, heading, close),
-    body,
-  );
-  dialog.addEventListener('keydown', (event) => {
-    event.stopPropagation();
-  });
-  function open(title: string, content: HTMLElement) {
-    heading.textContent = title;
-    dialog.setAttribute('aria-label', title);
-    body.replaceChildren(content);
-    dialog.showModal();
-    body.scrollTop = 0;
-  }
-  return {
-    dialog,
-    sources: (m: JourneyMoment) => {
-      open('Sources and credits', sources(m));
-    },
-    observe(chapter) {
-      open('Observations · ' + chapter, observations(chapter, targets));
-    },
-    webb: (first: WebbGalaxy = WEBB_GALAXIES[0]) => {
-      open('Webb’s early galaxies', gallery(targets.visit, first));
-    },
-  };
 }

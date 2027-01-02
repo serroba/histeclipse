@@ -6,7 +6,15 @@
 
 import type { Page } from '@playwright/test';
 
-import { collectProblems, expect, globeRendered, openLayers, openSources, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLayers,
+  openSources,
+  readMore,
+  test,
+} from './support';
 
 test('ancient genomes are counted by region around the year shown, with the source', async ({
   page,
@@ -40,7 +48,7 @@ test('ancient genomes are counted by region around the year shown, with the sour
 
 /** Go in to the region with the most people, and to its first place where it has several. */
 async function openAPlace(page: Page): Promise<void> {
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await page.locator('.genome-cell:visible').first().click();
   await expect(card).toBeVisible();
   // A region of one place opens that place's people at once.
@@ -54,7 +62,7 @@ test('Given a region’s count, When tapped, Then its places are listed, and one
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given central Europe about 1000 CE, with Ancient genomes on', async () => {
     await page.goto('./?t=1000-06-01T12:00&cam=48,15,3&layers=genomes');
     await globeRendered(page);
@@ -63,6 +71,9 @@ test('Given a region’s count, When tapped, Then its places are listed, and one
   await test.step('When they tap a count, Then its places are listed', async () => {
     await page.locator('.genome-cell:visible').first().click();
     await expect(card.getByRole('heading', { name: /^\d+ places in / })).toBeVisible();
+    // The view has gone to them, and nothing is over it.
+    await expect(page).toHaveURL(/cam=[-\d.]+,[-\d.]+,1\.25/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
   await test.step('When they choose a place, Then they meet its people, the lab’s terms folded', async () => {
     await card.locator('.genome-places button').first().click();
@@ -74,17 +85,22 @@ test('Given a region’s count, When tapped, Then its places are listed, and one
     await expect(card.getByRole('link', { name: 'Allen Ancient DNA Resource' })).toBeVisible();
   });
   await test.step('When they step back, Then the places are listed again', async () => {
-    await card.getByRole('button', { name: /^← \d+ places in / }).click();
+    await card.getByRole('button', { name: /Back to \d+ places in / }).click();
     await expect(card.locator('.genome-places')).toBeVisible();
+  });
+  await test.step('And Back returns to the counts over Europe', async () => {
+    await page.goBack();
+    await expect(page).toHaveURL(/cam=48(\.0+)?,15(\.0+)?,3/);
+    await expect(card).toBeHidden();
   });
   expect(problems).toEqual([]);
 });
 
-test('a place’s card says how its people were dated, and carries an age across the curve (#1485) @acceptance', async ({
+test('what is told of a place says how its people were dated, and carries an age across the curve (#1485) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given a place’s people in 2500 BCE', async () => {
     await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
     await globeRendered(page);
@@ -104,11 +120,11 @@ test('a place’s card says how its people were dated, and carries an age across
   expect(problems).toEqual([]);
 });
 
-test('showing only what radiocarbon dated, from a place’s card, counts only those genomes (#1485) @acceptance', async ({
+test('showing only what radiocarbon dated, from what is told of a place, counts only those genomes (#1485) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const globe = page.getByTestId('globe');
   await test.step('Given a place’s method card in 2500 BCE, radiocarbon', async () => {
     await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
@@ -133,11 +149,11 @@ test('showing only what radiocarbon dated, from a place’s card, counts only th
   expect(problems).toEqual([]);
 });
 
-test('a person’s own radiocarbon measurement, from a place’s card, is carried across the curve (#1655) @acceptance', async ({
+test('a person’s own radiocarbon measurement, from what is told of a place, is carried across the curve (#1655) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const globe = page.getByTestId('globe');
   await test.step('Given a place’s radiocarbon card in 2500 BCE', async () => {
     await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
@@ -213,12 +229,12 @@ test('today, with few genomes, says what is counted and offers a fuller century 
   expect(problems).toEqual([]);
 });
 
-test('from a region’s card, who was here earlier takes the globe back and opens its people (#2213) @acceptance', async ({
+test('from what is told of a region, who was here earlier takes the globe back and opens its people (#2213) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
-  await test.step('Given a region’s card about 1000 CE', async () => {
+  const card = page.getByTestId('thing');
+  await test.step('Given a region told of about 1000 CE', async () => {
     await page.goto('./?t=1000-06-01T12:00&cam=48,15,3&layers=genomes');
     await globeRendered(page);
     await page.locator('.genome-cell:visible').first().click();
@@ -237,13 +253,13 @@ test('from a region’s card, who was here earlier takes the globe back and open
   expect(problems).toEqual([]);
 });
 
-test('from a place’s card, one of its people’s lines leads to others who had it, and back (#2213) @acceptance', async ({
+test('from what is told of a place, one of its people’s lines leads to others who had it, and back (#2213) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const choice = card.locator('.genome-places button').first();
-  await test.step('Given a place’s card about 2500 BCE', async () => {
+  await test.step('Given a place told of about 2500 BCE', async () => {
     await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
     await globeRendered(page);
     await page.locator('.genome-cell:visible').first().click();
@@ -258,11 +274,12 @@ test('from a place’s card, one of its people’s lines leads to others who had
   });
   await test.step('And choosing a place takes the globe there, with the way back to the line', async () => {
     const name = await choice.innerText();
+    const from = new URL(page.url()).searchParams.get('cam');
     await choice.click();
     await expect(card.locator('.genome-people li').first()).toBeVisible();
     await expect(card.getByRole('heading', { name })).toBeVisible();
-    await expect(page).not.toHaveURL(/cam=48(\.0+)?,15(\.0+)?,/);
-    await card.getByRole('button', { name: /Maternal line/ }).click();
+    await expect.poll(() => new URL(page.url()).searchParams.get('cam')).not.toBe(from);
+    await card.getByRole('button', { name: /Back to Maternal line/ }).click();
     await expect(card.locator('.genome-lead')).toContainText(/other places/);
   });
   expect(problems).toEqual([]);
@@ -272,7 +289,7 @@ test('from Explore, the story of the families at Gurgy is told step by step, and
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Explore’s questions about people, When the family’s is asked', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);
@@ -281,9 +298,10 @@ test('from Explore, the story of the families at Gurgy is told step by step, and
     await panel.getByRole('tab', { name: /People/ }).click();
     await panel.getByRole('button', { name: 'Who was in a family 6,700 years ago?' }).click();
   });
-  await test.step('Then its story opens in its time, a step to a card', async () => {
+  await test.step('Then its story opens in its time and place, a step at a time', async () => {
     await expect(page).toHaveURL(/t=-4699-/);
     await expect(card).toContainText('1 of 8');
+    await readMore(page);
     await expect(card.getByRole('link', { name: /Rivollat/ })).toBeVisible();
     for (let step = 2; step <= 8; step += 1) {
       await card.getByRole('button', { name: 'Next' }).click();
@@ -294,7 +312,7 @@ test('from Explore, the story of the families at Gurgy is told step by step, and
   await test.step('And its end leads to the people found there, with the way back', async () => {
     await card.getByRole('button', { name: 'Meet the people' }).click();
     await expect(card.locator('.genome-people li').first()).toBeVisible();
-    await card.getByRole('button', { name: '← Seven generations at Gurgy' }).click();
+    await card.getByRole('button', { name: 'Back to Seven generations at Gurgy' }).click();
     await expect(card).toContainText('8 of 8');
   });
   expect(problems).toEqual([]);
@@ -304,7 +322,7 @@ test('the story of the family at Winterborne Kingston leads to its people, and o
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   const toTheEnd = async () => {
     for (let step = 2; step <= 8; step += 1) {
       await card.getByRole('button', { name: 'Next' }).click();
@@ -321,13 +339,14 @@ test('the story of the family at Winterborne Kingston leads to its people, and o
       .getByRole('button', { name: 'Did husbands once move in with their wives’ families?' })
       .click();
     await expect(page).toHaveURL(/t=-0049-/);
+    await readMore(page);
     await expect(card.getByRole('link', { name: /Cassidy/ })).toBeVisible();
     await toTheEnd();
   });
   await test.step('Then its people can be met, with the way back', async () => {
     await card.getByRole('button', { name: 'Meet the people' }).click();
     await expect(card.locator('.genome-people li').first()).toBeVisible();
-    await card.getByRole('button', { name: '← A family traced through its women' }).click();
+    await card.getByRole('button', { name: 'Back to A family traced through its women' }).click();
     await expect(card).toContainText('8 of 8');
   });
   await test.step('And the other story opens at its own place and time', async () => {
@@ -344,7 +363,7 @@ test('the story of two neighbouring cemeteries leads to the people of each (#221
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the story asked for in Explore, When it is read to its end', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);
@@ -355,6 +374,7 @@ test('the story of two neighbouring cemeteries leads to the people of each (#221
       .getByRole('button', { name: 'Can neighbours live alike but have different ancestors?' })
       .click();
     await expect(page).toHaveURL(/t=0730-/);
+    await readMore(page);
     await expect(card.getByRole('link', { name: /Wang/ })).toBeVisible();
     for (let step = 2; step <= 8; step += 1) {
       await card.getByRole('button', { name: 'Next' }).click();
@@ -367,7 +387,9 @@ test('the story of two neighbouring cemeteries leads to the people of each (#221
       await card.getByRole('button', { name: `Meet the people of ${place}` }).click();
       await expect(card.getByRole('heading', { name: new RegExp(`^${place}`) })).toBeVisible();
       await expect(card.locator('.genome-people li').first()).toBeVisible();
-      await card.getByRole('button', { name: '← Neighbours with different ancestors' }).click();
+      await card
+        .getByRole('button', { name: 'Back to Neighbours with different ancestors' })
+        .click();
       await expect(card).toContainText('8 of 8');
     }
   });
@@ -378,7 +400,7 @@ test('the story of the tomb at Frälsegården sets the views of its plague side 
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the story asked for in Explore, When it comes to how deadly the plague was', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);
@@ -397,6 +419,7 @@ test('the story of the tomb at Frälsegården sets the views of its plague side 
   await test.step('Then both teams are heard, and both are credited', async () => {
     await expect(card).toContainText('The team that found it');
     await expect(card).toContainText('Another team');
+    await readMore(page);
     await expect(card.getByRole('link', { name: /Seersholm/ })).toBeVisible();
     await expect(card.getByRole('link', { name: /Oumarou Hama/ })).toBeVisible();
   });
@@ -416,7 +439,7 @@ test('the story of the tomb at Hazleton North is found in Explore and ends with 
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the story asked for in Explore, When it is read to the end', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);
@@ -427,6 +450,7 @@ test('the story of the tomb at Hazleton North is found in Explore and ends with 
       .getByRole('button', { name: 'Did mothers decide your place in a tomb 5,700 years ago?' })
       .click();
     await expect(page).toHaveURL(/t=-3649-/);
+    await readMore(page);
     await expect(card.getByRole('link', { name: /Fowler/ })).toBeVisible();
     for (let step = 2; step <= 8; step += 1) {
       await card.getByRole('button', { name: 'Next' }).click();
@@ -445,7 +469,7 @@ test('the story of the grave at Koszyce says what it is about before it opens, a
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Explore says it is about a violent death, When it is chosen', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);
@@ -482,7 +506,7 @@ test('the story of Mtwapa is found in Explore, goes south to the Swahili coast a
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Explore asks where the families came from, When it is chosen', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);
@@ -511,7 +535,7 @@ test('the story of Çatalhöyük is found in Explore and ends with its people (#
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Explore asks who was buried beneath the floor, When it is chosen', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);
@@ -540,7 +564,7 @@ test('the story of Roopkund Lake is found in Explore and ends with each group in
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Explore asks about the lake, When it is chosen', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);
@@ -561,7 +585,7 @@ test('the story of Roopkund Lake is found in Explore and ends with each group in
     await card.getByRole('button', { name: 'Meet the people of 1800 CE' }).click();
     await expect(card).toContainText('15 people');
     await expect(page).toHaveURL(/t=1800-/);
-    await card.locator('.genome-back').first().click();
+    await card.getByRole('button', { name: /Back to Strangers at a mountain lake/ }).click();
     await card.getByRole('button', { name: 'Meet the people of 800 CE' }).click();
     await expect(card).toContainText('23 people');
     await expect(page).toHaveURL(/t=0800-/);
@@ -573,7 +597,7 @@ test('the story “Two cemeteries on the Nile” is found in Explore and ends wi
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Explore asks its question, When it is chosen', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);
@@ -601,7 +625,7 @@ test('the story “Cousins across the sea” is found in Explore and ends with i
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Explore asks its question, When it is chosen', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);
@@ -629,7 +653,7 @@ test('the story “Coffins in the caves” is found in Explore and ends with its
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given Explore asks its question, When it is chosen', async () => {
     await page.goto('./?cam=20,0,4');
     await globeRendered(page);

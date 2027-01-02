@@ -2,6 +2,13 @@ import { element } from '../../ui/dom';
 import { dragSheet, type SheetPosition } from '../../ui/mobileSheet';
 import type { Nebula } from './catalogue';
 
+/** What the drawer tells of: a nebula, or the film that plays in its place. */
+export interface Telling {
+  readonly band: string;
+  readonly title: string;
+  readonly content: HTMLElement[];
+}
+
 /** One phone sheet for the view controls, the evidence and the choice of nebula. */
 export function nebulaDrawer(
   views: HTMLElement,
@@ -9,6 +16,8 @@ export function nebulaDrawer(
 ): {
   root: HTMLElement;
   describe(item: Nebula, content: HTMLElement[]): void;
+  /** Tell of something else for a while; with null, of the nebula again, where it was read. */
+  cover: (telling: Telling | null) => void;
 } {
   const band = element('div', { class: 'neb-band' });
   const title = element('h2');
@@ -52,14 +61,29 @@ export function nebulaDrawer(
   for (const handle of [heading, views, nav]) {
     dragSheet({ root, handle, heights, position: () => position, settle, late: true });
   }
+  let own: Telling | undefined;
+  let covered = false;
+  // The whole panel scrolls on desktop. On phones the heading stays in reach.
+  let read: readonly [number, number] = [0, 0];
+  function tell(telling: Telling, [whole, text]: typeof read) {
+    band.textContent = telling.band;
+    title.textContent = telling.title;
+    reading.replaceChildren(...telling.content);
+    panel.scrollTop = whole;
+    reading.scrollTop = text;
+  }
   return {
     root,
     describe(item, content) {
-      band.textContent = item.telescope + ' · ' + item.band;
-      title.textContent = item.name;
-      reading.replaceChildren(...content);
-      // The whole panel scrolls on desktop. On phones the heading stays in reach.
-      panel.scrollTop = reading.scrollTop = 0;
+      own = { band: item.telescope + ' · ' + item.band, title: item.name, content };
+      read = [0, 0];
+      if (!covered) tell(own, read);
+    },
+    cover(telling) {
+      if (!covered) read = [panel.scrollTop, reading.scrollTop];
+      covered = telling !== null;
+      const now = telling ?? own;
+      if (now) tell(now, covered ? [0, 0] : read);
     },
   };
 }

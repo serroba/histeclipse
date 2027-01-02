@@ -39,21 +39,41 @@ describe('Choosing nearby finds', () => {
     const { stage, last, tap, pick } = chart();
     tap(last, 100);
     expect(pick).not.toHaveBeenCalled();
-    const choices = stage.querySelectorAll<HTMLButtonElement>('dialog[open] .finds-choose-option');
+    const choices = stage.querySelectorAll<HTMLButtonElement>('.finds-choose .finds-choose-option');
     expect([...choices].map((b) => b.textContent)).toEqual([
       'Acanthostega361.1 Ma',
       'Strud361.1 Ma',
     ]);
     choices[0]?.click();
     expect(pick.mock.calls).toEqual([['Acanthostega']]);
-    expect(stage.querySelector('dialog[open]')).toBeNull();
+    expect(stage.querySelector('.finds-choose')).toBeNull();
+    expect(stage.className).toBe('');
+  });
+
+  it('names them in the chart’s own place, with no dialog, and Escape gives the chart back', () => {
+    const { stage, first, tap, pick } = chart();
+    tap(first, 100);
+    const place = stage.querySelector('.finds-choose');
+    expect(document.querySelector('dialog')).toBeNull();
+    expect(place?.textContent).toContain('2 finds here');
+    expect(stage.classList.contains('is-choosing')).toBe(true);
+    expect(document.activeElement?.textContent).toBe('Acanthostega361.1 Ma');
+    const heard = vi.fn();
+    window.addEventListener('keydown', heard, { once: true });
+    place?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(heard).toHaveBeenCalledOnce();
+    expect(place?.isConnected).toBe(true);
+    place?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(place?.isConnected).toBe(false);
+    expect(document.activeElement).toBe(first);
+    expect(pick).not.toHaveBeenCalled();
   });
 
   it('allows cancellation, leaves empty space inert and accepts a near miss on a single dot', () => {
     const { stage, tap, pick } = chart();
     tap(stage, 115);
-    stage.querySelector<HTMLButtonElement>('.finds-choose-cancel')?.click();
-    expect(stage.querySelector('dialog[open]')).toBeNull();
+    stage.querySelector<HTMLButtonElement>('.finds-choose-back')?.click();
+    expect(stage.querySelector('.finds-choose')).toBeNull();
     tap(stage, 145);
     expect(pick).not.toHaveBeenCalled();
     tap(stage, 160);
@@ -68,6 +88,6 @@ describe('Choosing nearby finds', () => {
     tap(last, 108, 'mouse');
     expect(pick.mock.calls).toEqual([['Acanthostega'], ['Strud']]);
     tap(last, 102, 'mouse');
-    expect(stage.querySelector('dialog[open]')).not.toBeNull();
+    expect(stage.querySelector('.finds-choose')).not.toBeNull();
   });
 });

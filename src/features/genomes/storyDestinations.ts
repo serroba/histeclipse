@@ -1,6 +1,6 @@
 /** The people and next story offered on the last card, in the order the reader can choose them. */
 
-import { cellRows, type AncientGenomes, type KeepDating } from '../../data/ancientGenomes';
+import { cellRows, type AncientGenomes } from '../../data/ancientGenomes';
 import type { MethodId } from '../../sources/datingMethods';
 import type { SiteStory, StoryPlace } from './storyCard';
 import { CATALHOYUK } from './catalhoyuk';
@@ -41,18 +41,16 @@ export interface Counted {
 }
 
 export interface StoryDestinations {
-  readonly data: AncientGenomes;
-  readonly keep: KeepDating;
   readonly meetings: readonly {
     readonly place: StoryPlace;
     readonly year: number;
-    readonly rows: readonly number[];
+    readonly cell: number;
   }[];
-  readonly next: { readonly story: SiteStory; readonly cell: number } | null;
+  readonly next: SiteStory | null;
 }
 
-/** A story's place's region in the genomes file. */
-function cellFor(data: AncientGenomes, { corner: [south, west] }: StoryPlace): number {
+/** A story's place's region in the genomes file; -1 if it has none there. */
+export function cellFor(data: AncientGenomes, { corner: [south, west] }: StoryPlace): number {
   return data.cells.findIndex(([lat, lon]) => lat === south && lon === west);
 }
 
@@ -67,16 +65,13 @@ export function storyDestinations(
     story.meetAt?.map((when) => ({ place: story.places[0], year: when })) ??
     story.places.map((place) => ({ place, year }));
   const meetings = choices.flatMap(({ place, year }) => {
-    const rows = cellRows(data, cellFor(data, place), year, keep);
-    return rows.length === 0 ? [] : [{ place, year, rows }];
+    const cell = cellFor(data, place);
+    return cellRows(data, cell, year, keep).length === 0 ? [] : [{ place, year, cell }];
   });
 
   const next = STORIES.find(({ id }) => id === story.next);
-  const cell = next === undefined ? -1 : cellFor(data, next.places[0]);
   return {
-    data,
-    keep,
     meetings,
-    next: next !== undefined && cell >= 0 ? { story: next, cell } : null,
+    next: next !== undefined && cellFor(data, next.places[0]) >= 0 ? next : null,
   };
 }

@@ -56,6 +56,8 @@ export interface RelatedStep {
   readonly label: string;
   readonly explain: string;
   readonly run: () => void;
+  /** It leads back to the story this is a step within. In the corner it stands over the title. */
+  readonly back?: true;
 }
 
 export interface MarkerCard {

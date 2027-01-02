@@ -17,7 +17,7 @@ test('a find dated by argon–argon opens the clock told part by part, each part
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
@@ -25,11 +25,12 @@ test('a find dated by argon–argon opens the clock told part by part, each part
     await page.goto('./?ma=1.82&scale=ice&cam=-3,35.4,3&layers=humans');
     await globeRendered(page);
   });
-  await test.step('When they open Olduvai’s card and ask how it was dated', async () => {
+  await test.step('When they go to Olduvai and ask how it was dated', async () => {
     await page.locator('.human-site', { hasText: 'Olduvai' }).first().click();
+    await card.getByText('Where next?', { exact: true }).click();
     await card.getByRole('button', { name: 'How was this dated? Argon–argon' }).click();
   });
-  await test.step('Then the card tells the clock part by part, with its reach, each part in its source’s words', async () => {
+  await test.step('Then the corner tells the clock part by part, with its reach, each part in its source’s words', async () => {
     await expect(card.getByRole('heading')).toHaveText('How was this dated? Argon–argon');
     for (const label of [
       'What starts the clock',
@@ -58,7 +59,7 @@ test('on the time ladder, argon–argon reaches the Earth’s formation and open
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the time ladder, from Hulu Cave’s uranium–thorium card', async () => {
     await page.goto('./?ma=0.064&scale=ice&cam=30,112,3&layers=caves');
     await globeRendered(page);

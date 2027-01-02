@@ -4,6 +4,7 @@ import caves from '../../../public/data/caves.json';
 import type { CaveMark } from '../../data/caves';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Thing } from '../../ui/told/things';
 import type { Capability, FeatureContext } from '../feature';
 import { cavesFeature } from '.';
 
@@ -23,7 +24,12 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
-  const change = vi.fn();
+  let view = on;
+  const change = vi.fn((next: (state: ViewState) => ViewState) => {
+    view = next(view);
+  });
+  const setCamera = vi.fn();
+  let told = false;
   const context = {
     base: '/',
     fetchJson: () =>
@@ -34,11 +40,18 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
       addLayer: () => ({ update: (input: readonly CaveMark[] | null) => drawn.push(input) }),
     },
     notify,
-    cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    cards: {
+      tell: (_by: string, thing: Thing | null) => {
+        told = thing !== null;
+        if (thing !== null && 'card' in thing) cards.push(thing.card);
+      },
+    },
+    camera: { setCamera },
+    timeline: { playing: () => false },
     change,
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, notify, change };
+  return { context, drawn, cards, refresh, notify, setCamera, view: () => view, told: () => told };
 }
 
 async function loaded() {
@@ -67,6 +80,13 @@ describe('the caves as a feature (#1493)', () => {
     expect(drawn).toEqual([null, null, null]);
   });
 
+  it('watches where the view is while it shows, and not otherwise', () => {
+    const near = { ...on, camera: { ...on.camera, distance: 1.1 } };
+    expect(cavesFeature.watches(near)).toEqual([near.camera]);
+    expect(cavesFeature.watches({ ...near, deepScale: 'all' })).toEqual([null]);
+    expect(cavesFeature.watches({ ...near, ma: null })).toEqual([null]);
+  });
+
   it('says it is loading, then marks the caves growing then, with the source', async () => {
     const { context } = fakeContext();
     const first = cavesFeature.mount(context, context).deep?.(on, ICE);
@@ -82,16 +102,18 @@ describe('the caves as a feature (#1493)', () => {
     expect(text).toContain('SISALv3');
   });
 
-  it('Given a cave tapped, Then its card says how it was dated, and the method’s card leads back (#1485)', async () => {
-    const { drawn, cards, shown } = await loaded();
+  it('Given a cave tapped, Then the view flies to it, its story says how it was dated, and the method’s leads back (#1485)', async () => {
+    const { drawn, cards, shown, setCamera, view, told } = await loaded();
     const mark = (drawn.at(-1) ?? []).find((each) =>
       each.growing.some((speleothem) => speleothem.dates['u-th'] !== undefined),
     );
     if (mark === undefined) throw new Error('no cave dated by U–Th growing then');
     shown.pick?.(String(mark.cave.id));
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith({ target: mark.point, distance: 1.06 });
     const card = cards.at(-1);
     expect(card?.title).toBe(mark.cave.name);
-    expect(card?.facts[0]?.[0]).toMatch(/\(growing then\)$/);
+    expect(card?.facts[0]?.[1]).toMatch(/^A cave with /);
+    expect(card?.facts[1]?.[0]).toMatch(/\(growing then\)$/);
     const step = card?.related?.find(
       (each) => each.label === 'How was this dated? Uranium-series (U–Th)',
     );
@@ -105,10 +127,15 @@ describe('the caves as a feature (#1493)', () => {
     expect(cards.at(-1)?.title).toBe(mark.cave.name);
     shown.pick?.('no-such-cave');
     expect(cards.at(-1)?.title).toBe(mark.cave.name);
+    // Let go as the view draws back from it.
+    shown.show?.(view(), 2451545);
+    expect(told()).toBe(true);
+    shown.show?.({ ...view(), camera: { ...view().camera, distance: 2 } }, 2451545);
+    expect(told()).toBe(false);
   });
 
   it('Given only what radiocarbon dated, asked from a cave’s method card, Then only its caves, said so (#1485)', async () => {
-    const { drawn, cards, shown, change } = await loaded();
+    const { drawn, cards, shown, view, told } = await loaded();
     const mark = (drawn.at(-1) ?? [])[0];
     if (mark === undefined) throw new Error('no cave growing then');
     shown.pick?.(String(mark.cave.id));
@@ -116,9 +143,11 @@ describe('the caves as a feature (#1493)', () => {
     const only = cards.at(-1)?.related?.[0];
     expect(only?.label).toMatch(/^Show only what .+ dated$/);
     only?.run();
-    const ask = change.mock.calls.at(-1)?.[0] as (state: ViewState) => ViewState;
     const dated = { ...on, dated: 'radiocarbon' as const };
-    expect(ask(on).dated).not.toBeNull();
+    expect(view().dated).not.toBeNull();
+    // Seen from above, among the others it dated.
+    expect(told()).toBe(false);
+    expect(view().camera.distance).toBeGreaterThan(3);
     const chip = shown.deep?.(dated, ICE);
     const marks = drawn.at(-1) ?? [];
     expect(marks.length).toBeLessThan((drawn.at(-2) ?? []).length);

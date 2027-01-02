@@ -10,7 +10,7 @@ test('tree rings open from the time ladder, tell the Vikings’ year, and crossd
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await test.step('Given the time ladder, from Hulu Cave’s uranium–thorium card', async () => {
     await page.goto('./?ma=0.064&scale=ice&cam=30,112,3&layers=caves');
     await globeRendered(page);

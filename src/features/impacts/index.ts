@@ -1,7 +1,8 @@
 /**
  * Impact craters and deposits as a feature (#380, #474, #909): loaded the first time the layer
  * is turned on, in either time; drawn where they lay at the moment shown; struck as deep time
- * runs past them; a crater's card, and a play of it.
+ * runs past them; a crater flown to and told of in the corner of the view (`craterTold.ts`), and a
+ * play of it.
  */
 
 import {
@@ -9,8 +10,7 @@ import {
   loadImpacts,
   impactsAt,
   impactsText,
-  placeThen,
-  type Impact,
+  type ImpactMark,
   type Impacts,
   type ImpactsMode,
 } from '../../data/impacts';
@@ -25,22 +25,18 @@ import { strikeEvent } from './strikeEvent';
 import { strikePhasesOf } from './strikePhases';
 import type { ViewState } from '../../state/viewState';
 import { IMPACTS_CHIP, impactsChip, type ImpactsView } from './chip';
-import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
-import { withDating } from '../../ui/datingSteps';
-import { craterDating } from './dating';
+import type { Spot } from '../../ui/told/markers';
+import { movesOverEarth, onlyMoved, overEarth } from '../../ui/told/onEarth';
+import { craterTeller } from './craterTold';
 import { onlyCratersText, onlyDatedCraters } from './datedOnly';
 import { showOnly } from '../datedOnly';
-import { whenItStruck } from '../../explore/related';
-import { loadPictures, pictureFor, type Pictures } from '../../data/pictures';
-import { errorMessage } from '../../util/errors';
 import { loadOnce } from '../../state/loadOnce';
-import { feature, RESTING, type FeatureContext, type FeatureInstance } from '../feature';
+import { feature, RESTING, type FeatureInstance } from '../feature';
+import { NEEDS, type ImpactsContext } from './needs';
 import {
-  impactCard,
   impactPlay,
   impactsOn,
   impactsScale,
-  pickedImpact,
   placeMaFor,
   sinceYear,
   strikePlaces,
@@ -57,34 +53,11 @@ export { impactPlay } from './view';
 /** The impacts' parts of the Earth shader: the ground round a strike watched in its own time. */
 export const IMPACT_EARTH_PARTS: readonly EarthPart[] = [STRIKE_GROUND_PART];
 
-const NEEDS = ['cards', 'timeline', 'deepTime', 'strikes', 'ownTime'] as const;
 /** How long a strike is followed, ms: longer than the longest plays, on a slow device too. */
 const FOLLOW_MS = 30_000;
-type ImpactsContext = FeatureContext<(typeof NEEDS)[number]>;
-
-/** From a crater (#731): the Earth when it struck, facing where the plates had it. */
-function struckFrom(
-  data: Impacts,
-  impact: Impact,
-  shownMa: number | null,
-  deepTime: ImpactsContext['deepTime'],
-): RelatedStep[] {
-  const step = whenItStruck(impact.olderMa, impact.youngerMa, shownMa);
-  const where = step === null ? null : placeThen(data, impact, step.ma);
-  if (step === null || where === null) return [];
-  return [
-    {
-      label: step.label,
-      explain: step.explain,
-      run: () => {
-        deepTime.goTo(step.ma, 'impacts', where);
-      },
-    },
-  ];
-}
 
 function mountImpacts(context: ImpactsContext): FeatureInstance {
-  const globe = context.strikes;
+  const { strikes: globe, timeline } = context;
   const only = showOnly(context);
   const onGlobe = context.globe.addLayer(impactLayer);
   // The view last shown: what a crater tapped is read against.
@@ -95,26 +68,20 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
   let mode: ImpactsMode = 'around';
   // Where deep time was in the frame before, while it plays.
   let strikeFrom: number | null = null;
-  // The craters' photos (#1088), loaded the first time a card opens; the crater last tapped.
-  let pictures: Pictures | null = null;
-  let picturesAsked = false;
-  let picked: Impact | null = null;
-  // Whether the crater's card has opened a dating method's (#1485): photos coming leave it be.
-  let aside = false;
   // The strikes still playing, by crater, and until when (ms): they follow their crater as the
   // plates carry it, deep time running on while they play.
   const following = new Map<string, { readonly playing: PlayingImpact; readonly until: number }>();
   function follow(name: string, playing: PlayingImpact): void {
     following.set(name, { playing, until: performance.now() + FOLLOW_MS });
   }
-  // The strikes as deep time runs, held with it as the reader pauses; and the card's
-  // illustration last played, which the shared keys pause and step (#807).
+  // The strikes as deep time runs, held with it as the reader pauses; and the
+  // illustration last played from a crater's story, which the shared keys pause and step (#807).
   const struck = heldStrikes();
   let illustration: PlayedImpact | null = null;
   playKeys.add(
     illustrationKeys(
       () => illustration,
-      () => context.timeline.playing(),
+      () => timeline.playing(),
     ),
   );
 
@@ -125,16 +92,43 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
     context,
   });
   let loadOn = false;
+  let spots: readonly Spot[] = [];
+  const teller = craterTeller(context, { data: () => impacts, latest: () => latest, play });
+  // What is drawn for, besides the state: with the same, the view moving over it changes nothing.
+  const besides = () =>
+    [load.status(), mode, String(timeline.playing()), String(timeline.paused())].join(' ');
+  let drawnFor = '';
 
+  function mark(marks: readonly ImpactMark[] | null): void {
+    spots = (marks ?? []).map(({ impact, point }) => ({ id: String(impact.id), point }));
+    onGlobe.update(marks);
+  }
+
+  /** The craters drawn for the view, and one of them told of while the view is at it. */
   function show(state: ViewState): ImpactsView {
+    const view = draw(state);
+    drawnFor = besides();
+    teller.keep(overEarth(state), spots, timeline.playing());
+    return view;
+  }
+
+  /** As the view alone moves: what is drawn stays as it is. */
+  function moved(state: ViewState): boolean {
+    if (!onlyMoved(latest, state) || drawnFor !== besides()) return false;
+    latest = state;
+    teller.keep(overEarth(state), spots, timeline.playing());
+    return true;
+  }
+
+  function draw(state: ViewState): ImpactsView {
     latest = state;
     const { ma } = state;
-    const scale = impactsScale(state, context.timeline.oldest());
+    const scale = impactsScale(state, timeline.oldest());
     const on = impactsOn(state, scale);
     loadOn = on;
-    if (!on || (context.timeline.travelling() && ma === null)) {
+    if (!on || (timeline.travelling() && ma === null)) {
       said = on ? RESTING : null;
-      onGlobe.update(null);
+      mark(null);
       return { on: false };
     }
     impacts = load.value();
@@ -155,7 +149,7 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
         dated,
         only,
       );
-      onGlobe.update(marks);
+      mark(marks);
       said = impactsText(impacts, marks, null);
       if (dated !== null) said = `${said} ${onlyCratersText(impacts, dated)}`;
       return { on: true, text: said, mode };
@@ -167,7 +161,7 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
       dated,
       only,
     );
-    onGlobe.update(shown.marks);
+    mark(shown.marks);
     strikeAsItPasses(state, impacts, ma, placeMa);
     followStrikes(impacts, placeMa);
     said = null;
@@ -183,8 +177,8 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
   // once, only on the side of the globe in view, and never for a reader who asks for less motion.
   function strikeAsItPasses(state: ViewState, data: Impacts, ma: number, placeMa: number): void {
     const from = strikeFrom;
-    const playing = context.timeline.playing();
-    struck.sync(context.timeline.paused());
+    const playing = timeline.playing();
+    struck.sync(timeline.paused());
     strikeFrom = playing ? ma : null;
     if (from === null || !playing || lessMotion.matches || state.focus !== 'earth') return;
     for (const { impact, place } of strikesToPlay(data, from, ma, placeMa, state.camera.target)) {
@@ -210,72 +204,16 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
     }
   }
 
-  /** A crater's card, with its photo and Wikipedia page once they have come (#1088). */
-  function cardOf(data: Impacts, impact: Impact): MarkerCardContent {
-    const shownMa = latest?.ma ?? null;
-    // The card can stay open while the reader scrubs. Use the marker's map at Play.
-    const locate = () => {
-      const ma = placeMaFor(latest?.deepScale ?? 'all', latest?.ma ?? 0);
-      const place = placeThen(data, impact, ma);
-      if (place === null)
-        context.notify(`No reconstructed position for ${impact.name} at this time.`);
-      return place;
-    };
-    const card = impactCard(impact, locate, play);
-    const photo = pictureFor(pictures, String(impact.id), `The ${impact.name} impact structure`);
-    const content = {
-      ...card,
-      ...(photo.image === undefined ? {} : { image: photo.image }),
-      links: [...card.links, ...photo.links],
-      related: struckFrom(data, impact, shownMa, context.deepTime),
-    };
-    // How it was dated (#1485); back from a method's card, with its photo if it came meanwhile.
-    return withDating(
-      content,
-      { ...craterDating(impact.name), again: () => cardOf(data, impact), only },
-      (shown) => {
-        aside = shown.title !== content.title;
-        context.cards.show(shown);
-      },
-    );
-  }
-
-  function showCard(data: Impacts, impact: Impact): void {
-    aside = false;
-    context.cards.show(cardOf(data, impact));
-  }
-
-  /** Load the photos once; the card still open shows its photo when they come. */
-  function askPictures(): void {
-    if (picturesAsked) return;
-    picturesAsked = true;
-    loadPictures(`${context.base}data/impact-pictures.json`, context.fetchJson).then(
-      (loaded) => {
-        pictures = loaded;
-        if (impacts !== null && picked !== null && !aside && context.cards.open())
-          showCard(impacts, picked);
-      },
-      (error: unknown) => {
-        picturesAsked = false;
-        context.notify(`Could not load the craters’ photos: ${errorMessage(error)}`);
-      },
-    );
-  }
-
-  /** Play an impact at its place: turn the globe to it, come in close, and let it fall. */
+  /**
+   * Play an impact at its place: back from it, far enough to see it come, and let it fall. One
+   * that reached the whole globe is watched from further out, its front crossing it (#1167).
+   */
   function play(spec: ImpactPlay): void {
     context.change((state) =>
       state.focus === 'earth' ? state : { ...state, focus: 'earth', on: null, view: 'free' },
     );
     globe.flyTo(spec.place);
-    // How far out the view is now, read as the view is: no nearer than it already is. One that
-    // reached the whole globe is watched from further out, its front crossing the globe (#1167).
-    let distance = spec.worldwide > 0.5 ? 3.4 : 2.2;
-    context.change((state) => {
-      distance = spec.worldwide > 0.5 ? distance : Math.min(state.camera.distance, distance);
-      return state;
-    });
-    globe.zoomTo(distance);
+    globe.zoomTo(spec.worldwide > 0.5 ? 3.4 : 2.2);
     const phases = strikePhasesOf(spec.key);
     // Once the globe has turned to it: in its own time, where the clock tells it (#1173).
     window.setTimeout(() => {
@@ -290,7 +228,7 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
 
   return {
     show(state) {
-      show(state);
+      if (!moved(state)) show(state);
     },
     // Its chip in deep time's bar, drawing the craters for the view.
     deep: (state, moment) =>
@@ -305,16 +243,7 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
     // Play eases near the great impacts while the layer is on (#1077).
     finds: (state) =>
       impacts === null || !state.layers.has('impacts') ? [] : greatImpacts(impacts),
-    pick(id) {
-      const impact = pickedImpact(impacts, `impact:${id}`);
-      if (impacts === null || impact === undefined) return;
-      picked = impact;
-      showCard(impacts, impact);
-      askPictures();
-    },
-    unpick() {
-      picked = null;
-    },
+    pick: teller.go,
     // What the Layers panel offers under the layer: every crater again, while one dating
     // method's show (#1485); else the craters' paths through time, in 3D.
     action: () =>
@@ -344,6 +273,8 @@ export const impactsFeature = feature({
     state.deepScale,
     state.focus,
     state.dated,
+    // While on, where the view is: one come near to is told of.
+    state.layers.has('impacts') ? movesOverEarth(state) : null,
   ],
   picks: 'impact',
   deepChip: IMPACTS_CHIP,

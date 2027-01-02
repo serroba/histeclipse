@@ -26,7 +26,7 @@ test('Madjedbebe opens optical dating told part by part, and its grain empties i
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
@@ -34,13 +34,14 @@ test('Madjedbebe opens optical dating told part by part, and its grain empties i
     await page.goto('./?ma=0.065&scale=ice&cam=-12.5,132.9,3&layers=humans');
     await globeRendered(page);
   });
-  await test.step('When they open Madjedbebe’s card and ask how it was dated', async () => {
+  await test.step('When they go to Madjedbebe and ask how it was dated', async () => {
     await page.locator('.human-site', { hasText: 'Madjedbebe' }).first().click();
+    await card.getByText('Where next?', { exact: true }).click();
     await card
       .getByRole('button', { name: 'How was this dated? Optically stimulated luminescence' })
       .click();
   });
-  await test.step('Then the card tells the clock part by part, each part in its source’s words', async () => {
+  await test.step('Then the corner tells the clock part by part, each part in its source’s words', async () => {
     await expect(card.getByRole('heading')).toHaveText(
       'How was this dated? Optically stimulated luminescence',
     );
@@ -76,7 +77,7 @@ test('Jebel Irhoud opens thermoluminescence told part by part, its flints emptie
   page,
 }) => {
   const problems = collectProblems(page);
-  const card = page.getByTestId('marker-card');
+  const card = page.getByTestId('thing');
   await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
@@ -84,11 +85,12 @@ test('Jebel Irhoud opens thermoluminescence told part by part, its flints emptie
     await page.goto('./?ma=0.315&scale=ice&cam=31.9,-8.9,3&layers=humans');
     await globeRendered(page);
   });
-  await test.step('When they open Jebel Irhoud’s card and ask how it was dated', async () => {
+  await test.step('When they go to Jebel Irhoud and ask how it was dated', async () => {
     await page.locator('.human-site', { hasText: 'Jebel Irhoud' }).first().click();
+    await card.getByText('Where next?', { exact: true }).click();
     await card.getByRole('button', { name: 'How was this dated? Thermoluminescence' }).click();
   });
-  await test.step('Then the card tells the clock part by part, with the flints’ 315,000 years', async () => {
+  await test.step('Then the corner tells the clock part by part, with the flints’ 315,000 years', async () => {
     await expect(card.getByRole('heading')).toHaveText('How was this dated? Thermoluminescence');
     for (const label of PARTS) await expect(card.getByText(label, { exact: true })).toBeVisible();
     await expect(card).toContainText('heated to high temperatures in a fire');

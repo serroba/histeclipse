@@ -49,7 +49,7 @@ import { createEclipseCard } from './eclipseCard';
 import { eclipseStand, fromTheMoonButton, seenFromTheMoon } from './fromTheMoon';
 import { eclipseFraming } from './framing';
 import { createScrubber, SCRUB_RANGE_MINUTES } from './scrubber';
-import { createFollowToggle, shadowNow, sublunarAt } from './followToggle';
+import { createFollowToggle, type FollowAt, shadowNow, sublunarAt } from './followToggle';
 import { labelPoint } from '../../data/empires';
 import { createTimeline, type Eclipse, type YearEclipses } from '../../ui/timeline';
 import { errorMessage } from '../../util/errors';
@@ -59,6 +59,7 @@ const MINUTES_PER_DAY = 1440;
 /** What the eclipses ask of the rest of the page. */
 export interface EclipsesContext extends PartContext {
   readonly globe: Pick<Globe, 'flyTo' | 'addLayer' | 'canvas'>;
+  readonly followAt: FollowAt;
   /** The catalogues and ΔT, which load before the page shows a moment. */
   readonly catalogs: () => { readonly lunar: LunarCatalog; readonly solar: SolarCatalog };
   readonly famous: () => readonly FamousEclipse[];
@@ -167,11 +168,13 @@ export function mountEclipses(context: EclipsesContext): EclipsesPart {
     const selected = selectedEclipse(store.get());
     if (selected === undefined) return;
     const jd = greatestEclipseUT(selected) + offsetMinutes / MINUTES_PER_DAY;
-    store.set((state) => ({ ...state, time: momentAt(julianDayNumber(jd)) }));
+    store.set((state) => follow.track({ ...state, time: momentAt(julianDayNumber(jd)) }, selected));
   });
-  // Follow the event (#208): turned on, the globe turns to it at once; a drag lets go.
-  const follow = createFollowToggle(globe, () => {
-    renderMoment(store.get());
+  const follow = createFollowToggle(globe, context.followAt, () => {
+    const state = store.get();
+    const selected = selectedEclipse(state);
+    if (state.mode === 'globe') renderMoment(state);
+    else if (selected !== undefined) store.set(follow.track(state, selected));
   });
   scrubber.root.append(follow.root);
 
@@ -205,7 +208,7 @@ export function mountEclipses(context: EclipsesContext): EclipsesPart {
       timeLabel: formatTimeOfDay(state.time),
       key: String(greatestEclipseUT(selected)),
     });
-    follow.show(selected, universal, offset);
+    follow.show(selected, universal, offset, state.mode);
 
     const solar = isSolar(selected) && state.layers.has('eclipses');
     moonShadow.update(solar ? shadowNow(selected, universal) : null);
@@ -335,9 +338,11 @@ export function mountEclipses(context: EclipsesContext): EclipsesPart {
     },
     render(state, previous) {
       if (state.interior !== null && previous?.interior === null) scrubber.stop();
+      if (previous !== null) follow.releaseIfMoved(state, previous);
       loadYear(state);
       if (redraws(SELECTION, state, previous)) renderSelection(state);
-      else if (previous !== null && state.time !== previous.time) renderMoment(state);
+      else if (previous !== null && (state.mode !== previous.mode || state.time !== previous.time))
+        renderMoment(state);
     },
   };
 }

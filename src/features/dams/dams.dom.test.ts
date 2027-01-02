@@ -14,6 +14,7 @@ import { defaultViewState, withLayer, type ViewState } from '../../state/viewSta
 import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Thing } from '../../ui/told/things';
 import type { FeatureContext } from '../feature';
 import { mountDams } from './body';
 import { damCard } from './damCard';
@@ -140,7 +141,7 @@ describe('a dam’s card (#2081)', () => {
   it('Given a dam, Then its card says where, since when, how much and how high', () => {
     const { title, facts, note } = damCard(all, named('Kariba'));
     expect(title).toBe('Kariba');
-    expect(facts).toContainEqual(['What it is', 'A dam in Zimbabwe and Zambia']);
+    expect(facts).toContainEqual(['What', 'A dam in Zimbabwe and Zambia.']);
     expect(facts).toContainEqual(['River', 'Zambezi']);
     expect(facts.map(([label]) => label)).not.toContain('Stood until');
     expect(note).toContain('(globalDamWatch)');
@@ -154,10 +155,11 @@ describe('a dam’s card (#2081)', () => {
   it('Given a dam of which little is known, Then its card leaves the rest out', () => {
     const bare = { ...named('Kariba'), dam: 1e6, river: null, height: null, use: null };
     expect(damCard(all, { ...bare, countries: ['A', 'B', 'C'] }).facts).toEqual([
-      ['What it is', 'A dam in A, B and C'],
+      ['What', 'A dam in A, B and C.'],
+      ['Built', 'year not known'],
       ['Room for water', 'not known'],
     ]);
-    expect(damCard(all, { ...bare, countries: [] }).facts[0]).toEqual(['What it is', 'A dam in ']);
+    expect(damCard(all, { ...bare, countries: [] }).facts[0]).toEqual(['What', 'A dam in .']);
   });
 });
 
@@ -203,6 +205,8 @@ const JD = 2451545;
 function mounted(travelling = () => false) {
   const drawn: ReturnType<typeof vi.fn>[] = [];
   const cards: MarkerCardContent[] = [];
+  const setCamera = vi.fn();
+  let told = false;
   const refresh = vi.fn();
   const context = {
     base: '/',
@@ -215,16 +219,27 @@ function mounted(travelling = () => false) {
       },
     },
     timeline: { travelling },
-    cards: { show: (card: MarkerCardContent) => cards.push(card) },
+    cards: {
+      tell: (_by: string, thing: Thing | null) => {
+        told = thing !== null;
+        if (thing !== null && 'card' in thing) cards.push(thing.card);
+      },
+    },
+    camera: { setCamera },
+    change: (next: (state: ViewState) => ViewState) => {
+      next(on);
+    },
     refresh,
     notify: vi.fn(),
-  } as unknown as FeatureContext<'cards' | 'timeline'>;
+  } as unknown as FeatureContext<'cards' | 'camera' | 'timeline'>;
   const feature = mountDams(context);
   return {
     feature,
     context,
     refresh,
     cards,
+    setCamera,
+    told: () => told,
     lights: drawn.slice(0, -1),
     names: () => drawn.at(-1)?.mock.lastCall?.[0] as readonly RingPin[] | null | undefined,
   };
@@ -275,12 +290,19 @@ describe('the dams on the globe (#2081)', () => {
     expect(light?.mock.calls.length).toBe(before + 1);
   });
 
-  it('Given a name tapped, Then its card opens; a name not known opens none', async () => {
-    const { feature, cards, names } = await loaded();
+  it('Given a name tapped, Then the view flies to it and tells of it, and lets it go before it was built; a name not known does nothing', async () => {
+    const { feature, cards, names, setCamera, told } = await loaded();
     const hoover = names()?.find(({ label }) => label === 'Hoover');
     feature.pick?.(String(hoover?.index));
     feature.pick?.('99999');
     expect(cards.map(({ title }) => title)).toEqual(['Hoover']);
+    const camera = { target: { latitude: 36.016, longitude: -114.737 }, distance: 1.08 };
+    expect(setCamera).toHaveBeenCalledOnce();
+    expect(setCamera.mock.calls[0]?.[0]).toMatchObject({ distance: camera.distance });
+    feature.show?.({ ...inYear(1960), camera }, JD);
+    expect(told()).toBe(true);
+    feature.show?.({ ...inYear(1900), camera }, JD);
+    expect(told()).toBe(false);
   });
 
   it('Given the layer turned off, Then its lights and names go, once', async () => {
@@ -296,6 +318,9 @@ describe('the dams on the globe (#2081)', () => {
 
   it('Given its front, Then it watches the layers and wants its body only over the years', () => {
     expect(damsFeature.watches(on)[0]).toBe(on.layers);
+    const near = { ...on, camera: { ...on.camera, distance: 1.1 } };
+    expect(damsFeature.watches(near).at(-1)).toBe(near.camera);
+    expect(damsFeature.watches({ ...near, ma: 66 }).at(-1)).toBeNull();
     expect(damsFeature.picks).toBe('dam');
     const { context } = mounted();
     const front = damsFeature.mount(context, context);
