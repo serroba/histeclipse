@@ -15,6 +15,7 @@ import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import type { MeasuredMark } from './measuredMark';
 import { crowding, lightBlend, roominess, type StarLight } from './starLight';
 import { FRAGMENT, VERTEX } from './starsShader';
+import type { TopicShown } from './topicLight';
 
 /** The stars with what the view from outside draws of each: its colour and its light. */
 export type LitStars = StarPoints &
@@ -71,8 +72,8 @@ export function starsMatrix(toScene: (km: Triple) => Triple, sunKm: Triple): num
 export interface StarsInput {
   readonly sunKm: Triple;
   readonly nearby?: boolean;
-  /** Whether the stars with planets are marked: each a thin halo (`topicLight.ts`). */
-  readonly halo?: boolean;
+  /** Whether Planetary systems is the open topic: its stars and their marks are then brighter. */
+  readonly planets?: boolean;
   /** Whether the part they are of the Galaxy is marked from outside (`measuredMark.ts`). */
   readonly measured?: boolean;
   /** The kind of star lit, picked from the chart (#2341): its number, or 0 for none. */
@@ -83,11 +84,15 @@ export interface StarsInput {
  * part measured star by star unless the camera is at its centre. */
 export function starsIn(
   sunKm: Triple,
-  galaxy: { readonly nebulae: boolean; readonly atCentre: boolean; readonly lit?: number },
-  halo: boolean,
+  galaxy: {
+    readonly nebulae: boolean;
+    readonly atCentre: boolean;
+    readonly lit?: number;
+    readonly topic?: TopicShown | null;
+  },
 ): StarsInput {
-  const { nebulae: nearby, atCentre, lit = 0 } = galaxy;
-  return { sunKm, nearby, halo, measured: !atCentre, lit };
+  const { nebulae: nearby, atCentre, lit = 0, topic } = galaxy;
+  return { sunKm, nearby, planets: topic === 'planets', measured: !atCentre, lit };
 }
 
 /** The stars' points, for these stars, ready to place. */
@@ -111,7 +116,7 @@ function starCloud(stars: LitStars) {
       byLight: { value: 0 },
       crowd: { value: 0 },
       roomy: { value: 0 },
-      halo: { value: 0 },
+      planets: { value: 0 },
       lit: { value: 0 },
     },
     transparent: true,
@@ -133,13 +138,13 @@ function starCloud(stars: LitStars) {
     crowd.value = crowding(lightYears);
     roomy.value = roominess(lightYears);
   };
-  return { points, opacity: uniform('opacity'), halo: uniform('halo'), lit: uniform('lit') };
+  return { points, opacity: uniform('opacity'), planets: uniform('planets'), lit: uniform('lit') };
 }
 
-/** Tell the shader whether the hosts wear their halo and which kind is lit: true if either changed. */
-function marked(cloud: ReturnType<typeof starCloud>, halo: boolean, lit = 0): boolean {
-  if (cloud.halo.value === Number(halo) && cloud.lit.value === lit) return false;
-  cloud.halo.value = Number(halo);
+/** Tell the shader whether the stars with planets are lit, and which kind is: true if either changed. */
+function relit(cloud: ReturnType<typeof starCloud>, planets: boolean, lit = 0): boolean {
+  if (cloud.planets.value === Number(planets) && cloud.lit.value === lit) return false;
+  cloud.planets.value = Number(planets);
   cloud.lit.value = lit;
   return true;
 }
@@ -154,7 +159,7 @@ export function starsLayer(
     host: LayerHost,
     stars: StarPoints,
     cloud: Points,
-  ) => (matrix: Points['matrix'] | null, halo: boolean) => void,
+  ) => (matrix: Points['matrix'] | null, planets: boolean) => void,
   measured?: (host: LayerHost) => MeasuredMark,
 ): LayerFactory<StarsInput | null> {
   return (host) => {
@@ -172,15 +177,15 @@ export function starsLayer(
       // The mark needs no star: it is drawn before their file arrives, too.
       part?.place(input?.measured === false ? null : matrix);
       placed = cloud !== null && matrix !== null;
-      const halo = input?.halo !== false;
+      const planets = input?.planets === true;
       if (cloud === null || input === null || matrix === null) {
-        mark?.(null, halo);
+        mark?.(null, planets);
         return;
       }
       cloud.points.matrix.fromArray(matrix);
       cloud.points.matrixWorldNeedsUpdate = true;
-      if (marked(cloud, halo, input.lit)) host.requestRender();
-      mark?.(input.nearby === true ? cloud.points.matrix : null, halo);
+      if (relit(cloud, planets, input.lit)) host.requestRender();
+      mark?.(input.nearby === true ? cloud.points.matrix : null, planets);
     }
 
     function fade(): void {

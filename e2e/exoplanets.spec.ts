@@ -113,7 +113,7 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
   await expect(page.locator('[data-host="host-' + String(id) + '"]')).toBeVisible();
 });
 
-test('Stars with planets are ringed on a phone only while Planetary systems is open @mobile', async ({
+test('Stars with planets are marked on a phone with nothing open, and brighter while Planetary systems is @mobile', async ({
   page,
   isMobile,
 }) => {
@@ -121,18 +121,19 @@ test('Stars with planets are ringed on a phone only while Planetary systems is o
   // Given the Sun's neighbours, a hundred light-years out, with nothing open
   await page.goto('./?t=2026-12-18T05:45Z&cam=20.0000,100.0000,148328000000');
   const host = page.locator('.host-star').first();
-  const ring = () => host.evaluate((star) => getComputedStyle(star, '::before').visibility);
-  // Then each star with planets is there to tap, and none is ringed
+  const light = () => host.evaluate((star) => Number(getComputedStyle(star, '::before').opacity));
+  // Then each star with planets is marked, as the black holes are, and quietly
   await expect(host).toBeVisible();
-  await expect(page.locator('.host-stars')).toHaveClass(/at-rest/);
-  expect(await ring()).toBe('hidden');
+  await expect(page.locator('.host-stars')).not.toHaveClass(/is-open/);
+  const quiet = await light();
+  expect(quiet).toBeGreaterThan(0.3);
   // Read the key, visit a listed system and come back to the same list and camera.
   const drawer = page.locator('.galaxy-drawer');
   const mapKey = drawer.getByRole('button', { name: 'Map key', exact: true });
   await mapKey.tap();
   const key = drawer.locator('.galaxy-drawer-key');
-  await expect(key).toContainText('Blue ring · Quiet black hole');
-  await expect(key).toContainText('Orange ring · Feeding black hole');
+  await expect(key).toContainText('Blue · Quiet black hole');
+  await expect(key).toContainText('Orange · Feeding black hole');
   // Start on a child button so the browser hands touch capture to the row.
   const pull = async (handle: typeof drawer, dy: number) => {
     const box = await handle.boundingBox();
@@ -146,7 +147,8 @@ test('Stars with planets are ringed on a phone only while Planetary systems is o
   await expect(drawer.getByRole('heading', { name: '759 planetary systems' })).toBeVisible();
   await expect(drawer.getByText('All 759, nearest first')).toBeAttached();
   await expect(drawer.getByRole('button', { name: /Tau Ceti/ })).toContainText('All disputed');
-  expect(await ring()).toBe('visible');
+  await expect(page.locator('.host-stars')).toHaveClass(/is-open/);
+  expect(await light()).toBeGreaterThan(quiet);
   const proxima = drawer.getByRole('button', { name: /Proxima Centauri/ });
   await proxima.tap();
   await expect(page.locator('.exo-stage h2')).toContainText('Proxima');
@@ -161,13 +163,12 @@ test('Stars with planets are ringed on a phone only while Planetary systems is o
   await expect(proxima).toBeInViewport();
   await planets.tap();
   await expect(drawer).toHaveAttribute('data-position', 'map');
-  expect(await ring()).toBe('hidden');
+  await expect(page.locator('.host-stars')).not.toHaveClass(/is-open/);
   // When Planetary systems is the open topic in a shared link
   await page.goto('./?t=2026-12-18T05:45Z&cam=20.0000,100.0000,148328000000&topic=planets');
-  // Then each wears its halo
+  // Then each is at its brightest
   await expect(host).toBeVisible();
-  await expect(page.locator('.host-stars')).not.toHaveClass(/at-rest/);
-  expect(await ring()).toBe('visible');
+  await expect(page.locator('.host-stars')).toHaveClass(/is-open/);
 });
 
 test('reading the discovery paper keeps the planet and orbital time @mobile @acceptance', async ({

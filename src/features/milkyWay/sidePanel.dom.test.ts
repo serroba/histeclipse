@@ -210,7 +210,7 @@ describe('the Galaxy’s side panel on a wide screen (#2343)', () => {
     expect(button('black-holes')?.textContent).toBe('Map key');
     panel.update(shows({ inside: true, topic: 'black-holes', whole: 'black-holes' }));
     expect(body()?.querySelector('h2')?.textContent).toBe('Map key');
-    expect(body()?.querySelector('.galaxy-drawer-key')?.textContent).toContain('Orange ring');
+    expect(body()?.querySelector('.galaxy-drawer-key')?.textContent).toContain('Orange · Feeding');
     panel.update(shows({ inside: true, topic: 'planets', whole: 'planets' }));
     expect(button('planets')?.getAttribute('aria-pressed')).toBe('true');
     expect(body()?.querySelector('h2')?.textContent).toBe('759 planetary systems');

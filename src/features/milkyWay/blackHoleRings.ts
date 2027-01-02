@@ -1,8 +1,13 @@
 /**
- * How the Milky Way's weighed black holes are drawn (`blackHoleDots.ts`): a ring round a dark
- * middle, its colour its kind. Most of them are near the Sun, where their rings would pile up
- * seen from outside the Galaxy, so where two would touch, one shrinks to a dot, and grows back
- * as the camera nears and they draw apart. None is taken away.
+ * How the Milky Way's weighed black holes are drawn (`blackHoleDots.ts`): a dark disc in a ring of
+ * light with a tilted band across it, as a black hole is pictured with gas round it. The shape says
+ * black hole, apart from the thin orbit with a dot of a star with planets, and its colour says which
+ * kind. It is a symbol: only a feeding one has such a band. The lists and the key have the same
+ * (`galaxyRows.css`).
+ *
+ * Most of them are near the Sun, where their marks would pile up seen from outside the Galaxy, so
+ * where two would touch, one shrinks to a dot, and grows back as the camera nears and they draw
+ * apart. None is taken away.
  */
 
 import { BufferAttribute, BufferGeometry, Color, type Group, Points, ShaderMaterial } from 'three';
@@ -14,8 +19,10 @@ import { sunInModel } from './galaxyPlacement';
 
 /** The three.js layer the camera draws alone out here (`galaxyLayer.ts`). */
 export const GALAXY_ONLY = 1;
-/** A ring's width on screen, and a dot's, CSS px. */
-const RING = 11;
+/** A whole mark's width on screen, from tip to tip of its band, and a dot's, CSS px. */
+const MARK = 22;
+/** As wide as a dot grows before it is the mark, CSS px. */
+const DOT_UP_TO = 11;
 export const DOT = 4.5;
 /** A dot no wider than this, CSS px, is a glint (`topicMarks.ts`). */
 const GLINT_UP_TO = 3.5;
@@ -35,14 +42,14 @@ const VERTEX = /* glsl */ `
   void main() {
     vColour = colour;
     vGrown = grown;
-    vSize = mix(dot, ${RING.toFixed(1)}, grown) * pixelRatio;
+    vSize = mix(dot, ${MARK.toFixed(1)}, grown) * pixelRatio;
     gl_PointSize = vSize;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
-// A dot, opening into a ring round a dark middle as it grows. With `others` at 0 only a whole
-// ring is drawn: the one picked, while another kind's topic is open (`topicMarks.ts`).
+// A dot, opening into the mark as it grows, in units of half the mark's width. With `others` at 0
+// only a whole mark is drawn: the one picked, while another kind's topic is open (`topicMarks.ts`).
 const FRAGMENT = /* glsl */ `
   uniform float opacity;
   uniform float others;
@@ -51,15 +58,30 @@ const FRAGMENT = /* glsl */ `
   varying float vGrown;
   varying float vSize;
   void main() {
-    float out_ = length(gl_PointCoord - 0.5) * 2.0;
+    vec2 at = (gl_PointCoord - 0.5) * 2.0;
+    float out_ = length(at);
+    // One device pixel: every edge is softened over about that much.
+    float pixel = 2.0 / vSize;
     // A glint is too small for a soft edge: it is drawn crisp, and whole.
     float glint = (1.0 - vGrown) * step(dot, ${GLINT_UP_TO.toFixed(1)});
     float edge = mix(2.0, 1.0, glint) / vSize;
-    float disc = 1.0 - smoothstep(1.0 - 2.0 * edge, 1.0, out_);
-    float middle = 1.0 - smoothstep(0.56 - edge, 0.56 + edge, out_);
-    float dark = middle * smoothstep(0.35, 0.8, vGrown);
+    float rim = mix(dot, ${DOT_UP_TO.toFixed(1)}, vGrown) / mix(dot, ${MARK.toFixed(1)}, vGrown);
+    float disc = (1.0 - smoothstep(rim - 2.0 * edge, rim, out_)) * mix(0.75, 1.0, glint);
+    // The ring of light, and the band in front of it, turned by 20 degrees: level, it is a hat.
+    float ring = clamp(0.5 - (abs(out_ - 0.53) - 0.085) / pixel, 0.0, 1.0);
+    vec2 reach = vec2(0.98, 0.1);
+    vec2 across = mat2(0.94, 0.342, -0.342, 0.94) * at / reach;
+    float round_ = length(across);
+    float band = clamp(0.5 - round_ * (round_ - 1.0) / max(length(across / reach), 1e-3) / pixel, 0.0, 1.0);
+    float light = max(ring, band);
+    float dark = (1.0 - light) * 0.8 * clamp(0.5 - (out_ - 0.53) / pixel, 0.0, 1.0);
+    // Colour and cover together, so that the dot turns into the mark with no seam.
+    float whole = smoothstep(0.35, 0.8, vGrown);
+    float lit = mix(disc, light, whole);
+    float cover = lit + dark * whole;
+    if (cover <= 0.0) discard;
     float kept = mix(others, 1.0, step(0.995, vGrown));
-    gl_FragColor = vec4(vColour * (1.0 - dark), disc * mix(mix(0.75, 1.0, glint), mix(1.0, 0.8, dark), vGrown) * opacity * kept);
+    gl_FragColor = vec4(vColour * lit / cover, cover * opacity * kept);
     #include <colorspace_fragment>
   }
 `;
@@ -84,6 +106,26 @@ export function ringSizes(at: readonly (readonly [number, number] | null)[]): nu
     sizes.push(size);
   });
   return sizes;
+}
+
+/** Where the marks are on screen, CSS px, for each globe: what else is marked among the stars keeps
+ * off them (`systemMarkers.ts`), so that each can be seen and tapped. */
+const marked = new WeakMap<HTMLElement, readonly (readonly [number, number])[]>();
+
+/** Say where the marks are drawn over `container`; none while they are glints or away. */
+export function keepRoom(
+  container: HTMLElement,
+  spots: readonly (readonly [number, number])[],
+): void {
+  marked.set(container, spots);
+}
+
+/** Whether a mark and its button at (x, y), CSS px, `half` across from its middle, would lie on a
+ * black hole's. */
+export function onBlackHole(container: HTMLElement, x: number, y: number, half: number): boolean {
+  return (marked.get(container) ?? []).some(
+    ([u, v]) => Math.abs(u - x) < MARK / 2 + half && Math.abs(v - y) < MARK / 3 + half,
+  );
 }
 
 /** One of them: its key, its name, and where it is in the model, kpc. */

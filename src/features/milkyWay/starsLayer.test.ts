@@ -158,19 +158,19 @@ it('places hosts in the star cloud frame only while nearby navigation is availab
   await settle();
   const stars = starsOf(scene);
   expect(markers).toHaveBeenCalledWith(fake, STARS, stars);
-  expect(mark).toHaveBeenLastCalledWith(stars?.matrix, true);
+  expect(mark).toHaveBeenLastCalledWith(stars?.matrix, false);
   layer.update({ sunKm: SUN_KM, nearby: false });
-  expect(mark).toHaveBeenLastCalledWith(null, true);
+  expect(mark).toHaveBeenLastCalledWith(null, false);
   expect(stars?.visible).toBe(true);
   layer.update({ sunKm: SUN_KM, nearby: true });
-  expect(mark).toHaveBeenLastCalledWith(stars?.matrix, true);
+  expect(mark).toHaveBeenLastCalledWith(stars?.matrix, false);
   setMap(null);
   layer.update({ sunKm: SUN_KM, nearby: true });
-  expect(mark).toHaveBeenLastCalledWith(null, true);
+  expect(mark).toHaveBeenLastCalledWith(null, false);
   expect(stars?.visible).toBe(false);
 });
 
-it('draws by the stars’ own light out among them, and marks hosts only when asked', async () => {
+it('draws by the stars’ own light out among them, and says when Planetary systems is open', async () => {
   const { fake, camera, scene, requestRender } = host();
   const perLy = 9_460_730_472_580.8 / RADIUS;
   camera.position.set(0, 0, 100 * perLy);
@@ -179,7 +179,7 @@ it('draws by the stars’ own light out among them, and marks hosts only when as
     () => Promise.resolve(STARS),
     () => mark,
   )(fake);
-  layer.update({ sunKm: SUN_KM, nearby: true, halo: false });
+  layer.update({ sunKm: SUN_KM, nearby: true });
   await settle();
   const stars = starsOf(scene);
   const uniforms = (stars?.material as ShaderMaterial).uniforms;
@@ -188,9 +188,9 @@ it('draws by the stars’ own light out among them, and marks hosts only when as
   };
   expect(stars?.geometry.getAttribute('deep').count).toBe(2);
   expect(stars?.geometry.getAttribute('light').array).toEqual(STARS.light);
-  // At rest on a phone: no halo, in the shader or over it.
-  expect(uniforms['halo']?.value).toBe(0);
+  // At rest: the hosts are marked, and each star keeps its own light.
   expect(mark).toHaveBeenLastCalledWith(stars?.matrix, false);
+  expect(uniforms['planets']?.value).toBe(0);
   // A hundred light-years out the stars are drawn by their light alone.
   draw();
   expect(uniforms['byLight']?.value).toBe(1);
@@ -202,23 +202,27 @@ it('draws by the stars’ own light out among them, and marks hosts only when as
     draw();
     expect(uniforms['byLight']?.value).toBe(0);
   }
-  // Planets opened: the halo comes, and the view is drawn again.
+  // Planetary systems opened: the marks and the shader are told, and the view is drawn again.
+  const open = { nebulae: true, atCentre: false, topic: 'planets' } as const;
   requestRender.mockClear();
-  layer.update({ sunKm: SUN_KM, nearby: true, halo: true });
-  expect(uniforms['halo']?.value).toBe(1);
+  layer.update(starsIn(SUN_KM, open));
   expect(mark).toHaveBeenLastCalledWith(stars?.matrix, true);
-  expect(requestRender).toHaveBeenCalled();
+  expect(uniforms['planets']?.value).toBe(1);
+  expect(requestRender).toHaveBeenCalledTimes(1);
+  layer.update(starsIn(SUN_KM, { ...open, topic: 'rest' }));
+  expect(mark).toHaveBeenLastCalledWith(stars?.matrix, false);
+  expect(uniforms['planets']?.value).toBe(0);
   // A kind picked from the chart (#2341): one number to the shader, each star's kind with it.
   expect(stars?.geometry.getAttribute('kind').array).toEqual(STARS.groups);
   expect(uniforms['lit']?.value).toBe(0);
   requestRender.mockClear();
-  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false, lit: 2 }, true));
+  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false, lit: 2 }));
   expect(uniforms['lit']?.value).toBe(2);
   expect(requestRender).toHaveBeenCalledTimes(1);
   // The same again draws nothing; with none picked the number is 0.
-  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false, lit: 2 }, true));
+  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false, lit: 2 }));
   expect(requestRender).toHaveBeenCalledTimes(1);
-  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false }, true));
+  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false }));
   expect(uniforms['lit']?.value).toBe(0);
 });
 
@@ -231,7 +235,7 @@ it('marks the part measured star by star before the stars arrive, and gives it t
     () => part,
   )(fake);
   camera.position.set(0, 0, 5e5);
-  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false }, true));
+  layer.update(starsIn(SUN_KM, { nebulae: true, atCentre: false }));
   // The Sun's place in the scene, with no star yet.
   const placed = part.place.mock.lastCall?.[0] as number[] | null;
   expect(placed?.slice(12, 15)).toEqual([...SCALED(SUN_KM)]);
@@ -240,7 +244,7 @@ it('marks the part measured star by star before the stars arrive, and gives it t
   await settle();
   expect(part.stars).toHaveBeenCalledWith(STARS);
   // At the Galaxy's centre, and in deep time where the stars are not drawn, no mark.
-  layer.update(starsIn(SUN_KM, { nebulae: false, atCentre: true }, false));
+  layer.update(starsIn(SUN_KM, { nebulae: false, atCentre: true }));
   expect(part.place).toHaveBeenLastCalledWith(null);
   layer.update({ sunKm: SUN_KM });
   expect(part.place.mock.lastCall?.[0]).not.toBeNull();

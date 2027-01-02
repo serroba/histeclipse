@@ -6,6 +6,7 @@ import { starPoints, type NearbyStars } from '../../data/nearbyStars';
 import { systems } from '../../data/planetarySystems';
 import type { LayerHost } from '../../globe/layerHost';
 import { takeStar } from '../../ui/starArrival';
+import { keepRoom } from './blackHoleRings';
 import { approach } from './flight';
 import { starFlights } from './starFlights';
 import { NEIGHBOURHOOD, systemMarkers, targets } from './systemMarkers';
@@ -222,17 +223,36 @@ it('retains inner systems alongside the focus band and marks hosts independent o
   }
 });
 
-it('rings no star at rest, and each one shown while Planetary systems is open', async () => {
+it('marks the systems with nothing open, and brighter while Planetary systems is', async () => {
   const { frame, container, update, cloud } = setup();
   await vi.dynamicImportSettled();
   const layer = container.querySelector('.host-stars');
-  // A wide screen, or Planetary systems open: marked.
-  expect(layer?.classList.contains('at-rest')).toBe(false);
-  update(cloud.matrix, false);
   frame(100);
-  expect(layer?.classList.contains('at-rest')).toBe(true);
-  // Each is still there to be tapped.
   expect(container.querySelectorAll('.host-star').length).toBeGreaterThan(0);
+  expect(layer?.classList.contains('is-open')).toBe(false);
   update(cloud.matrix, true);
-  expect(layer?.classList.contains('at-rest')).toBe(false);
+  expect(layer?.classList.contains('is-open')).toBe(true);
+  update(cloud.matrix);
+  expect(layer?.classList.contains('is-open')).toBe(false);
+});
+
+it('keeps a system’s mark off a black hole’s, so that each can be tapped', async () => {
+  const { frame, container } = setup();
+  await vi.dynamicImportSettled();
+  const places = () =>
+    [...container.querySelectorAll<HTMLElement>('.host-star')].map((star) =>
+      (star.style.transform.match(/-?[\d.]+/g) ?? []).map(Number),
+    );
+  frame(100);
+  const [x = 0, y = 0] = places()[0] ?? [];
+  keepRoom(container, [[x + 20, y + 10]]);
+  frame(100);
+  expect(places().length).toBeGreaterThan(0);
+  expect(places()).not.toContainEqual([x, y]);
+  for (const [u = 0, v = 0] of places())
+    expect(Math.abs(u - x - 20) < 27 && Math.abs(v - y - 10) < 23).toBe(false);
+  // The black holes away again, it is back in its place.
+  keepRoom(container, []);
+  frame(100);
+  expect(places()).toContainEqual([x, y]);
 });

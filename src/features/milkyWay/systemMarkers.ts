@@ -5,6 +5,7 @@ import type { System } from '../../data/planetarySystems';
 import type { LayerHost } from '../../globe/layerHost';
 import { hostKey, type StarFlights } from './starFlights';
 import { element } from '../../ui/dom';
+import { onBlackHole } from './blackHoleRings';
 import { nameSource, type NameSource } from './nameBoard';
 import { isCatalogueNumber } from './nameRule';
 import { LY, WHOLE_FROM } from './topicLight';
@@ -69,6 +70,8 @@ function viewport(container: HTMLElement, width: number, height: number) {
  * The system’s own name is the rule’s to place (`nameRule.ts`). */
 const OBSTACLES =
   '.black-hole-name, .galaxy-space-name, .figure-space-name, .star-space-name, .galaxy-drawer, .galaxy-panel';
+/** Half the width of a system's button, CSS px (`milkyWay.css`). */
+const BUTTON = 16;
 /** The room a system's dot takes, CSS px from its star. */
 const DOT = { left: 10, right: 10, half: 8 };
 /** Whether a dot would lie over a name already there. */
@@ -127,7 +130,7 @@ function project(host: LayerHost, matrix: Matrix4, all: Target[], range: number)
     point.applyMatrix4(camera.projectionMatrix);
     const x = ((1 + point.x) * width) / 2,
       y = ((1 - point.y) * height) / 2;
-    if (!free(x, y) || covers(x, y, DOT)) continue;
+    if (!free(x, y) || covers(x, y, DOT) || onBlackHole(container, x, y, BUTTON)) continue;
 
     if (spots.some((s) => Math.abs(y - s.y) < 36 && Math.abs(x - s.x) < 38)) continue;
     spots.push({ target, x, y });
@@ -199,7 +202,7 @@ export function systemMarkers(
   stars: StarPoints,
   cloud: Points,
   flights: Pick<StarFlights, 'add'>,
-): (matrix: Matrix4 | null, halo?: boolean) => void {
+): (matrix: Matrix4 | null, open?: boolean) => void {
   const { jump, layer } = neighbourhoodJump(host);
   layer.hidden = true;
   host.container.append(layer);
@@ -247,9 +250,10 @@ export function systemMarkers(
       button.style.setProperty('--focus', String(focus(target, range)));
     }
   });
-  return (next, halo = true) => {
-    // At rest on a phone no star is ringed (`topicLight.ts`): each is still there to be tapped.
-    layer.classList.toggle('at-rest', !halo);
+  return (next, open = false) => {
+    // Marked in among the stars whatever is open, as the black holes are (`topicMarks.ts`), but
+    // quietly, so that the stars lead: at their brightest while Planetary systems is open.
+    layer.classList.toggle('is-open', open);
     matrix = next;
     if (!next) layer.hidden = true;
   };

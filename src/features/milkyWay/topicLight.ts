@@ -48,15 +48,6 @@ export function starlight(topic: TopicShown | null): {
   return topic === 'arms' ? { old: 0.4, arms: 1 } : { old: 0.4, arms: 0.4 };
 }
 
-/**
- * Whether the stars with planets wear their halo (#2338). In the whole Galaxy only while Planets
- * is the open topic: at rest the stars are their own colour and light, and nothing is ringed.
- * With no topic in force, in among the stars, they stay marked.
- */
-export function haloShown(topic: TopicShown | null): boolean {
-  return topic === null || topic === 'planets';
-}
-
 const ALWAYS = new Set(['sun', 'centre']);
 const ARM_IDS = new Set<string>(ARMS.map(({ id }) => id));
 

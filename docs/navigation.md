@@ -307,17 +307,19 @@ the patch, each kind with how many there are and its best known first, and a las
 the kind's topic. A ring on the Galaxy shows the patch, and stays on it as the Galaxy moves up to
 make room. One thing alone under the finger opens at once. A tap on empty space closes the drawer
 back to its row. A drag still turns the Galaxy, and a tap on a name is still that name's. With
-**Black holes** open, a tap on a ring goes in to that black hole. Nothing needs the tap: every kind is
+**Black holes** open, a tap on a black hole's mark goes in to it. Nothing needs the tap: every kind is
 in the row of topics.
 
 At **Nearby stars** on a small phone, four controls sit in one row with a symbol above each
-label. **Map key** explains the marks in the sky. Thick blue rings mark quiet black
-holes with companion stars, orange rings mark feeding black holes seen in X-rays, and pink
-rings mark lone black holes. A fine gold ring marks the Sun. The colour of a star itself
-indicates temperature. Blue stars are hotter than orange stars.
+label. **Map key** explains the marks in the sky. Each kind of thing has its own shape, and every
+kind is marked here with nothing open. A dark disc with a tilted band of light across it is a black
+hole: blue for a quiet one with a companion star, orange for a feeding one seen in X-rays, and pink
+for a lone one. The band is a symbol. Only a feeding black hole has glowing gas round it. A thin
+cyan orbit with a dot is a star with reported planets. A fine gold ring marks the Sun. The colour of
+a star itself indicates temperature. Blue stars are hotter than orange stars.
 
-Open **Planetary systems** to see a thin cyan orbit with a dot around stars with reported planets.
-The list opens with four familiar systems, then gives the full catalogue in order of distance
+The orbits are quiet at rest, so that the stars lead. Open **Planetary systems** to brighten them
+and list them all. A mark keeps off a black hole's, so that each can be tapped. The list opens with four familiar systems, then gives the full catalogue in order of distance
 from the Sun. Each count includes disputed reports. Where the NASA Exoplanet Archive flags a
 discovery, the row says how many reports are disputed. [The catalogue guide](exoplanets.md)
 explains the flags. Choose a marked star or a name in the list.

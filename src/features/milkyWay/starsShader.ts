@@ -26,7 +26,7 @@ export const VERTEX = /* glsl */ `
   uniform float byLight;
   uniform float crowd;
   uniform float roomy;
-  uniform float halo;
+  uniform float planets;
   uniform float lit;
   varying vec3 vColour;
   varying float vAlpha;
@@ -64,8 +64,9 @@ export const VERTEX = /* glsl */ `
     // And where few do, each has room to be larger: the same steps of light, a larger scale.
     float alone = light * mix(0.55, 1.0 + 1.2 * roomy, near);
     float lightSize = mix(alone, max(1.0, 1.2 + 0.9 * (light - 4.5)), crowded);
-    // A star with planets is never too faint to find under its halo.
-    float host = planetHost * halo * near;
+    // While Planetary systems is open, a star with planets is never too faint to find under its
+    // mark. At rest it keeps its own light: thousands lit at once would pass for a cluster here.
+    float host = planetHost * planets * near;
     lightAlpha = max(lightAlpha, 0.85 * host);
     lightSize = max(lightSize, 2.4 * host);
     // A kind of star picked from the chart (#2341): its stars are lit, each large enough to
