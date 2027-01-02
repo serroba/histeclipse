@@ -54,7 +54,7 @@ export function takenWhile(load: LoadOnce<MaterialsTaken>): OwnShown {
   };
 }
 
-/** Where it comes from, on a card: what it counts, how it grew, and how sure it is. */
+/** Where it comes from: what it counts, how it grew, and how sure it is. */
 export function takenSources(taken: MaterialsTaken): MarkerCardContent {
   return {
     title: `${HALO_NAMES.taken}: sources`,

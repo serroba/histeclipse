@@ -27,7 +27,7 @@ export interface CubesInput {
 export interface CubesDoor {
   readonly pick: (id: MetalId) => void;
   readonly go: (down: boolean) => void;
-  /** Whether Escape has something else to close first, such as a card. */
+  /** Whether Escape has something else to put away first, such as the sources. */
   readonly busy: () => boolean;
   readonly notify: (message: string) => void;
   /** Loads the view: its own chunk, or a stand-in in the tests. */

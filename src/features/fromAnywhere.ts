@@ -10,18 +10,33 @@ import type { ViewState } from '../state/viewState';
 import type { FeatureContext } from './feature';
 
 type Ways = Pick<FeatureContext<'cards' | 'camera'>, 'cards' | 'camera' | 'change'>;
+type Update = (state: ViewState) => ViewState;
 
-export function fromAnywhere({ cards, camera, change }: Ways): Ways {
+interface FromAnywhere extends Ways {
+  /**
+   * Goes with `also` changed in the same step, such as the year: changed after it, the view would
+   * be taken as there already, with the globe still on its way.
+   */
+  readonly along: (also: Update, go: () => void) => void;
+}
+
+export function fromAnywhere({ cards, camera, change }: Ways): FromAnywhere {
+  let along: Update = (state) => state;
   return {
     cards,
     camera,
-    change(update: (state: ViewState) => ViewState, history) {
+    change(update: Update, history) {
       change((state) => {
         // The teller brings the view back over Earth itself.
         const there = update({ ...state, focus: 'moon' });
         // From nearer than a tap goes, it is for the teller to say whether to stay as near.
-        return state.camera.distance < there.camera.distance ? update(state) : there;
+        return along(state.camera.distance < there.camera.distance ? update(state) : there);
       }, history);
+    },
+    along(also, go) {
+      along = also;
+      go();
+      along = (state) => state;
     },
   };
 }

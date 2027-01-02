@@ -36,6 +36,7 @@ import { FORCING_KEY } from './forcingCurve';
 import { MADE_KEY, MADE_KEY_PHONE } from './madeCurve';
 import { madeSources } from './madeSources';
 import { forcingSources, fuelSources, greatSources } from './sourcesCard';
+import { sourcesTold } from './sourcesTold';
 import { standBack } from './standBack';
 import { TAKEN_KEY } from './takenCurve';
 import { takenSources } from './takenLoads';
@@ -59,7 +60,7 @@ const SIDES: Readonly<Record<FuelSide, { readonly name: string; readonly chip: s
   places: { name: 'Gas fires', chip: 'Lights: gas fires' },
 };
 
-/** The card of the curve carried; fossil CO₂'s until another's file has loaded. */
+/** The sources of the curve carried; fossil CO₂'s until another's file has loaded. */
 function sourcesOf(
   id: HaloCurveId,
   { curves, forcing, mass, stocks, taken }: ReturnType<typeof extractionLoads>,
@@ -90,23 +91,15 @@ function keysOf(carried: HaloCurveId, lights: CurvePickerView['key'] = []) {
   return { key: [...bands, ...lights], bands };
 }
 
-/** The list and the phone's row: they pick through the link, and show sources on a card. */
-function pickerFor(
-  context: FeatureContext<Needs>,
-  loads: ReturnType<typeof extractionLoads>,
-  carried: () => HaloCurveId,
-  side: () => FuelSide,
-) {
+/** The list and the phone's row: they pick through the link, and ask for the sources. */
+function pickerFor(context: FeatureContext<Needs>, sources: () => void) {
   return curvePicker(
     ROUND_THE_EARTH,
     {
       pick(id) {
         context.change((state) => ({ ...state, halo: id }));
       },
-      sources() {
-        const id = carried();
-        context.cards.show(sourcesOf(id, loads, side()));
-      },
+      sources,
       lights: {
         title: 'Lights: fuel',
         sides: FUEL_SIDES.map((id) => ({ id, ...SIDES[id] })),
@@ -132,14 +125,10 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
   const lightsNow = (): LightsSide => (carried === 'made' ? 'built' : side);
   const lights = context.globe.addLayer(lightsLayer);
   const halo = context.globe.addLayer(haloLayer);
-  const picker = context.globe.addLayer(
-    pickerFor(
-      context,
-      loads,
-      () => carried,
-      () => side,
-    ),
+  const sources = sourcesTold('extraction', context.cards.tell, () =>
+    sourcesOf(carried, loads, side),
   );
+  const picker = context.globe.addLayer(pickerFor(context, sources.show));
   // After the halo: the countries' names keep clear of its own.
   const lit = ground(lights, {
     dug: digging(context),
@@ -172,6 +161,7 @@ export function mountExtraction(context: FeatureContext<Needs>): FeatureInstance
       carried = state.halo;
       side = state.fuel;
       brief = null;
+      sources.keep(on ? `${carried} ${side}` : null);
       if (!on) {
         back.off(state.camera.distance);
         clear();

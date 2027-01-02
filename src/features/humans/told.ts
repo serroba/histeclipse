@@ -101,7 +101,7 @@ function atLarge(tell: Tell, cardFor: (id: string) => MarkerCardContent | null) 
 }
 
 /** What is marked now, and what was gone to without being marked: a route, or a find of another time. */
-function whereabouts(context: Context, files: HumanFiles) {
+function whereabouts(files: HumanFiles) {
   let now: ViewState | null = null;
   let marked: readonly Spot[] = [];
   let asked: Spot | null = null;
@@ -133,19 +133,20 @@ function whereabouts(context: Context, files: HumanFiles) {
         : [...marked, extra];
     },
     /** A find not marked now is gone to at its own date, or with what hid it shown again. */
-    mark(id: string): void {
+    marking(id: string): (state: ViewState) => ViewState {
       const claims = files.claims.value;
       const find = claims?.claims.find((each) => each.id === id);
-      if (!claims || !find || now === null || marked.some((each) => each.id === id)) return;
+      const asIs = (state: ViewState): ViewState => state;
+      if (!claims || !find || now === null || marked.some((each) => each.id === id)) return asIs;
       const { ma } = now;
       const reached =
         ma !== null && humansAt(claims, ma * 1000).sites.some((site) => site.id === id);
       if (!reached) {
         const from = roundMa(Math.min(shownFromKa(claims, find) / 1000, ICE_AGES_MA));
-        context.change((state) => ({ ...state, ma: from, humanSpecies: 'all', dated: null }));
-      } else if (marked.length > 0) {
-        context.change((state) => ({ ...state, humanSpecies: 'all', dated: null }));
+        return (state) => ({ ...state, ma: from, humanSpecies: 'all', dated: null });
       }
+      if (marked.length === 0) return asIs;
+      return (state) => ({ ...state, humanSpecies: 'all', dated: null });
     },
   };
 }
@@ -208,7 +209,7 @@ export function humansTold(
   let waiting: { readonly id: string; readonly of: string | null } | null = null;
   /** On the way to one: what was told of has gone, and it is not told of yet. */
   let going = false;
-  const where = whereabouts(context, files);
+  const where = whereabouts(files);
   const cardFor = humanCards(
     context,
     files,
@@ -228,7 +229,8 @@ export function humansTold(
     dispersalOn,
   );
   const large = atLarge(context.cards.tell, cardFor);
-  const teller = markerTeller('human', fromAnywhere(context), {
+  const ways = fromAnywhere(context);
+  const teller = markerTeller('human', ways, {
     card: cardFor,
     near: (id) => routeOf(files, id)?.distance ?? NEAR,
     inSight: IN_SIGHT,
@@ -247,9 +249,10 @@ export function humansTold(
       within.close();
       teller.keep(where.at(), where.spots(), true);
       going = true;
-      teller.go(id);
+      ways.along(where.marking(id), () => {
+        teller.go(id);
+      });
       going = false;
-      where.mark(id);
     } else if (of !== null && of === teller.told()) within.show(id, of);
     else large.show(id, card);
   }
