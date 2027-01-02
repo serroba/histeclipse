@@ -1,9 +1,18 @@
+/**
+ * Two of Hubble's time-lapses, played in the nebula's own stage: the nebula rests under the film,
+ * and is where it was left once the film is put away.
+ */
+
 import { nebulae, type Nebula } from './catalogue';
+import type { Telling } from './drawer';
+import { filmStep } from './filmStep';
 import { element } from '../../ui/dom';
+import './films.css';
 
 const films = [
   {
     id: 'hh47',
+    field: 'HH 47',
     label: 'Star birth',
     name: 'HH 47 · A newborn star’s jet',
     description:
@@ -15,6 +24,7 @@ const films = [
   },
   {
     id: 'sn1987a',
+    field: 'SN 1987A',
     label: 'Supernova',
     name: 'SN 1987A · The shock reaches the ring',
     description:
@@ -26,6 +36,8 @@ const films = [
   },
 ];
 
+type Film = (typeof films)[number];
+
 function player() {
   return element('video', { controls: '', playsinline: '', loop: '', preload: 'auto' });
 }
@@ -33,9 +45,8 @@ function source(video: HTMLVideoElement, id: string) {
   const extension = video.canPlayType('video/mp4; codecs="avc1.42E01E"') === '' ? '.webm' : '.mp4';
   return import.meta.env.BASE_URL + 'pictures/nebulae/' + id + extension;
 }
-function description(film: (typeof films)[number]) {
+function description(film: Film) {
   return [
-    element('h2', {}, film.name),
     element('p', {}, film.description),
     element(
       'p',
@@ -52,83 +63,147 @@ function description(film: (typeof films)[number]) {
         'Stellar life cycles ↗',
       ),
     ),
+  ];
+}
+
+/** Whose film it is: it stays with the film. */
+function credit(film: Film) {
+  return [
+    film.credit,
+    ' · ',
     element(
-      'small',
-      {},
-      film.credit,
-      ' · ',
-      element(
-        'a',
-        {
-          target: '_blank',
-          rel: 'noopener noreferrer',
-          href: 'https://science.nasa.gov/asset/hubble/' + film.slug + '/',
-        },
-        'NASA video ↗',
-      ),
+      'a',
+      {
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        href: 'https://science.nasa.gov/asset/hubble/' + film.slug + '/',
+      },
+      'NASA video ↗',
     ),
   ];
 }
-export function stellarFilms(
-  active: () => string | undefined,
-  show: (item: Nebula) => Promise<void>,
-): HTMLButtonElement {
-  const open = element('button', { type: 'button' }, 'Hubble films');
-  open.addEventListener('click', () => {
-    const viewer = open.closest('dialog');
-    if (!viewer) return;
-    const dialog = element('section', { class: 'neb-films', 'aria-label': 'Stellar time-lapses' });
-    const close = element('button', { type: 'button' }, 'Close');
-    function exit() {
-      video.pause();
-      viewer?.removeEventListener('cancel', cancel, true);
-      dialog.remove();
-      open.focus();
-    }
-    function cancel(event: Event) {
-      event.preventDefault();
-      exit();
-    }
-    close.onclick = exit;
-    viewer.addEventListener('cancel', cancel, true);
-    const video = player();
-    const caption = element('div', { 'aria-live': 'polite' });
-    const error = element('p', {}, 'Playback unavailable. Open the NASA video below.');
-    video.onerror = () => {
-      error.hidden = false;
-    };
-    const buttons = films.map((film) => {
-      const button = element('button', { type: 'button' }, film.label);
-      button.onclick = () => {
-        for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
-        error.hidden = true;
-        video.setAttribute('aria-label', film.name);
-        video.src = source(video, film.id);
-        const explore = element(
-          'button',
-          { type: 'button' },
-          'Explore ' + (film.id === 'hh47' ? 'HH 47' : 'SN 1987A') + ' in 3D',
-        );
-        explore.onclick = () => {
-          const target = nebulae.find((item) => item.id === film.id);
-          if (!target) return;
-          exit();
-          void show(target);
-        };
-        caption.replaceChildren(...description(film), explore);
+
+/** Where a film plays: the nebula's own stage, told of in its drawer. */
+interface Room {
+  readonly dialog: HTMLDialogElement;
+  readonly stage: HTMLElement;
+  /** The nebula on show. */
+  readonly active: () => string | undefined;
+  readonly tell: (telling: Telling | null) => void;
+  readonly show: (item: Nebula) => Promise<void>;
+}
+
+export interface Films {
+  /** Opens them. */
+  readonly open: HTMLButtonElement;
+  /** Put the film away: the nebula is as it was. */
+  end(): void;
+  /** The nebulae are left. */
+  dispose(): void;
+}
+
+/** The screen in the stage, and what stands in the header while it is there. */
+function cinema(tell: Room['tell'], explore: (film: Film) => void, close: () => void) {
+  const video = player();
+  const error = element('p', { hidden: '' }, 'Playback unavailable. Open the NASA video below.');
+  const caption = element('figcaption');
+  video.onerror = () => {
+    error.hidden = false;
+  };
+  const buttons = films.map((film) => {
+    const button = element('button', { type: 'button' }, film.label);
+    button.onclick = () => {
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
+      error.hidden = true;
+      video.setAttribute('aria-label', film.name);
+      video.src = source(video, film.id);
+      caption.replaceChildren(...credit(film));
+      const enter = element(
+        'button',
+        { type: 'button', class: 'neb-explore' },
+        'Explore ' + film.field + ' in 3D',
+      );
+      enter.onclick = () => {
+        explore(film);
       };
-      return button;
-    });
-    dialog.append(
-      element('div', { class: 'neb-film-controls' }, ...buttons, close),
-      element('div', { class: 'neb-band' }, 'Observed · Hubble time-lapses · Separate fields'),
+      tell({
+        band: 'Observed · Hubble time-lapses · Separate fields',
+        title: film.name,
+        content: [...description(film), enter],
+      });
+    };
+    return button;
+  });
+  const shut = element('button', { type: 'button' }, 'Close');
+  shut.onclick = close;
+  return {
+    video,
+    buttons,
+    shut,
+    screen: element(
+      'figure',
+      { class: 'neb-film', 'aria-label': 'Stellar time-lapses' },
       video,
       error,
       caption,
+    ),
+    controls: element('div', { class: 'neb-film-controls' }, ...buttons, shut),
+  };
+}
+
+export function stellarFilms({ dialog, stage, active, tell, show }: Room): Films {
+  const open = element('button', { type: 'button' }, 'Hubble films');
+  let leave: (() => void) | undefined;
+  const end = () => {
+    leave?.();
+  };
+  const step = filmStep(end);
+  function cancel(event: Event) {
+    event.preventDefault();
+    end();
+  }
+  function begin() {
+    const { video, buttons, shut, screen, controls } = cinema(
+      tell,
+      (film) => {
+        const target = nebulae.find((item) => item.id === film.id);
+        if (target) void show(target);
+      },
+      end,
     );
-    viewer.append(dialog);
-    close.focus();
+    // The illustration's clock rests, and is there again after the film.
+    const playing = dialog.classList.contains('neb-playing');
+    leave = () => {
+      leave = undefined;
+      video.pause();
+      dialog.removeEventListener('cancel', cancel, true);
+      screen.remove();
+      controls.remove();
+      dialog.classList.remove('neb-filming');
+      dialog.classList.toggle('neb-playing', playing);
+      tell(null);
+      step.put();
+      open.focus();
+    };
+    dialog.classList.remove('neb-playing');
+    dialog.classList.add('neb-filming');
+    dialog.addEventListener('cancel', cancel, true);
+    stage.append(screen);
+    dialog.querySelector('header')?.append(controls);
+    step.opened();
+    shut.focus();
     buttons[active() === 'sn1987a' ? 1 : 0]?.click();
+  }
+  open.addEventListener('click', () => {
+    // On the way in or out there is no stage to play it in.
+    if (!leave && !dialog.classList.contains('neb-passage')) begin();
   });
-  return open;
+  return {
+    open,
+    end,
+    dispose() {
+      end();
+      step.end();
+    },
+  };
 }

@@ -1,0 +1,72 @@
+/* A Hubble film in the nebula's own stage (films.ts). The nebula rests under it, out of sight. */
+.neb-filming .neb-field {
+  visibility: hidden;
+}
+.neb-filming
+  :is(.neb-status, .neb-views, .zoom-rail, .neb-timeline, .neb-illustration, .neb-endings),
+.neb-filming header > :not(.neb-film-controls) {
+  display: none;
+}
+/* Beside the panel that tells of it, between the header and the nebulae's names. */
+.neb-film {
+  container-type: size;
+  position: absolute;
+  inset: 66px 16px 70px calc(32px + min(28vw, 330px));
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.neb-film video {
+  display: block;
+  /* Its credit has two lines under it. */
+  width: min(100cqw, (100cqh - 48px) * 16 / 9);
+  aspect-ratio: 16/9;
+  background: black;
+  border-radius: 10px;
+}
+.neb-film p {
+  margin: 0;
+}
+.neb-film :is(p, figcaption) {
+  color: #b5c9e4;
+  font-size: 12px;
+  text-align: center;
+  text-wrap: pretty;
+}
+.neb-film a {
+  color: #98defe;
+}
+.neb-film-controls {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+}
+.neb-film-controls button:last-child {
+  margin-left: auto;
+}
+.neb-panel .neb-explore {
+  background: #143248;
+  border-color: #82dbff;
+  color: #bcf1ff;
+}
+@media (max-width: 760px) {
+  /* Above the drawer, as tall as that is. */
+  .neb-film {
+    inset: 56px 8px calc(var(--drawer-height) + 16px);
+  }
+  .neb-panel .neb-explore {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .neb-film {
+    animation: neb-film 0.4s ease-out;
+  }
+}
+@keyframes neb-film {
+  from {
+    opacity: 0;
+  }
+}

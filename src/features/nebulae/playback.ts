@@ -256,7 +256,7 @@ export function playback(
           open.disabled = false;
           if (
             open.isConnected &&
-            !dialog.querySelector('.neb-films') &&
+            !dialog.classList.contains('neb-filming') &&
             model === get() &&
             !finish &&
             !dialog.classList.contains('neb-passage')
