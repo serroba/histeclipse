@@ -345,6 +345,11 @@
     "url": "https://images.nasa.gov/details/as08-14-2383",
     "licence": "NASA, public domain"
   },
+  "apolloSurveyorPhoto": {
+    "name": "NASA · Conrad at Surveyor 3",
+    "kind": "imagery",
+    "url": "https://www.nasa.gov/image-article/astronauts-pay-visit-surveyor-3/"
+  },
   "appleton2006Quintet": {
     "name": "Appleton et al. 2006, the Quintet’s shock in hydrogen",
     "kind": "paper",
@@ -4986,6 +4991,11 @@
     "kind": "reference",
     "url": "https://www.jodrellbank.manchester.ac.uk/about/history-and-heritage/"
   },
+  "jodrellEagle": {
+    "name": "Jodrell Bank · tracking Eagle",
+    "kind": "reference",
+    "url": "https://www.jodrellbank.net/wp-content/uploads/2022/04/lo_res_3278_Jodrell_Bank_World_Heritage_Nomination_Dossier_v4.pdf#page=29"
+  },
   "jodrellLovellFacts": {
     "name": "Jodrell Bank: the Lovell Telescope’s facts and figures",
     "kind": "reference",
@@ -5065,6 +5075,11 @@
     "url": "https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html",
     "licence": "NASA/JPL, public domain"
   },
+  "jplSurveyorCamera": {
+    "name": "JPL · Surveyor 3 camera",
+    "kind": "reference",
+    "url": "https://www.jpl.nasa.gov/blog/2012/1/surveyor-3-camera-returned-from-the-moon"
+  },
   "jra3q": {
     "name": "JRA-3Q",
     "kind": "dataset",
@@ -5099,6 +5114,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2019GC008734",
     "licence": "CC BY 4.0"
+  },
+  "kaguyaApollo15": {
+    "name": "JAXA · Kaguya and Apollo 15",
+    "kind": "reference",
+    "url": "https://global.jaxa.jp/press/2008/05/20080520_kaguya_e.html"
   },
   "kaguyaEclipse": {
     "name": "JAXA: Kaguya films Earth eclipsing the Sun (2009)",
@@ -6054,6 +6074,41 @@
     "name": "Lowery et al. 2018",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-018-0163-6"
+  },
+  "lroSurveyor": {
+    "name": "LROC · Apollo 12 and Surveyor 3",
+    "kind": "imagery",
+    "url": "https://science.nasa.gov/photojournal/first-look-apollo-12-and-surveyor-3/"
+  },
+  "lrocApollo11": {
+    "name": "LROC · Apollo 11 site",
+    "kind": "imagery",
+    "url": "https://lroc.im-ldi.com/featured_sites/apollo-11/simple-traverse"
+  },
+  "lrocApollo12": {
+    "name": "LROC · Apollo 12 site",
+    "kind": "imagery",
+    "url": "https://lroc.im-ldi.com/featured_sites/apollo-12/simple-traverse"
+  },
+  "lrocApollo14": {
+    "name": "LROC · Apollo 14 site",
+    "kind": "imagery",
+    "url": "https://lroc.im-ldi.com/featured_sites/apollo-14/simple-traverse"
+  },
+  "lrocApollo15": {
+    "name": "LROC · Apollo 15 site",
+    "kind": "imagery",
+    "url": "https://lroc.im-ldi.com/featured_sites/apollo-15/simple-traverse"
+  },
+  "lrocApollo16": {
+    "name": "LROC · Apollo 16 site",
+    "kind": "imagery",
+    "url": "https://lroc.im-ldi.com/featured_sites/apollo-16/simple-traverse"
+  },
+  "lrocApollo17": {
+    "name": "LROC · Apollo 17 site",
+    "kind": "imagery",
+    "url": "https://lroc.im-ldi.com/featured_sites/apollo-17/simple-traverse"
   },
   "lu2010": {
     "name": "Lü et al. 2010",

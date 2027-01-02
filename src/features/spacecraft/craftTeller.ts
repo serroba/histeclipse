@@ -18,6 +18,7 @@ import { allTelescopes } from '../../ui/told/allTelescopes';
 import { beyond } from '../../ui/told/beyond';
 import type { SceneCraft } from './craftLayer';
 import { onCraft } from './craftModels';
+import { apolloEvidence } from './apolloEvidence';
 import { craftPictures } from './craftPictures';
 import { craftStory } from './craftStory';
 import { discoveries } from './gaia';
@@ -75,7 +76,7 @@ function ways(
   craft: Craft,
   more: {
     readonly telescope: boolean;
-    /** Tells of Gaia's finds in its place, and of it again. */
+    /** Open an observation in the craft’s place, then return to its record. */
     readonly show: (finds: MarkerCardContent) => void;
     readonly back: () => void;
   },
@@ -85,6 +86,7 @@ function ways(
   };
   return [
     ...(craft.id.toLowerCase() === GAIA ? [discoveries(context, more.show, more.back, visit)] : []),
+    ...apolloEvidence(craft, more.show, more.back),
     ...follow(context, missionNamed(record.missions, craft.id), followed),
     ...(more.telescope ? [allTelescopes(context)] : []),
   ];
@@ -169,8 +171,9 @@ export function craftTeller(
       pictures: shots,
       related: ways(context, flying, craft, {
         telescope: own !== undefined,
-        show(finds) {
-          tell('gaia finds', finds, true);
+        show(detail) {
+          if (craft.id.toLowerCase() === GAIA) tell('gaia finds', detail, true);
+          else tell(`craft ${craft.id}`, detail, on !== null);
         },
         back() {
           told = '';
