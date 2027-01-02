@@ -280,6 +280,7 @@ function drawings(context: FeatureContext<Needs>, loads: ReturnType<typeof metal
       notify: (message) => {
         context.notify(message);
       },
+      busy: sources.open,
     }),
   );
   function clear(): void {

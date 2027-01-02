@@ -46,6 +46,7 @@ function layer(over: Partial<Pick<CubesDoor, 'loadView'>> = {}) {
   const door = {
     pick: vi.fn(),
     go: vi.fn(),
+    busy: vi.fn(() => false),
     notify: vi.fn(),
     loadView: vi.fn(() => Promise.resolve({ mountCubeView })),
     ...over,
@@ -109,11 +110,14 @@ describe('stepping down to the cubes, and back (#2075)', () => {
     expect(document.activeElement).toBe(down());
   });
 
-  it('goes back on Escape', () => {
+  it('goes back on Escape, unless a card is open to close first', () => {
     const { made, door } = layer();
     made.update(input(false));
     expect(escape()).toBe(false);
     made.update(input(true));
+    door.busy.mockReturnValue(true);
+    expect(escape()).toBe(false);
+    door.busy.mockReturnValue(false);
     expect(escape()).toBe(true);
     expect(door.go).toHaveBeenCalledWith(false);
     made.update(null);

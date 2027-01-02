@@ -92,6 +92,7 @@ function fakeContext(
       const content = card();
       if (content !== null) cardShown(content);
     },
+    open: () => false,
     keep: sourcesKept,
   }));
   const change = vi.fn<FeatureContext<'camera'>['change']>();

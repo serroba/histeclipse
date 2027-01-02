@@ -60,6 +60,7 @@ function mounted(failing = '') {
       const content = card();
       if (content !== null) cardShown(content);
     },
+    open: () => false,
     keep: sourcesKept,
   }));
   const notify = vi.fn();

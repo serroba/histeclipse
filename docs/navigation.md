@@ -638,7 +638,7 @@ A tap on a marker flies all the way to it, at a distance that suits its size, as
 returns from. Its story stands in the corner of the view, with no card over the scene. Zooming in to
 one by hand tells of it too, once the view has stayed with it for a moment; zooming out, or turning
 to somewhere else, lets it go. A step within its story, such as how it was dated, opens in the same
-corner, with the way back over its title. On a phone the corner takes the foot of the screen and the
+corner, with the way back over its title. Escape puts the story away, as its button does. On a phone the corner takes the foot of the screen and the
 marker stays in sight above it. `markerTeller` (`src/ui/told/markers.ts`) does this for a layer: give
 it what is told of each marker and how near to go, and `keep` it told where the view is. Volcanoes,
 sediment cores, impact craters, caves, dams, Roman mines and the places of Ice and snow use it. The

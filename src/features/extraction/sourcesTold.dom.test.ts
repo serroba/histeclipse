@@ -66,6 +66,22 @@ describe('where a curve or a metal comes from, told in the corner', () => {
     expect(tell).toHaveBeenCalledTimes(1);
   });
 
+  it('Given they are put away, Then the reader is back at what they asked with', async () => {
+    const { last, sources } = told(people);
+    const button = document.createElement('button');
+    document.body.append(button);
+    button.focus();
+    sources.keep('people burned');
+    expect(sources.open()).toBe(false);
+    sources.show();
+    expect(sources.open()).toBe(true);
+    button.blur();
+    last()?.away?.();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(button);
+    expect(sources.open()).toBe(false);
+  });
+
   it('Given its layer goes, Then they go with it, once', () => {
     const { tell, sources } = told(people);
     sources.keep('people burned');
