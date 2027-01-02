@@ -8,6 +8,7 @@
  */
 
 import { Vector3 } from 'three';
+import type { Projection } from '../../globe/galaxyProjection';
 import { NARROW_SIDE_FOV_DEGREES } from '../../globe/projection';
 import type { PictureSky } from './famousPictureSources';
 
@@ -77,6 +78,23 @@ export function facing({ centre }: PlacedPicture, eye: Vector3): number {
 export function smoothstep(from: number, to: number, value: number): number {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
+}
+
+/**
+ * How many pixels across it is in `view`; 0 where none of it can be seen. What is beside the
+ * camera, level with it, has next to no depth, so it would come out as vast, though it is far
+ * outside the screen: a galaxy is there twice a day as the view turns with Earth.
+ */
+export function pictureSize(
+  view: Pick<Projection, 'project' | 'stretch' | 'width' | 'height'>,
+  { centre, extentMly }: PlacedPicture,
+): number {
+  const middle = view.project(centre);
+  if (middle === null) return 0;
+  const size = middle.scale * view.stretch * extentMly;
+  const outside = Math.max(-middle.x, middle.x - view.width, -middle.y, middle.y - view.height);
+  // A group's bodies, and a glow, reach past its picture's own edge.
+  return outside > 2 * size ? 0 : size;
 }
 
 /** Below this many pixels across it is no bigger than its marker; by this it has taken over. */
